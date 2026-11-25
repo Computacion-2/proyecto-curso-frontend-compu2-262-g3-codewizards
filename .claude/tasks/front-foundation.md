@@ -22,7 +22,7 @@
 - [x] T05 — Interceptor de request en `axiosClient`
 - [x] T06 — Notificaciones: `NotificationProvider` y `useNotification` [P]
 - [x] T07 — Tema: paleta con contraste, tipografía y overrides [P]
-- [ ] T08 — `LoadingButton` [P]
+- [x] T08 — `LoadingButton` [P]
 - [ ] T09 — `EmptyState` [P]
 - [ ] T10 — `ErrorAlert`
 
