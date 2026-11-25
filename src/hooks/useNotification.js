@@ -1,7 +1,14 @@
 import { use } from 'react';
 import { NotificationContext } from '../context/NotificationContext';
 
-/** notify(message, severity). Responsable: Jhostin (Persona A) */
+/**
+ * Acceso a las notificaciones globales: `const { notify } = useNotification()`.
+ * Responsable: Jhostin (Persona A)
+ */
 export default function useNotification() {
-  return use(NotificationContext);
+  const context = use(NotificationContext);
+  if (!context) {
+    throw new Error('useNotification debe usarse dentro de <NotificationProvider>');
+  }
+  return context;
 }
