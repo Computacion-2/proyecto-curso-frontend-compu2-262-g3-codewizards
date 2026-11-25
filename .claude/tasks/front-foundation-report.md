@@ -58,3 +58,4 @@ No hay en `src/` nada más reutilizable: `useFetch`, `useForm`, `PageHeader`, `D
 |-------|--------|----------|--------------|--------------|
 | — | `ff1c8bf` | 8 (docs) | — | Commit previo de specs, plan y tasks, creado al preparar la rama |
 | T01 | `1ab288b` | 1 (`utils/session.js`) | lint + build + script de Node contra `session.js` real con JWT generados (CA-01 a CA-04, CA-53 OK); sin recorrido contra el backend | Ninguna. Falta confirmar CA-01 con el token real de `laura.perez` en las DevTools |
+| T02 | `856b0db` | 1 (`utils/apiError.js`) | lint + build + script de Node con Axios real contra un servidor HTTP local de prueba (CA-09 a CA-15, RN-04 OK); backend apagado, sin recorrido real | Ninguna. Falta repetir CA-10 y CA-15 contra el backend real |
