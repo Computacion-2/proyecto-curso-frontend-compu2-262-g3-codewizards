@@ -16,7 +16,7 @@
 **Entrega 1 — sin sesión**
 
 - [x] T01 — `utils/session`: leer, validar y guardar el token [P]
-- [ ] T02 — `utils/apiError`: mensajes y errores por campo [P]
+- [x] T02 — `utils/apiError`: mensajes y errores por campo [P]
 - [ ] T03 — `utils/authorities`: `hasRole` y `hasPermission` [P]
 - [ ] T04 — `utils/homeRoute`: ruta de inicio de una sesión
 - [ ] T05 — Interceptor de request en `axiosClient`

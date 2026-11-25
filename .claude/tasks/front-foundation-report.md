@@ -57,4 +57,4 @@ No hay en `src/` nada más reutilizable: `useFetch`, `useForm`, `PageHeader`, `D
 | Tarea | Commit | Archivos | Verificación | Desviaciones |
 |-------|--------|----------|--------------|--------------|
 | — | `ff1c8bf` | 8 (docs) | — | Commit previo de specs, plan y tasks, creado al preparar la rama |
-| T01 | `d10e272` | 1 (`utils/session.js`) | lint + build + script de Node contra `session.js` real con JWT generados (CA-01 a CA-04, CA-53 OK); sin recorrido contra el backend | Ninguna. Falta confirmar CA-01 con el token real de `laura.perez` en las DevTools |
+| T01 | `1ab288b` | 1 (`utils/session.js`) | lint + build + script de Node contra `session.js` real con JWT generados (CA-01 a CA-04, CA-53 OK); sin recorrido contra el backend | Ninguna. Falta confirmar CA-01 con el token real de `laura.perez` en las DevTools |
