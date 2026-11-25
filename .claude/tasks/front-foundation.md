@@ -23,7 +23,7 @@
 - [x] T06 — Notificaciones: `NotificationProvider` y `useNotification` [P]
 - [x] T07 — Tema: paleta con contraste, tipografía y overrides [P]
 - [x] T08 — `LoadingButton` [P]
-- [ ] T09 — `EmptyState` [P]
+- [x] T09 — `EmptyState` [P]
 - [ ] T10 — `ErrorAlert`
 
 **Entrega 2 — layouts y páginas que leen la sesión**
