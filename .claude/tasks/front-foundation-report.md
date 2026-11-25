@@ -1,0 +1,60 @@
+# Informe de implementación: Base del frontend (front-foundation)
+
+| Campo | Valor |
+|-------|-------|
+| Slug | `front-foundation` |
+| Rama | `feature/front-front-foundation` |
+| Fecha de inicio | 2026-11-25 |
+
+## 1. Análisis de reutilización
+
+### Se reutiliza tal cual
+
+| Elemento | Ubicación | Para qué |
+|----------|-----------|----------|
+| `useAuth` | `hooks/useAuth.js` | `user`, `isAuthenticated`, `logout` en las tareas de la Entrega 2 |
+| `NotificationContext` | `context/NotificationContext.js` | contexto del `NotificationProvider` |
+| `ROLES`, `PERMISSIONS` | `utils/authorities.js` | constantes de rol y permiso |
+| `NAV_SECTIONS` | `layouts/navItems.js` | ítems del menú, con su `role`/`permission` |
+| `router.jsx` | `router/` | ya coincide con `architecture.md`; no se toca |
+| `jwt-decode`, `@mui/*` | `package.json` | ya instaladas; no se agregan dependencias |
+
+### Se extiende
+
+| Elemento | Ubicación | Cambio necesario |
+|----------|-----------|------------------|
+| `session.js` | `utils/` | `getToken()` y `readSession()` real |
+| `apiError.js` | `utils/` | lectura de `ProblemDetail` |
+| `authorities.js` | `utils/` | `hasRole` y `hasPermission` reales |
+| `axiosClient.js` | `api/` | interceptor de request |
+| `NotificationProvider.jsx`, `useNotification.js` | `context/`, `hooks/` | estado, `notify` y `Snackbar`; error fuera del provider |
+| `LoadingButton`, `ErrorAlert`, `EmptyState` | `components/` | estados y props del plan |
+| `theme.js` | `theme/` | contraste, tipografía y overrides |
+| `AppLayout`, `AuthLayout`, `navItems.js`, `ForbiddenPage`, `NotFoundPage` | `layouts/`, `pages/errors/` | Entrega 2 |
+
+### Se crea nuevo (y por qué no existía nada reutilizable)
+
+| Elemento | Motivo |
+|----------|--------|
+| `utils/homeRoute.js` | La regla de «ruta de inicio» (RN-15) no existía y la comparten login, `AuthLayout` y 403/404 |
+| `layouts/NavList.jsx`, `layouts/UserMenu.jsx`, `layouts/AuthBrand.jsx` | Partes privadas de los layouts, extraídas para respetar `max-lines-per-function` |
+| `pages/errors/components/ErrorPageContent.jsx` | 403 y 404 repiten estructura |
+
+No hay en `src/` nada más reutilizable: `useFetch`, `useForm`, `PageHeader`, `DataTable`, etc. siguen siendo stubs de otros responsables y este feature no los necesita.
+
+### Contradicciones entre el código, la memoria y el backend
+
+- `conventions.md` (Git) dice que las ramas `feature/*` salen de `develop`, pero el repositorio usa `dev` (y `main`). La rama se creó desde `dev`. Propuesta: corregir `conventions.md` (pendiente de confirmación).
+- `src/theme/theme.js` tenía un cambio sin commitear (solo el comentario `TODO`); se deja para el commit de T07, que reescribe el archivo.
+- Ninguna otra: `localStorage` solo aparece en `utils/session.js`, `axios` solo en `api/axiosClient.js`, y no hay imports de `react-router-dom`.
+
+### Impacto en el plan
+
+- Ninguno.
+
+## 2. Bitácora
+
+| Tarea | Commit | Archivos | Verificación | Desviaciones |
+|-------|--------|----------|--------------|--------------|
+| — | `ff1c8bf` | 8 (docs) | — | Commit previo de specs, plan y tasks, creado al preparar la rama |
+| T01 | `d10e272` | 1 (`utils/session.js`) | lint + build + script de Node contra `session.js` real con JWT generados (CA-01 a CA-04, CA-53 OK); sin recorrido contra el backend | Ninguna. Falta confirmar CA-01 con el token real de `laura.perez` en las DevTools |
