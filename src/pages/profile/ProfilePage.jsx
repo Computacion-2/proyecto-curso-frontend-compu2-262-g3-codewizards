@@ -2,7 +2,7 @@ import PageHeader from '../../components/PageHeader';
 
 /**
  * Mi perfil
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * TODO:
  *  - GET /me y edición de nombre y foto (PUT /me).

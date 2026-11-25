@@ -2,7 +2,7 @@ import { Box, Typography } from '@mui/material';
 
 /**
  * Estado vacío con mensaje y acción opcional ("Crea tu primera cuenta").
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  * Props: message, action? (nodo)
  * TODO: icono e ilustración acordes al tema.
  */

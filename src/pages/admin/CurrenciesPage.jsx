@@ -2,7 +2,7 @@ import PageHeader from '../../components/PageHeader';
 
 /**
  * Monedas
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * TODO:
  *  - CRUD de monedas (solo ADMIN) con DataTable, FormDialog y ConfirmDialog.

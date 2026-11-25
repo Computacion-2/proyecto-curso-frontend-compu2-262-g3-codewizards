@@ -2,7 +2,7 @@ import PageHeader from '../../components/PageHeader';
 
 /**
  * Crear cuenta
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * TODO:
  *  - Formulario de registro (POST /public/auth/register).

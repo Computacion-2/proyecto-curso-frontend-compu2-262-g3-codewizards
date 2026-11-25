@@ -4,7 +4,7 @@ import { readSession } from '../utils/session';
 
 /**
  * Estado global de la sesión.
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * TODO:
  *  - login(credentials): authService.login → saveToken → setUser(readSession()).

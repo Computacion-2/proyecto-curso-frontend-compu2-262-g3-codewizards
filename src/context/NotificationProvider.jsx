@@ -3,7 +3,7 @@ import { NotificationContext } from './NotificationContext';
 
 /**
  * Notificaciones globales (Snackbar + Alert de MUI) para éxito y errores del API.
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * TODO: estado { open, message, severity }, notify(message, severity) y el <Snackbar>.
  */

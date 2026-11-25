@@ -2,7 +2,7 @@ import { Outlet } from 'react-router';
 
 /**
  * Wrapper de rutas protegidas (autenticación + autorización por rol/permiso).
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * Uso en el router:
  *   { element: <ProtectedRoute />, children: [...] }                              → solo autenticado

@@ -2,7 +2,7 @@ import { Alert } from '@mui/material';
 
 /**
  * Muestra el error de una carga (ProblemDetail.detail) con botón de reintentar.
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  * Props: error, onRetry?
  * TODO: usar utils/apiError.getErrorMessage y acción "Reintentar".
  */

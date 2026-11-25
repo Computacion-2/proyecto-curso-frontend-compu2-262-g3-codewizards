@@ -1,0 +1,72 @@
+# AGENTS.md
+
+Índice de la carpeta `.claude/`. Lee este archivo primero; luego abre solo lo que necesites.
+
+## Proyecto
+
+Finanzas Personales — Frontend (Universidad Icesi, Computación en Internet 2, último taller): SPA en React que consume el API REST con JWT del backend en Spring Boot.
+React 19 + Vite 8, React Router 8 (`react-router`), Axios, Material UI 9, MUI X Charts, ESLint 10.
+Backend: repositorio hermano `../finanzas-personales` (API en `http://localhost:8080/finanzas-personales/rest`). Frontend en `http://localhost:5173`.
+
+## Estructura de `.claude/`
+
+| Carpeta | Contenido | Cuándo usarla |
+|---------|-----------|---------------|
+| [`.claude/skills/`](.claude/skills/) | Skills del proyecto (una carpeta por skill, con su `SKILL.md` y sus plantillas en `templates/`). | Antes de una tarea que una skill ya cubra. |
+| [`.claude/memory/`](.claude/memory/) | Contexto del frontend: propósito, arquitectura y convenciones. | Siempre, antes de escribir código o specs. |
+| [`.claude/specs/`](.claude/specs/) | Especificaciones de pantallas y flujos, escritas como historias de usuario. | Para saber *qué* se debe construir. |
+| [`.claude/plan/`](.claude/plan/) | Planes de implementación derivados de una spec. | Para saber *cómo* se construirá. |
+| [`.claude/tasks/`](.claude/tasks/) | Tareas concretas y ejecutables derivadas de un plan. | Para saber *qué hacer ahora*. |
+
+## Memory
+
+| Archivo | Descripción |
+|---------|-------------|
+| [`memory/prd.md`](.claude/memory/prd.md) | Propósito, roles, usuarios semilla, rúbrica del taller, backlog de features y responsables. |
+| [`memory/architecture.md`](.claude/memory/architecture.md) | Capas y carpetas de `src/`, rutas y su protección, sesión y token JWT, estado global, manejo de errores de `ProblemDetail` y contrato con el backend. |
+| [`memory/conventions.md`](.claude/memory/conventions.md) | Nombres, componentes, hooks, servicios, formularios, errores, autorización en la UI, diseño, códigos del dominio, ESLint, verificación y git. |
+
+Fuentes de verdad del dominio y del API (en el backend): `../finanzas-personales/docs/modelo_datos.md` (reglas `RFxx`), `../finanzas-personales/.claude/specs/` y `../finanzas-personales/.claude/plan/` (contrato de cada endpoint) y Swagger (`/finanzas-personales/swagger-ui.html`).
+
+## Skills (flujo SDD)
+
+| Skill | Entrada | Salida | Plantillas |
+|-------|---------|--------|------------|
+| [`sdd-specify`](.claude/skills/sdd-specify/SKILL.md) | Idea o petición | `specs/<feature>.md` | `templates/spec.md` |
+| [`sdd-clarify`](.claude/skills/sdd-clarify/SKILL.md) | Spec | Preguntas en la spec y spec actualizada | `templates/clarifications.md` |
+| [`sdd-plan`](.claude/skills/sdd-plan/SKILL.md) | Spec clarificada | `plan/<feature>.md` (rutas, endpoints, servicios, hooks, componentes, errores, diseño, verificación) | `templates/plan.md` |
+| [`sdd-tasks`](.claude/skills/sdd-tasks/SKILL.md) | Plan | `tasks/<feature>.md` (archivos, cambios, validaciones) | `templates/tasks.md` |
+| [`sdd-implement`](.claude/skills/sdd-implement/SKILL.md) | Tasks | Código e informe `tasks/<feature>-report.md`; antes analiza qué reutilizar | `templates/reuse-analysis.md`, `templates/implementation-report.md` |
+
+## Flujo de trabajo
+
+`specify` → `clarify` → `plan` → `tasks` → `implement`
+(`specs/` → `plan/` → `tasks/` → código).
+
+Nombra los archivos de un mismo feature con el mismo slug: `specs/<feature>.md`, `plan/<feature>.md`, `tasks/<feature>.md`. Los slugs válidos están en el backlog de [`memory/prd.md`](.claude/memory/prd.md).
+
+Cada documento lleva un estado en su encabezado (`Borrador` → `Clarificada` / `Aprobado` → `Implementado`). Ninguna skill avanza sobre un documento que no esté en el estado que necesita.
+
+### Estado de los features
+
+| Feature | Responsable | Spec | Plan | Tareas | Estado actual |
+|---------|-------------|------|------|--------|---------------|
+| `front-foundation` | A — Jhostin | — | — | — | Estructura y stubs creados (`main.jsx`, router, layouts, tema y ESLint funcionando; el resto con `TODO`). |
+| `auth` | A — Jhostin | — | — | — | Stubs. |
+| `ui-kit` | B | — | — | — | Stubs. |
+| `data-display` | C | — | — | — | Stubs. |
+| `profile`, `admin-catalogs` | A — Jhostin | — | — | — | Stubs. |
+| `accounts-categories`, `transactions`, `budgets` | B | — | — | — | Stubs. |
+| `debts`, `savings-plans`, `dashboard-reports` | C | — | — | — | Stubs. |
+| `ui-polish` | Todos | — | — | — | Pendiente. |
+
+## Reglas para agentes
+
+- Respeta la arquitectura y convenciones de `memory/`; si el código las contradice, avisa en vez de asumir.
+- No implementes nada que no esté en una tarea de `tasks/`. Si falta algo, propón actualizar la spec o el plan.
+- Nunca inventes endpoints, campos ni reglas de negocio: si no están en el backend (sus specs, planes o Swagger), es una pregunta para `sdd-clarify`.
+- No modifiques el repositorio del backend desde aquí. Si el frontend necesita un cambio en el API, propónlo como feature en el SDD del backend.
+- No toques `node_modules/`, `dist/` ni `.env`.
+- Ejecuta `npm run lint` y `npm run build` al cerrar cada tarea; no marques una tarea como hecha con errores o warnings, ni sin su recorrido manual contra el backend.
+- Actualiza `memory/` cuando cambie la arquitectura o una convención.
+- Mantén este índice al día cuando agregues o elimines archivos en `.claude/`.

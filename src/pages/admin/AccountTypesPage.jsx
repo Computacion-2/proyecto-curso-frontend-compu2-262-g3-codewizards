@@ -2,7 +2,7 @@ import PageHeader from '../../components/PageHeader';
 
 /**
  * Tipos de cuenta
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * TODO:
  *  - CRUD del catálogo de tipos de cuenta (escritura solo ADMIN).

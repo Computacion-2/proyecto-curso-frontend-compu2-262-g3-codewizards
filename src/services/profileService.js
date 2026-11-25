@@ -3,7 +3,7 @@ import { api } from '../api/axiosClient';
 
 /**
  * Perfil propio
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * Endpoints (base: VITE_API_URL = .../finanzas-personales/rest):
  *   GET /me

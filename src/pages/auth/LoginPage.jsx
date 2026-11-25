@@ -2,7 +2,7 @@ import PageHeader from '../../components/PageHeader';
 
 /**
  * Iniciar sesión
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * TODO:
  *  - Formulario email/contraseña con validación.

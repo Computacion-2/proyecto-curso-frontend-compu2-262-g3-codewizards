@@ -11,3 +11,13 @@ export function formatMoney(value, currency = 'COP') {
 export function formatDate(value) {
   return value ?? '';
 }
+
+// TODO: fecha de hoy en America/Bogota como 'yyyy-MM-dd' (Intl con timeZone; nunca toISOString, que es UTC).
+export function todayInBogota() {
+  return '';
+}
+
+// TODO: { month, year } del mes en curso en America/Bogota.
+export function currentMonthInBogota() {
+  return { month: 0, year: 0 };
+}

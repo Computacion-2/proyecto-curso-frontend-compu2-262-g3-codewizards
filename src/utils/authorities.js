@@ -1,6 +1,6 @@
 /**
  * Helpers de autorización sobre el claim `authorities` del JWT.
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  */
 export const ROLES = { ADMIN: 'ADMIN', USER: 'USER' };
 

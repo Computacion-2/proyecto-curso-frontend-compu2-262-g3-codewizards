@@ -3,7 +3,7 @@ import { api } from '../api/axiosClient';
 
 /**
  * Autenticación y registro
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * Endpoints (base: VITE_API_URL = .../finanzas-personales/rest):
  *   POST /public/auth/login     { email, password } → { accessToken }

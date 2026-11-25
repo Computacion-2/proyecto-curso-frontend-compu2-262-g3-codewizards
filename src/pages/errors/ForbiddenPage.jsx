@@ -3,7 +3,7 @@ import { Box, Button, Typography } from '@mui/material';
 
 /**
  * 403: el usuario no tiene el rol o permiso de la ruta.
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  */
 export default function ForbiddenPage() {
   return (

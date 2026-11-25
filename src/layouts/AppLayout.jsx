@@ -8,7 +8,7 @@ const DRAWER_WIDTH = 248;
 
 /**
  * Layout de la zona privada: barra superior + menú lateral + <Outlet />.
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * TODO:
  *  - Filtrar NAV_SECTIONS con hasRole/hasPermission del usuario.

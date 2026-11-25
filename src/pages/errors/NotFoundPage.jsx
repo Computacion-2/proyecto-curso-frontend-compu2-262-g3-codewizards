@@ -3,7 +3,7 @@ import { Box, Button, Typography } from '@mui/material';
 
 /**
  * 404: ruta inexistente.
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  */
 export default function NotFoundPage() {
   return (

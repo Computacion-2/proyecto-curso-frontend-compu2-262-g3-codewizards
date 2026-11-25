@@ -2,7 +2,7 @@ import { Button } from '@mui/material';
 
 /**
  * Botón con estado de carga (usa la prop `loading` de MUI).
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  * Props: loading, ...props de Button
  * TODO: spinner y texto alternativo mientras carga.
  */

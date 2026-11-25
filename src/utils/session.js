@@ -1,6 +1,6 @@
 /**
  * Lectura y escritura del token en localStorage.
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * El JWT del backend trae: sub (email), accountId, name, authorities
  * (ROLE_ADMIN / ROLE_USER y permisos FINANCE_READ, FINANCE_WRITE, SAVINGS_MANAGE…), iat, exp.

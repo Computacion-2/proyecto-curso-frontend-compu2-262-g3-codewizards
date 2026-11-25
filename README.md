@@ -32,4 +32,4 @@ src/
 ```
 
 Cada archivo indica en su encabezado quién es el responsable y qué falta (`TODO`).
-La división del trabajo está en [CONTRIBUTING.md](CONTRIBUTING.md).
+La división del trabajo está en [CONTRIBUTING.md](CONTRIBUTING.md) y el flujo SDD (specs, planes y tareas) en [AGENTS.md](AGENTS.md).

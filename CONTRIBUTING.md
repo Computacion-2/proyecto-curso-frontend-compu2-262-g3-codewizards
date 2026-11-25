@@ -2,9 +2,9 @@
 
 ## Responsables
 
-| | Persona A — Base, sesión y administración | Persona B — Finanzas del día a día | Persona C — Deudas, ahorro y análisis |
+| | Persona A (Jhostin) — Base, sesión y administración | Persona B — Finanzas del día a día | Persona C — Deudas, ahorro y análisis |
 |---|---|---|---|
-| **Infraestructura** | `axiosClient`, `utils/session`, `utils/authorities`, `utils/apiError`, `theme`, ESLint | — | `utils/format` |
+| **Infraestructura** | `axiosClient`, `utils/session`, `utils/authorities`, `utils/apiError`, `theme`, ESLint | — | `utils/format`, `constants/domainCodes` |
 | **Contexto y hooks** | `AuthProvider` (+ interceptor 401), `NotificationProvider`, `useAuth`, `useNotification` | `useForm`, `useDebounce` | `useFetch` |
 | **Rutas y layouts** | `ProtectedRoute`, `AppLayout`, `AuthLayout` | — | — |
 | **Componentes** | `LoadingButton`, `ErrorAlert`, `EmptyState` | `DataTable`, `FormDialog`, `ConfirmDialog` | `PageHeader`, `StatCard`, `MoneyText`, `ChartCard` |
@@ -23,8 +23,9 @@
 
 ## Reglas para que la contribución quede equilibrada y visible
 
-- Una rama por tarea: `feat/login`, `feat/accounts`, `feat/data-table`, `fix/…`. Nunca commits directos a `main`.
-- Commits pequeños con Conventional Commits: `feat(accounts): listar cuentas con saldo`.
+- Una rama por feature del backlog (`.claude/memory/prd.md`): `feature/front-<slug>` desde `develop` (`feature/front-auth`, `feature/front-ui-kit`…). Nunca commits directos a `main`.
+- Cada feature sigue el flujo SDD de `AGENTS.md`: spec → clarify → plan → tasks → implement, un commit por tarea.
+- Commits pequeños con Conventional Commits en inglés y el id de la tarea: `feat(accounts-categories): list accounts with balance (accounts-categories T03)`.
 - Todo entra por Pull Request **revisado por otro integrante** (las revisiones también cuentan).
 - Fusionar con **Create a merge commit** o **Rebase and merge**, no con *Squash*: el squash convierte toda la rama en un solo commit.
 - Cada quien sube su propio código: nadie hace commit del trabajo de otro.

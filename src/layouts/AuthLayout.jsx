@@ -3,7 +3,7 @@ import { Box, Paper } from '@mui/material';
 
 /**
  * Layout de login y registro.
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  * TODO: logo, fondo con la paleta y redirigir a "/" si ya hay sesión.
  */
 export default function AuthLayout() {

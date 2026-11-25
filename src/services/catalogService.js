@@ -3,7 +3,7 @@ import { api } from '../api/axiosClient';
 
 /**
  * Catálogos públicos y su administración (ADMIN)
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * Endpoints (base: VITE_API_URL = .../finanzas-personales/rest):
  *   GET  /public/currencies, /public/currencies/{code}

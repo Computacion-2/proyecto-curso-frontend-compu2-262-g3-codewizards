@@ -1,7 +1,7 @@
 import { use } from 'react';
 import { AuthContext } from '../context/AuthContext';
 
-/** Acceso a la sesión. Responsable: Persona A */
+/** Acceso a la sesión. Responsable: Jhostin (Persona A) */
 export default function useAuth() {
   const context = use(AuthContext);
   if (!context) {

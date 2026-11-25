@@ -2,7 +2,7 @@ import axios from 'axios';
 
 /**
  * Instancia única de Axios para todo el API.
- * Responsable: Persona A
+ * Responsable: Jhostin (Persona A)
  *
  * TODO:
  *  - Interceptor de request: leer el token (utils/session) y enviar `Authorization: Bearer <token>`.
