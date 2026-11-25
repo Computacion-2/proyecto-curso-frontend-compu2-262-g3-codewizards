@@ -100,6 +100,7 @@ try {
 - Espaciado con la escala del tema (múltiplos de 8 px). Títulos de página con `PageHeader` (`variant="h4"`), tarjetas con `Card`.
 - **Todo botón o enlace tiene una acción** (navegar, abrir diálogo, enviar). Nada decorativo con apariencia clicable.
 - Feedback en todo elemento interactivo: hover y foco (los da MUI, no se quitan), `disabled` cuando la acción no aplica, `loading` mientras espera al API. Las cargas de página muestran `Skeleton` o `CircularProgress`, y los listados vacíos, `EmptyState` con una acción.
+- Identidad: sin logo de imagen; icono de `@mui/icons-material` + «Finanzas Personales». `ErrorAlert` muestra el 403 como `warning` y sin «Reintentar».
 - Navegación: menú lateral con el ítem activo resaltado (`NavLink`), título de página visible, botón de volver en las páginas de detalle.
 
 ## Dinero, fechas y códigos del dominio
