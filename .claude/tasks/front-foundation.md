@@ -21,7 +21,7 @@
 - [x] T04 — `utils/homeRoute`: ruta de inicio de una sesión
 - [x] T05 — Interceptor de request en `axiosClient`
 - [ ] T06 — Notificaciones: `NotificationProvider` y `useNotification` [P]
-- [ ] T07 — Tema: paleta con contraste, tipografía y overrides [P]
+- [x] T07 — Tema: paleta con contraste, tipografía y overrides [P]
 - [ ] T08 — `LoadingButton` [P]
 - [ ] T09 — `EmptyState` [P]
 - [ ] T10 — `ErrorAlert`
