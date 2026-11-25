@@ -43,7 +43,7 @@ No se agregan dependencias sin que un plan aprobado lo pida y lo justifique.
 
 | Carpeta | Contenido | Regla | Feature |
 |---------|-----------|-------|---------|
-| `api/` | `axiosClient.js`: instancia con `baseURL = VITE_API_URL` e interceptor de request que agrega el token. | Nadie más importa `axios`. | `front-foundation` **(objetivo: interceptor)** |
+| `api/` | `axiosClient.js`: instancia con `baseURL = VITE_API_URL` e interceptor de request que agrega el token. | Nadie más importa `axios`. | `front-foundation` |
 | `services/` | Un archivo por recurso del backend (`<recurso>Service.js`), una función `async` por endpoint que devuelve `res.data`. | Sin estado, sin `try/catch`, sin UI. Los errores suben a quien llama. | cada feature |
 | `context/` | `AuthContext.js` + `AuthProvider.jsx`; `NotificationContext.js` + `NotificationProvider.jsx`. El objeto de contexto va en `.js` aparte por `react-refresh/only-export-components`. | Solo estado realmente global. | `auth`, `front-foundation` |
 | `hooks/` | `useAuth`, `useNotification`, `useFetch`, `useForm`, `useDebounce` y los que agregue un plan. | Un hook = una responsabilidad; empieza por `use` y llama a otros hooks. | varios |
