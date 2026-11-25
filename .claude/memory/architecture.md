@@ -52,7 +52,7 @@ No se agregan dependencias sin que un plan aprobado lo pida y lo justifique.
 | `components/` | Componentes reutilizables de presentación (`DataTable`, `FormDialog`, `ConfirmDialog`, `StatCard`, `MoneyText`, …). | No llaman servicios ni leen contextos de dominio; todo entra por props. Solo se suben aquí si los usan ≥ 2 features. | `ui-kit`, `data-display`, `front-foundation` |
 | `pages/<feature>/` | `<Nombre>Page.jsx` (una por ruta) y, si hace falta, `components/` propios de esa página (`AccountForm.jsx`). | La página orquesta: datos, acciones, permisos y navegación. | cada feature |
 | `theme/theme.js` | `createTheme`: paleta, tipografía, `shape` y overrides. | Única fuente de colores. | `front-foundation` |
-| `utils/` | `session` (token), `authorities` (`hasRole`, `hasPermission`), `apiError` (lectura de `ProblemDetail`), `format` (dinero y fechas). | Funciones puras, sin React. | varios **(objetivo)** |
+| `utils/` | `session` (token), `authorities` (`hasRole`, `hasPermission`), `homeRoute` (`getHomeRoute`: ruta de inicio de una sesión, regla única que reutiliza el login), `apiError` (lectura de `ProblemDetail`), `format` (dinero y fechas). | Funciones puras, sin React. | varios **(objetivo)** |
 | `constants/` | `domainCodes.js`: códigos del dominio → etiqueta en español y color. | Los códigos no se escriben sueltos en las páginas. | `data-display` **(objetivo: solo `CATEGORY_TYPES`)** |
 
 ## Rutas

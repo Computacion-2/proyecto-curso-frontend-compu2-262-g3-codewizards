@@ -18,7 +18,7 @@
 - [x] T01 — `utils/session`: leer, validar y guardar el token [P]
 - [x] T02 — `utils/apiError`: mensajes y errores por campo [P]
 - [x] T03 — `utils/authorities`: `hasRole` y `hasPermission` [P]
-- [ ] T04 — `utils/homeRoute`: ruta de inicio de una sesión
+- [x] T04 — `utils/homeRoute`: ruta de inicio de una sesión
 - [ ] T05 — Interceptor de request en `axiosClient`
 - [ ] T06 — Notificaciones: `NotificationProvider` y `useNotification` [P]
 - [ ] T07 — Tema: paleta con contraste, tipografía y overrides [P]
