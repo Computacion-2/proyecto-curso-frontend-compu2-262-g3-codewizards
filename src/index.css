@@ -1,0 +1,6 @@
+/* Estilos globales mínimos. El resto del diseño vive en src/theme/theme.js */
+html,
+body,
+#root {
+  min-height: 100%;
+}

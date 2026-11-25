@@ -1,0 +1,11 @@
+import { use } from 'react';
+import { AuthContext } from '../context/AuthContext';
+
+/** Acceso a la sesión. Responsable: Persona A */
+export default function useAuth() {
+  const context = use(AuthContext);
+  if (!context) {
+    throw new Error('useAuth debe usarse dentro de <AuthProvider>');
+  }
+  return context;
+}
