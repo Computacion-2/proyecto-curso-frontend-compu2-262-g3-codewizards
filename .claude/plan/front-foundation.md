@@ -5,7 +5,7 @@
 | Slug | `front-foundation` |
 | Spec | [`specs/front-foundation.md`](../specs/front-foundation.md) |
 | Responsable | A — Jhostin |
-| Rama | `feature/front-front-foundation` |
+| Rama | `feature/front-foundation` |
 | Estado | Aprobado |
 | Última actualización | 2026-11-25 |
 

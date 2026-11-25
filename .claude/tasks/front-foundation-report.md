@@ -3,7 +3,7 @@
 | Campo | Valor |
 |-------|-------|
 | Slug | `front-foundation` |
-| Rama | `feature/front-front-foundation` |
+| Rama | `feature/front-foundation` |
 | Fecha de inicio | 2026-11-25 |
 
 ## 1. Análisis de reutilización
@@ -44,7 +44,7 @@ No hay en `src/` nada más reutilizable: `useFetch`, `useForm`, `PageHeader`, `D
 
 ### Contradicciones entre el código, la memoria y el backend
 
-- `conventions.md` (Git) dice que las ramas `feature/*` salen de `develop`, pero el repositorio usa `dev` (y `main`). La rama se creó desde `dev`. Propuesta: corregir `conventions.md` (pendiente de confirmación).
+- `conventions.md` (Git) dice que las ramas `feature/*` salen de `develop`, pero el repositorio usa `dev` (y `main`). La rama se creó desde `dev`. **Resuelto (2026-11-25):** `conventions.md` y `CONTRIBUTING.md` corregidos a `dev`; la rama se renombró a `feature/front-foundation`.
 - `src/theme/theme.js` tenía un cambio sin commitear (solo el comentario `TODO`); se deja para el commit de T07, que reescribe el archivo.
 - Ninguna otra: `localStorage` solo aparece en `utils/session.js`, `axios` solo en `api/axiosClient.js`, y no hay imports de `react-router-dom`.
 

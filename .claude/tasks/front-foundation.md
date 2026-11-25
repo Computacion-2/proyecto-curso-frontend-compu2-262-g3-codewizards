@@ -5,7 +5,7 @@
 | Slug | `front-foundation` |
 | Plan | [`plan/front-foundation.md`](../plan/front-foundation.md) |
 | Responsable | A — Jhostin |
-| Rama | `feature/front-front-foundation` |
+| Rama | `feature/front-foundation` |
 | Estado | Pendiente |
 | Bloqueos externos | T11 a T14 (Entrega 2) necesitan `AuthProvider` con `user`, `isAuthenticated` y `logout` (`auth`). T01 a T10 (Entrega 1) no tienen bloqueos. |
 

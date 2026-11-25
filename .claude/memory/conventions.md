@@ -140,7 +140,7 @@ No hay pruebas automatizadas en el alcance (ver `prd.md`). Cada tarea se verific
 
 ## Git
 
-- Ramas `feature/front-<slug>` desde `develop`. PR hacia `develop`, revisado por otro integrante; se fusiona con *merge commit* o *rebase* (no *squash*). Nunca directo a `main`.
+- Ramas `feature/front-<slug>` desde `dev` (si el slug ya empieza por `front-`, no se repite: `feature/front-foundation`). PR hacia `dev`, revisado por otro integrante; se fusiona con *merge commit* o *rebase* (no *squash*). Nunca directo a `main`.
 - Conventional Commits en inglés, un commit por tarea, con su id: `feat(debts): add payments table to debt detail (debts T04)`.
 - `.env` no se versiona; `.env.example` sí.
 - Los agentes no hacen `git push`, no abren PR y no fusionan: eso lo hace la persona.
