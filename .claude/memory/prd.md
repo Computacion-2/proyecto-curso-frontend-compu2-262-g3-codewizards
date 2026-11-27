@@ -21,7 +21,7 @@ Cuentas semilla del backend en `dev` (contraseña `password123`):
 | `admin.sistema@icesi.edu.co` | ADMIN |
 | `laura.perez@icesi.edu.co`, `mateo.rios@icesi.edu.co` | USER (datos propios y de otro usuario, planes compartidos) |
 | `camilo.inactivo@icesi.edu.co` | Login rechazado (cuenta inactiva) |
-| `sin.permisos@icesi.edu.co` | Sesión válida sin permisos: rutas → `/forbidden`, API → 403 |
+| `sin.permisos@icesi.edu.co` | Sesión válida sin permisos: tras el login va a `/profile` con el aviso «Tu cuenta aún no tiene permisos asignados.»; rutas de finanzas → `/forbidden`, API → 403 |
 
 ## Alcance del taller (rúbrica)
 

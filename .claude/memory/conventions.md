@@ -100,6 +100,7 @@ try {
 - Espaciado con la escala del tema (múltiplos de 8 px). Títulos de página con `PageHeader` (`variant="h4"`), tarjetas con `Card`.
 - **Todo botón o enlace tiene una acción** (navegar, abrir diálogo, enviar). Nada decorativo con apariencia clicable.
 - Feedback en todo elemento interactivo: hover y foco (los da MUI, no se quitan), `disabled` cuando la acción no aplica, `loading` mientras espera al API. Las cargas de página muestran `Skeleton` o `CircularProgress`, y los listados vacíos, `EmptyState` con una acción.
+- Identidad: sin logo de imagen; icono de `@mui/icons-material` + «Finanzas Personales». `ErrorAlert` muestra el 403 como `warning` y sin «Reintentar».
 - Navegación: menú lateral con el ítem activo resaltado (`NavLink`), título de página visible, botón de volver en las páginas de detalle.
 
 ## Dinero, fechas y códigos del dominio
@@ -139,7 +140,7 @@ No hay pruebas automatizadas en el alcance (ver `prd.md`). Cada tarea se verific
 
 ## Git
 
-- Ramas `feature/front-<slug>` desde `develop`. PR hacia `develop`, revisado por otro integrante; se fusiona con *merge commit* o *rebase* (no *squash*). Nunca directo a `main`.
+- Ramas `feature/front-<slug>` desde `dev` (si el slug ya empieza por `front-`, no se repite: `feature/front-foundation`). PR hacia `dev`, revisado por otro integrante; se fusiona con *merge commit* o *rebase* (no *squash*). Nunca directo a `main`.
 - Conventional Commits en inglés, un commit por tarea, con su id: `feat(debts): add payments table to debt detail (debts T04)`.
 - `.env` no se versiona; `.env.example` sí.
 - Los agentes no hacen `git push`, no abren PR y no fusionan: eso lo hace la persona.
