@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from 'react-router';
+import { Navigate, Outlet } from 'react-router';
 import { Box, Paper } from '@mui/material';
 
 import useAuth from '../hooks/useAuth';
@@ -9,17 +9,16 @@ import AuthBrand from './AuthBrand';
  * Layout de login y registro: pantalla dividida (presentación a la izquierda, formulario a la derecha).
  * Responsable: Jhostin (Persona A)
  *
- * - Con sesión activa redirige a `location.state.from` (si la persona venía de una ruta protegida)
- *   o, si no, a su ruta de inicio (`getHomeRoute`). Así el login no necesita navegar por su cuenta.
+ * - Con sesión activa redirige a la ruta de inicio (`getHomeRoute`). Así el login no necesita
+ *   navegar por su cuenta: al cambiar `user`, este layout hace la redirección.
  * - En pantallas pequeñas la presentación se oculta y el nombre de la app queda sobre el formulario.
  * - El panel pertenece al layout: al pasar de /login a /register no se vuelve a pintar.
  */
 export default function AuthLayout() {
   const { user, isAuthenticated } = useAuth();
-  const location = useLocation();
 
   if (isAuthenticated) {
-    return <Navigate to={location.state?.from ?? getHomeRoute(user)} replace />;
+    return <Navigate to={getHomeRoute(user)} replace />;
   }
 
   return (

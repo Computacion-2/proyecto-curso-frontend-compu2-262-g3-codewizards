@@ -9,6 +9,9 @@
 | Estado | Implementado |
 | Última actualización | 2026-11-27 |
 
+
+> **Revisión 2026-11-27 (`session-simplify`):** las secciones de este plan sobre `state.from`, `signedOut`, `logout(reason)`, `setUnauthorizedHandler` y el temporizador quedaron reemplazadas por el patrón de clase. La fuente vigente es la spec (§11) y `architecture.md` («Sesión y token»). Este plan se conserva como registro de lo implementado en su momento.
+
 ## 1. Resumen y trazabilidad
 
 Se completan los stubs existentes sin agregar dependencias ni rutas nuevas (`router.jsx` ya coincide con `architecture.md`): `authService` y `catalogService` (dos funciones públicas), `AuthProvider` (login, logout, vencimiento por `exp`, handler de 401), `api/axiosClient.js` (interceptor de response de 401 y `setUnauthorizedHandler`), `ProtectedRoute`, `LoginPage`, `RegisterPage` y un componente propio `PasswordField`. La sesión, el token, el interceptor de request, `apiError`, `authorities`, `homeRoute`, `LoadingButton`, `ErrorAlert` y `NotificationProvider` ya existen (`front-foundation` E1) y se reutilizan tal cual.

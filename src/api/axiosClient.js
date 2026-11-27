@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getToken, readSession } from '../utils/session';
+import { clearToken, getToken, readSession } from '../utils/session';
 
 /**
  * Instancia única de Axios para todo el API. Es el único archivo que importa `axios`.
@@ -8,17 +8,12 @@ import { getToken, readSession } from '../utils/session';
  * - Interceptor de request: lee el token en cada petición (así login y logout aplican sin recargar)
  *   y envía `Authorization: Bearer <token>` solo si la sesión es vigente. Un token vencido no se envía.
  *   No se agrega ningún otro header: CORS solo admite `Authorization` y `Content-Type`.
- * - Interceptor de response (401): se registra una sola vez, aquí. No conoce la sesión: avisa al
- *   handler que `AuthProvider` entrega con `setUnauthorizedHandler` (necesita logout()).
+ * - Interceptor de response (401), como en el proyecto de clase: un 401 de un endpoint protegido
+ *   significa que la sesión ya no sirve (token vencido o alterado, cuenta desactivada). Se borra el
+ *   token y se recarga la app en `/login?expired=1`, donde LoginPage muestra el aviso.
+ *   El 401 del login significa «Credenciales inválidas.»: no se toca y lo muestra LoginPage.
  */
 const LOGIN_URL = '/public/auth/login';
-
-let unauthorizedHandler = null;
-
-/** Registra (o quita con `null`) la función que se ejecuta ante un 401 de un endpoint protegido. */
-export function setUnauthorizedHandler(handler) {
-  unauthorizedHandler = handler;
-}
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -32,14 +27,13 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// El 401 del login significa «Credenciales inválidas.»: no es una sesión expirada. Con el token ya
-// borrado por el primer 401, las respuestas 401 simultáneas no disparan el handler otra vez.
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const isUnauthorized = error.response?.status === 401;
-    if (isUnauthorized && error.config?.url !== LOGIN_URL && getToken() !== null && unauthorizedHandler) {
-      unauthorizedHandler();
+    if (error.response?.status === 401 && error.config?.url !== LOGIN_URL) {
+      clearToken();
+      // BASE_URL mantiene la ruta correcta si la app se despliega bajo una subruta (Tomcat).
+      window.location.href = `${import.meta.env.BASE_URL}login?expired=1`;
     }
     return Promise.reject(error);
   },

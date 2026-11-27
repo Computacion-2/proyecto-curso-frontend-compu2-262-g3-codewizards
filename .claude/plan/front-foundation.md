@@ -9,6 +9,9 @@
 | Estado | Implementado |
 | Última actualización | 2026-11-27 |
 
+
+> **Revisión 2026-11-27 (`session-simplify`):** `AuthLayout` ya no usa `state.from`; tras el login redirige siempre a `getHomeRoute(user)`. Ver `auth` §11.
+
 ## 1. Resumen y trazabilidad
 
 Se completan los stubs existentes sin agregar dependencias: `utils/*` (sesión, errores, autorización) como funciones puras; interceptor de request en `axiosClient`; `NotificationProvider` con un solo `Snackbar`; componentes `LoadingButton`, `ErrorAlert` y `EmptyState`; tema; y los layouts y páginas 403/404 que leen la sesión. Dos entregas (C-04): **E1** = HU-01…05, 09, 10 (sin `AuthProvider`); **E2** = HU-06…08 (necesitan `useAuth` de `auth`).

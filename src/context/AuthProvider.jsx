@@ -1,65 +1,39 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { AuthContext } from './AuthContext';
-import { setUnauthorizedHandler } from '../api/axiosClient';
 import * as authService from '../services/authService';
-import useNotification from '../hooks/useNotification';
 import { clearToken, readSession, saveToken } from '../utils/session';
 
-// setTimeout no admite esperas mayores a 2^31 - 1 ms (~24,8 días).
-const MAX_TIMEOUT_MS = 2 ** 31 - 1;
-const EXPIRED_REASON = 'expired';
-const EXPIRED_MESSAGE = 'Tu sesión expiró. Inicia sesión de nuevo.';
-
 /**
- * Estado global de la sesión: `{ user, isAuthenticated, login, logout, signedOut }`.
+ * Estado global de la sesión: `{ user, isAuthenticated, login, logout }`.
  * Responsable: Jhostin (Persona A)
  *
+ * - `user`: claims del JWT (`readSession`), o `null` sin sesión. Al recargar la página se recupera
+ *   desde localStorage.
  * - `login(credentials)`: guarda el token y devuelve los claims (los errores suben a la página).
- * - `logout(reason?)`: sin motivo es el cierre explícito (activa `signedOut`, para que ProtectedRoute
- *   no conserve `state.from`); con `'expired'` (401 o `exp`) avisa y conserva `state.from`.
- * - Cierra la sesión sola al llegar `exp` y ante un 401 de un endpoint protegido (el interceptor vive
- *   en axiosClient; aquí solo se le entrega el handler). La redirección a /login la hace ProtectedRoute.
+ * - `logout()`: borra el token; ProtectedRoute redirige a /login.
+ * - La sesión vencida o rechazada por el backend la cierra el interceptor de 401 de `axiosClient`.
+ * `useCallback` y `useMemo` mantienen las mismas funciones y el mismo objeto entre renders, para que
+ * los componentes que leen el contexto no se vuelvan a pintar sin necesidad.
  */
 export default function AuthProvider({ children }) {
-  const { notify } = useNotification();
   const [user, setUser] = useState(readSession);
-  const [signedOut, setSignedOut] = useState(false);
 
   const login = useCallback(async (credentials) => {
     const { accessToken } = await authService.login(credentials);
     saveToken(accessToken);
     const claims = readSession();
     setUser(claims);
-    setSignedOut(false);
     return claims;
   }, []);
 
-  const logout = useCallback((reason) => {
+  const logout = useCallback(() => {
     clearToken();
     setUser(null);
-    setSignedOut(reason !== EXPIRED_REASON);
-    if (reason === EXPIRED_REASON) {
-      notify(EXPIRED_MESSAGE, 'warning');
-    }
-  }, [notify]);
-
-  useEffect(() => {
-    if (!user) {
-      return undefined;
-    }
-    const delay = Math.min(user.exp * 1000 - Date.now(), MAX_TIMEOUT_MS);
-    const timer = setTimeout(() => logout(EXPIRED_REASON), delay);
-    return () => clearTimeout(timer);
-  }, [user, logout]);
-
-  useEffect(() => {
-    setUnauthorizedHandler(() => logout(EXPIRED_REASON));
-    return () => setUnauthorizedHandler(null);
-  }, [logout]);
+  }, []);
 
   const value = useMemo(
-    () => ({ user, isAuthenticated: Boolean(user), login, logout, signedOut }),
-    [user, login, logout, signedOut],
+    () => ({ user, isAuthenticated: Boolean(user), login, logout }),
+    [user, login, logout],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from 'react-router';
+import { Navigate, Outlet } from 'react-router';
 import useAuth from '../hooks/useAuth';
 import { hasPermission, hasRole } from '../utils/authorities';
 
@@ -11,17 +11,16 @@ import { hasPermission, hasRole } from '../utils/authorities';
  *   { element: <ProtectedRoute roles={[ROLES.ADMIN]} />, children: [...] }        → basta uno de los roles
  *   { element: <ProtectedRoute permissions={[PERMISSIONS.SAVINGS_MANAGE]} />, children: [...] } → todos los permisos
  *
- * - Sin sesión → /login (con `state.from` salvo tras un «Cerrar sesión» explícito, `signedOut`).
+ * - Sin sesión → /login.
  * - Sin el rol o los permisos → /forbidden.
  * - Con acceso → <Outlet />.
  * Solo oculta pantallas: la seguridad real la aplica el backend.
  */
 export default function ProtectedRoute({ roles, permissions }) {
-  const { user, isAuthenticated, signedOut } = useAuth();
-  const location = useLocation();
+  const { user, isAuthenticated } = useAuth();
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={signedOut ? undefined : { from: location }} />;
+    return <Navigate to="/login" replace />;
   }
 
   const missingRole = roles?.length > 0 && !roles.some((role) => hasRole(user, role));

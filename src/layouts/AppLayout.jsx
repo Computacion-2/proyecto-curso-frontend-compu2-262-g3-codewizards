@@ -25,7 +25,6 @@ export default function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const closeMobile = () => setMobileOpen(false);
-  // Sin `state.from`: quien cierra sesión a propósito no debe volver a esta ruta al iniciar sesión de nuevo.
   const handleLogout = () => {
     logout();
     navigate('/login', { replace: true });

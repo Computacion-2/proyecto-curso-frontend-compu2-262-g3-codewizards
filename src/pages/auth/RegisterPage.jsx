@@ -50,7 +50,7 @@ function buildBody(values, currencyValue) {
 }
 
 /**
- * Crear cuenta (POST /public/auth/register). No inicia sesión: al terminar va a /login con el correo precargado.
+ * Crear cuenta (POST /public/auth/register). No inicia sesión: al terminar avisa y va a /login.
  * Responsable: Jhostin (Persona A)
  *
  * Moneda y programa vienen de los catálogos públicos; si fallan o tardan, el registro no se bloquea
@@ -88,7 +88,7 @@ export default function RegisterPage() {
     try {
       await authService.register(buildBody(values, currencyValue));
       notify('Cuenta creada. Ya puedes iniciar sesión.', 'success');
-      navigate('/login', { state: { email: values.email } });
+      navigate('/login');
     } catch (error) {
       setFieldErrors(getFieldErrors(error));
       setFormError(getErrorMessage(error));

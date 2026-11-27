@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link as RouterLink, useLocation } from 'react-router';
+import { Link as RouterLink, useSearchParams } from 'react-router';
 import { Alert, Link, Stack, TextField, Typography } from '@mui/material';
 
 import LoadingButton from '../../components/LoadingButton';
@@ -10,6 +10,7 @@ import PasswordField from './components/PasswordField';
 // Mismos mensajes que el backend (auth-jwt, LoginRequest).
 const REQUIRED_EMAIL = 'El correo es obligatorio.';
 const REQUIRED_PASSWORD = 'La contraseña es obligatoria.';
+const EXPIRED_MESSAGE = 'Tu sesión expiró. Inicia sesión de nuevo.';
 
 function validate(values) {
   const errors = {};
@@ -26,13 +27,14 @@ function validate(values) {
  * Iniciar sesión.
  * Responsable: Jhostin (Persona A)
  *
- * Tras el éxito no navega: al cambiar `user`, AuthLayout redirige a `state.from` o a la ruta de inicio.
- * El correo llega precargado desde el registro (`location.state.email`).
+ * Tras el éxito no navega: al cambiar `user`, AuthLayout redirige a la ruta de inicio.
+ * Con `?expired=1` (lo pone el interceptor de 401 de axiosClient) muestra el aviso de sesión vencida.
  */
 export default function LoginPage() {
   const { login } = useAuth();
-  const location = useLocation();
-  const [values, setValues] = useState({ email: location.state?.email ?? '', password: '' });
+  const [searchParams] = useSearchParams();
+  const expired = searchParams.get('expired') === '1';
+  const [values, setValues] = useState({ email: '', password: '' });
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -67,6 +69,7 @@ export default function LoginPage() {
     <form noValidate onSubmit={handleSubmit}>
       <Stack spacing={2}>
         <Typography variant="h4" component="h1">Iniciar sesión</Typography>
+        {expired && !formError ? <Alert severity="warning">{EXPIRED_MESSAGE}</Alert> : null}
         {formError ? <Alert severity="error">{formError}</Alert> : null}
         <TextField
           name="email"

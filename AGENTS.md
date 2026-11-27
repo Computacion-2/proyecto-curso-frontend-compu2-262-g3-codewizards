@@ -53,6 +53,7 @@ Cada documento lleva un estado en su encabezado (`Borrador` → `Clarificada` / 
 |---------|-------------|------|------|--------|---------------|
 | `front-foundation` | A — Jhostin | [Implementado](.claude/specs/front-foundation.md) | [Implementado](.claude/plan/front-foundation.md) | [Implementado](.claude/tasks/front-foundation.md) | Utilidades (`session`, `apiError`, `authorities`, `homeRoute`), interceptor de request, notificaciones, tema, componentes de estado, layouts con menú por rol/permiso y páginas 403/404 implementados y verificados (informe: [`front-foundation-report.md`](.claude/tasks/front-foundation-report.md)). |
 | `auth` | A — Jhostin | [Implementado](.claude/specs/auth.md) | [Implementado](.claude/plan/auth.md) | [Implementado](.claude/tasks/auth.md) | Login, registro, `AuthProvider`, `ProtectedRoute` e interceptor de 401 implementados y verificados contra el backend (informe: [`auth-report.md`](.claude/tasks/auth-report.md)). Incluyó `useFetch` (de `data-display`) y T11 a T14 de `front-foundation`. |
+| `session-simplify` | A — Jhostin | [auth §11](.claude/specs/auth.md) | — | — | Revisión 2026-11-27: sesión con el patrón de clase (sin `state.from`, `signedOut`, temporizador ni `setUnauthorizedHandler`; el 401 recarga en `/login?expired=1`). Pendiente: verificación manual en el navegador. |
 | `ui-kit` | B | — | — | — | Stubs. |
 | `data-display` | C | — | — | — | Stubs. |
 | `profile`, `admin-catalogs` | A — Jhostin | — | — | — | Stubs. |
