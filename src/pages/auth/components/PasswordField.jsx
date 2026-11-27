@@ -25,6 +25,10 @@ export default function PasswordField({
       disabled={disabled}
       autoComplete={autoComplete}
       fullWidth
+      sx={{
+        // Oculta el ojo nativo de Edge/IE para dejar solo el botón de MUI.
+        '& input::-ms-reveal, & input::-ms-clear': { display: 'none' },
+      }}
       slotProps={{
         input: {
           endAdornment: (
