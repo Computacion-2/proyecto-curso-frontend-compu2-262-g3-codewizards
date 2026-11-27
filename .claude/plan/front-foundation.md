@@ -83,7 +83,7 @@ No se crean hooks nuevos. `useMediaQuery` de MUI cubre el responsive del Drawer.
 |-------|--------|-------|
 | `NotificationProvider` | `useState({ open: false, message: '', severity: 'info' })` | `notify` (con `useCallback`) hace `setState({ open: true, message, severity })`: reemplaza el aviso (C-06). `onClose` (excepto `reason === 'clickaway'`) pone `open: false`. `autoHideDuration={5000}`. Valor con `useMemo`. |
 | `AppLayout` | `mobileOpen` (Drawer temporal), `anchorEl` (menú de usuario) | `user` de `useAuth`. Menú filtrado con `useMemo` por `user`. Elegir ítem en móvil → `setMobileOpen(false)`. «Perfil» → `navigate('/profile')`. «Cerrar sesión» → `logout()` y `navigate('/login', { replace: true })`. No carga datos (CA-35). |
-| `AuthLayout` | ninguno | Si `isAuthenticated` → `<Navigate to={getHomeRoute(user)} replace />`; si no, panel + `<Outlet />`. El panel vive en el layout, no en las páginas (CA-55). |
+| `AuthLayout` | ninguno | Si `isAuthenticated` → `<Navigate to={location.state?.from ?? getHomeRoute(user)} replace />` (respeta la ruta de la que venía la persona, plan `auth` R1); si no, panel + `<Outlet />`. El panel vive en el layout, no en las páginas (CA-55). |
 | `ForbiddenPage` / `NotFoundPage` | ninguno | Botones según sesión (RN-17), con `getHomeRoute`. |
 
 `utils/homeRoute.js` (nuevo, función pura): `getHomeRoute(user) → '/' si hasPermission(user, FINANCE_READ), si no '/profile'` (RN-15). Es la regla única que reutilizará el login de `auth`. Se pone en `utils/` y no en `authorities.js` para no mezclar rutas con autorización.

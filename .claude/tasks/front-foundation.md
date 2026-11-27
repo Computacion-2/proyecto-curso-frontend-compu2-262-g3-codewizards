@@ -28,10 +28,10 @@
 
 **Entrega 2 — layouts y páginas que leen la sesión**
 
-- [ ] T11 — Menú: `navItems.js` con «Perfil» fijo y `AppLayout` con Drawer responsive
-- [ ] T12 — Barra superior: menú de usuario y «Cerrar sesión»
-- [ ] T13 — `AuthLayout` con pantalla dividida y redirección
-- [ ] T14 — Páginas 403 y 404 según la sesión
+- [x] T11 — Menú: `navItems.js` con «Perfil» fijo y `AppLayout` con Drawer responsive
+- [x] T12 — Barra superior: menú de usuario y «Cerrar sesión»
+- [x] T13 — `AuthLayout` con pantalla dividida y redirección
+- [x] T14 — Páginas 403 y 404 según la sesión
 - [ ] T15 — Verificación final
 
 ---
@@ -365,7 +365,7 @@
 **Cambios**
 
 - `AuthBrand.jsx`: prop `variant` (`'panel'` | `'inline'`); icono `AccountBalanceWalletIcon` + «Finanzas Personales» con colores del tema. En `panel`, además 4 puntos con icono (registrar ingresos y gastos, presupuestar el mes, controlar deudas, llevar planes de ahorro, también compartidos).
-- `AuthLayout.jsx`: `useAuth()`; si `isAuthenticated` → `<Navigate to={getHomeRoute(user)} replace />`. Grid `{ xs: '1fr', md: '1fr 1fr' }`: izquierda solo `md` o más (fondo `primary.main`→`primary.dark`, `AuthBrand panel`); derecha con `AuthBrand inline` (solo móvil) y `Paper` `maxWidth: 420` con `<Outlet />`. Margen `p: 2` y sin scroll horizontal. El panel es parte del layout, no de las páginas.
+- `AuthLayout.jsx`: `useAuth()`; si `isAuthenticated` → `<Navigate to={location.state?.from ?? getHomeRoute(user)} replace />` (con `useLocation`; así el login de `auth` vuelve a la ruta original, plan `auth` R1). Grid `{ xs: '1fr', md: '1fr 1fr' }`: izquierda solo `md` o más (fondo `primary.main`→`primary.dark`, `AuthBrand panel`); derecha con `AuthBrand inline` (solo móvil) y `Paper` `maxWidth: 420` con `<Outlet />`. Margen `p: 2` y sin scroll horizontal. El panel es parte del layout, no de las páginas.
 
 **Validación**
 
@@ -373,7 +373,7 @@
 - Anónimo en `/login` y `/register`, escritorio: dos mitades; izquierda con la presentación de 4 puntos, derecha con el formulario (CA-36).
 - Ancho móvil: sin presentación, solo el nombre y el formulario con margen, sin scroll horizontal (CA-37).
 - Pasar de `/login` a `/register` → el panel izquierdo no parpadea ni se repinta (CA-55).
-- Con sesión: `laura.perez` abre `/login` → va a `/`; `sin.permisos` → va a `/profile` (CA-38).
+- Con sesión: `laura.perez` abre `/login` → va a `/`; `sin.permisos` → va a `/profile` (CA-38). Anónimo en `/accounts` → `/login` → tras iniciar sesión vuelve a `/accounts` (`state.from`).
 
 **Commit:** `feat(foundation): add split auth layout with session redirect (front-foundation T13)`
 
