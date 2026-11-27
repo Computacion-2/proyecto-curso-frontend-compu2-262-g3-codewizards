@@ -6,8 +6,8 @@
 | Spec | [`specs/front-foundation.md`](../specs/front-foundation.md) |
 | Responsable | A — Jhostin |
 | Rama | `feature/front-foundation` |
-| Estado | Aprobado |
-| Última actualización | 2026-11-25 |
+| Estado | Implementado |
+| Última actualización | 2026-11-27 |
 
 ## 1. Resumen y trazabilidad
 

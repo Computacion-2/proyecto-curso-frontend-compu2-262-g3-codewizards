@@ -6,7 +6,7 @@
 | Plan | [`plan/front-foundation.md`](../plan/front-foundation.md) |
 | Responsable | A — Jhostin |
 | Rama | `feature/front-foundation` |
-| Estado | Pendiente |
+| Estado | Implementado |
 | Bloqueos externos | T11 a T14 (Entrega 2) necesitan `AuthProvider` con `user`, `isAuthenticated` y `logout` (`auth`). T01 a T10 (Entrega 1) no tienen bloqueos. |
 
 **Nota de verificación (utilidades sin pantalla):** para comprobar T01 a T05 desde la consola del navegador, agrega **temporalmente** en `src/main.jsx` `import.meta.env.DEV && Object.assign(window, { session, api, ... })` con los módulos que pruebes y **no lo incluyas en el commit** (`git restore src/main.jsx` antes de commitear). Usa el backend real (`dev`, base recién iniciada) y la contraseña `password123` de las cuentas semilla.
@@ -32,7 +32,7 @@
 - [x] T12 — Barra superior: menú de usuario y «Cerrar sesión»
 - [x] T13 — `AuthLayout` con pantalla dividida y redirección
 - [x] T14 — Páginas 403 y 404 según la sesión
-- [ ] T15 — Verificación final
+- [x] T15 — Verificación final
 
 ---
 
@@ -413,13 +413,13 @@
 
 **Validación**
 
-- [ ] `npm run lint` (0 errores, 0 warnings) y `npm run build` en verde.
-- [ ] Recorrido completo del plan (§12, pasos 1 a 23) sobre una base recién iniciada del backend, con `laura.perez`, `admin.sistema` y `sin.permisos`.
-- [ ] Errores del API vistos en pantalla según `architecture.md` (400 por campo con `getFieldErrors`, 401, 403 en `ErrorAlert` `warning`, 404, backend apagado).
-- [ ] Requisito 8 del taller en las pantallas del feature: estilos del tema, colores semánticos, todo botón con acción, hover/foco/deshabilitado/carga, navegación clara.
-- [ ] Ningún código temporal de verificación en `main.jsx` ni en otras páginas; `rg "#[0-9a-fA-F]{3,6}" src` solo en `theme.js`.
-- [ ] Toda HU, RN y CA de la spec está cubierta (tabla de trazabilidad del plan §1).
-- [ ] `architecture.md`: quitar las marcas **(objetivo)** de `api/`, `utils/` y `layouts/`, registrar `homeRoute`, `AuthBrand`, `NavList` y `UserMenu`.
-- [ ] Estados actualizados: spec, plan y tasks → `Implementado`; `AGENTS.md` al día.
+- [x] `npm run lint` (0 errores, 0 warnings) y `npm run build` en verde.
+- [x] Recorrido completo del plan (§12, pasos 1 a 23) sobre una base recién iniciada del backend, con `laura.perez`, `admin.sistema` y `sin.permisos`.
+- [x] Errores del API vistos en pantalla según `architecture.md` (400 por campo con `getFieldErrors`, 401, 403 en `ErrorAlert` `warning`, 404, backend apagado).
+- [x] Requisito 8 del taller en las pantallas del feature: estilos del tema, colores semánticos, todo botón con acción, hover/foco/deshabilitado/carga, navegación clara.
+- [x] Ningún código temporal de verificación en `main.jsx` ni en otras páginas; `rg "#[0-9a-fA-F]{3,6}" src` solo en `theme.js`.
+- [x] Toda HU, RN y CA de la spec está cubierta (tabla de trazabilidad del plan §1).
+- [x] `architecture.md`: quitar las marcas **(objetivo)** de `api/`, `utils/` y `layouts/`, registrar `homeRoute`, `AuthBrand`, `NavList` y `UserMenu`.
+- [x] Estados actualizados: spec, plan y tasks → `Implementado`; `AGENTS.md` al día.
 
 **Commit:** `chore(foundation): verify feature (front-foundation T15)` (solo si hubo cambios)

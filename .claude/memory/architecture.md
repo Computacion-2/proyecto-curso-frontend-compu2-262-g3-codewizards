@@ -43,16 +43,16 @@ No se agregan dependencias sin que un plan aprobado lo pida y lo justifique.
 
 | Carpeta | Contenido | Regla | Feature |
 |---------|-----------|-------|---------|
-| `api/` | `axiosClient.js`: instancia con `baseURL = VITE_API_URL` e interceptor de request que agrega el token. | Nadie más importa `axios`. | `front-foundation` |
+| `api/` | `axiosClient.js`: instancia con `baseURL = VITE_API_URL`, interceptor de request que agrega el token e interceptor de response de 401 (`setUnauthorizedHandler`). | Nadie más importa `axios`. | `front-foundation` |
 | `services/` | Un archivo por recurso del backend (`<recurso>Service.js`), una función `async` por endpoint que devuelve `res.data`. | Sin estado, sin `try/catch`, sin UI. Los errores suben a quien llama. | cada feature |
 | `context/` | `AuthContext.js` + `AuthProvider.jsx`; `NotificationContext.js` + `NotificationProvider.jsx`. El objeto de contexto va en `.js` aparte por `react-refresh/only-export-components`. | Solo estado realmente global. | `auth`, `front-foundation` |
 | `hooks/` | `useAuth`, `useNotification`, `useFetch`, `useForm`, `useDebounce` y los que agregue un plan. | Un hook = una responsabilidad; empieza por `use` y llama a otros hooks. | varios |
 | `router/` | `router.jsx` (árbol de rutas) y `ProtectedRoute.jsx` (wrapper). | Toda ruta nueva se registra aquí. | `auth` |
-| `layouts/` | `AppLayout` (AppBar + Drawer + `<Outlet />`), `AuthLayout`, `navItems.js` (menú con el rol o permiso de cada ítem). | El menú oculta lo que el usuario no puede abrir; el ítem fijo «Perfil» (sin rol ni permiso) es visible para toda sesión. | `front-foundation` |
+| `layouts/` | `AppLayout` (AppBar + Drawer + `<Outlet />`) con `NavList` (menú filtrado) y `UserMenu` (nombre, Perfil, Cerrar sesión), `AuthLayout` (pantalla dividida) con `AuthBrand`, `navItems.js` (menú con el rol o permiso de cada ítem y el ítem fijo `PROFILE_ITEM`). | El menú oculta lo que el usuario no puede abrir; el ítem fijo «Perfil» (sin rol ni permiso) es visible para toda sesión. | `front-foundation` |
 | `components/` | Componentes reutilizables de presentación (`DataTable`, `FormDialog`, `ConfirmDialog`, `StatCard`, `MoneyText`, …). | No llaman servicios ni leen contextos de dominio; todo entra por props. Solo se suben aquí si los usan ≥ 2 features. | `ui-kit`, `data-display`, `front-foundation` |
 | `pages/<feature>/` | `<Nombre>Page.jsx` (una por ruta) y, si hace falta, `components/` propios de esa página (`AccountForm.jsx`). | La página orquesta: datos, acciones, permisos y navegación. | cada feature |
 | `theme/theme.js` | `createTheme`: paleta, tipografía, `shape` y overrides. | Única fuente de colores. | `front-foundation` |
-| `utils/` | `session` (token), `authorities` (`hasRole`, `hasPermission`), `homeRoute` (`getHomeRoute`: ruta de inicio de una sesión, regla única que reutiliza el login), `apiError` (lectura de `ProblemDetail`), `format` (dinero y fechas). | Funciones puras, sin React. | varios **(objetivo)** |
+| `utils/` | `session` (token), `authorities` (`hasRole`, `hasPermission`), `homeRoute` (`getHomeRoute`: ruta de inicio de una sesión, regla única que reutiliza el login), `apiError` (lectura de `ProblemDetail`), `format` (dinero y fechas). | Funciones puras, sin React. | varios **(objetivo: solo `format`)** |
 | `constants/` | `domainCodes.js`: códigos del dominio → etiqueta en español y color. | Los códigos no se escriben sueltos en las páginas. | `data-display` **(objetivo: solo `CATEGORY_TYPES`)** |
 
 ## Rutas
@@ -110,7 +110,7 @@ El backend responde `ProblemDetail` (RFC 9457, `application/problem+json`):
   "errors": { "amount": "El monto debe ser mayor que cero." } }
 ```
 
-`utils/apiError.js` **(objetivo, `front-foundation`)** es la única lectura de ese formato:
+`utils/apiError.js` es la única lectura de ese formato:
 
 - `getErrorMessage(error)` → `detail` si existe; si no, un mensaje por estado (tabla de abajo); sin `error.response` (backend caído, CORS, red) → «No se pudo conectar con el servidor.».
 - `getFieldErrors(error)` → `errors` (objeto `campo → mensaje`) o `{}`.
