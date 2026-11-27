@@ -52,7 +52,7 @@ Cada documento lleva un estado en su encabezado (`Borrador` → `Clarificada` / 
 | Feature | Responsable | Spec | Plan | Tareas | Estado actual |
 |---------|-------------|------|------|--------|---------------|
 | `front-foundation` | A — Jhostin | [Clarificada](.claude/specs/front-foundation.md) | [Aprobado](.claude/plan/front-foundation.md) | [Pendiente](.claude/tasks/front-foundation.md) | Estructura y stubs creados (`main.jsx`, router, layouts, tema y ESLint funcionando; el resto con `TODO`). Spec clarificada, plan aprobado y 15 tareas listas para `sdd-implement`. |
-| `auth` | A — Jhostin | — | — | — | Stubs. |
+| `auth` | A — Jhostin | [Implementado](.claude/specs/auth.md) | [Implementado](.claude/plan/auth.md) | [Implementado](.claude/tasks/auth.md) | Login, registro, `AuthProvider`, `ProtectedRoute` e interceptor de 401 implementados y verificados contra el backend (informe: [`auth-report.md`](.claude/tasks/auth-report.md)). Incluyó `useFetch` (de `data-display`) y T11 a T14 de `front-foundation`. |
 | `ui-kit` | B | — | — | — | Stubs. |
 | `data-display` | C | — | — | — | Stubs. |
 | `profile`, `admin-catalogs` | A — Jhostin | — | — | — | Stubs. |
