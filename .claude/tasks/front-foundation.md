@@ -6,7 +6,7 @@
 | Plan | [`plan/front-foundation.md`](../plan/front-foundation.md) |
 | Responsable | A — Jhostin |
 | Rama | `feature/front-foundation` |
-| Estado | Pendiente |
+| Estado | Implementado |
 | Bloqueos externos | T11 a T14 (Entrega 2) necesitan `AuthProvider` con `user`, `isAuthenticated` y `logout` (`auth`). T01 a T10 (Entrega 1) no tienen bloqueos. |
 
 **Nota de verificación (utilidades sin pantalla):** para comprobar T01 a T05 desde la consola del navegador, agrega **temporalmente** en `src/main.jsx` `import.meta.env.DEV && Object.assign(window, { session, api, ... })` con los módulos que pruebes y **no lo incluyas en el commit** (`git restore src/main.jsx` antes de commitear). Usa el backend real (`dev`, base recién iniciada) y la contraseña `password123` de las cuentas semilla.
@@ -28,11 +28,11 @@
 
 **Entrega 2 — layouts y páginas que leen la sesión**
 
-- [ ] T11 — Menú: `navItems.js` con «Perfil» fijo y `AppLayout` con Drawer responsive
-- [ ] T12 — Barra superior: menú de usuario y «Cerrar sesión»
-- [ ] T13 — `AuthLayout` con pantalla dividida y redirección
-- [ ] T14 — Páginas 403 y 404 según la sesión
-- [ ] T15 — Verificación final
+- [x] T11 — Menú: `navItems.js` con «Perfil» fijo y `AppLayout` con Drawer responsive
+- [x] T12 — Barra superior: menú de usuario y «Cerrar sesión»
+- [x] T13 — `AuthLayout` con pantalla dividida y redirección
+- [x] T14 — Páginas 403 y 404 según la sesión
+- [x] T15 — Verificación final
 
 ---
 
@@ -365,7 +365,7 @@
 **Cambios**
 
 - `AuthBrand.jsx`: prop `variant` (`'panel'` | `'inline'`); icono `AccountBalanceWalletIcon` + «Finanzas Personales» con colores del tema. En `panel`, además 4 puntos con icono (registrar ingresos y gastos, presupuestar el mes, controlar deudas, llevar planes de ahorro, también compartidos).
-- `AuthLayout.jsx`: `useAuth()`; si `isAuthenticated` → `<Navigate to={getHomeRoute(user)} replace />`. Grid `{ xs: '1fr', md: '1fr 1fr' }`: izquierda solo `md` o más (fondo `primary.main`→`primary.dark`, `AuthBrand panel`); derecha con `AuthBrand inline` (solo móvil) y `Paper` `maxWidth: 420` con `<Outlet />`. Margen `p: 2` y sin scroll horizontal. El panel es parte del layout, no de las páginas.
+- `AuthLayout.jsx`: `useAuth()`; si `isAuthenticated` → `<Navigate to={location.state?.from ?? getHomeRoute(user)} replace />` (con `useLocation`; así el login de `auth` vuelve a la ruta original, plan `auth` R1). Grid `{ xs: '1fr', md: '1fr 1fr' }`: izquierda solo `md` o más (fondo `primary.main`→`primary.dark`, `AuthBrand panel`); derecha con `AuthBrand inline` (solo móvil) y `Paper` `maxWidth: 420` con `<Outlet />`. Margen `p: 2` y sin scroll horizontal. El panel es parte del layout, no de las páginas.
 
 **Validación**
 
@@ -373,7 +373,7 @@
 - Anónimo en `/login` y `/register`, escritorio: dos mitades; izquierda con la presentación de 4 puntos, derecha con el formulario (CA-36).
 - Ancho móvil: sin presentación, solo el nombre y el formulario con margen, sin scroll horizontal (CA-37).
 - Pasar de `/login` a `/register` → el panel izquierdo no parpadea ni se repinta (CA-55).
-- Con sesión: `laura.perez` abre `/login` → va a `/`; `sin.permisos` → va a `/profile` (CA-38).
+- Con sesión: `laura.perez` abre `/login` → va a `/`; `sin.permisos` → va a `/profile` (CA-38). Anónimo en `/accounts` → `/login` → tras iniciar sesión vuelve a `/accounts` (`state.from`).
 
 **Commit:** `feat(foundation): add split auth layout with session redirect (front-foundation T13)`
 
@@ -413,13 +413,13 @@
 
 **Validación**
 
-- [ ] `npm run lint` (0 errores, 0 warnings) y `npm run build` en verde.
-- [ ] Recorrido completo del plan (§12, pasos 1 a 23) sobre una base recién iniciada del backend, con `laura.perez`, `admin.sistema` y `sin.permisos`.
-- [ ] Errores del API vistos en pantalla según `architecture.md` (400 por campo con `getFieldErrors`, 401, 403 en `ErrorAlert` `warning`, 404, backend apagado).
-- [ ] Requisito 8 del taller en las pantallas del feature: estilos del tema, colores semánticos, todo botón con acción, hover/foco/deshabilitado/carga, navegación clara.
-- [ ] Ningún código temporal de verificación en `main.jsx` ni en otras páginas; `rg "#[0-9a-fA-F]{3,6}" src` solo en `theme.js`.
-- [ ] Toda HU, RN y CA de la spec está cubierta (tabla de trazabilidad del plan §1).
-- [ ] `architecture.md`: quitar las marcas **(objetivo)** de `api/`, `utils/` y `layouts/`, registrar `homeRoute`, `AuthBrand`, `NavList` y `UserMenu`.
-- [ ] Estados actualizados: spec, plan y tasks → `Implementado`; `AGENTS.md` al día.
+- [x] `npm run lint` (0 errores, 0 warnings) y `npm run build` en verde.
+- [x] Recorrido completo del plan (§12, pasos 1 a 23) sobre una base recién iniciada del backend, con `laura.perez`, `admin.sistema` y `sin.permisos`.
+- [x] Errores del API vistos en pantalla según `architecture.md` (400 por campo con `getFieldErrors`, 401, 403 en `ErrorAlert` `warning`, 404, backend apagado).
+- [x] Requisito 8 del taller en las pantallas del feature: estilos del tema, colores semánticos, todo botón con acción, hover/foco/deshabilitado/carga, navegación clara.
+- [x] Ningún código temporal de verificación en `main.jsx` ni en otras páginas; `rg "#[0-9a-fA-F]{3,6}" src` solo en `theme.js`.
+- [x] Toda HU, RN y CA de la spec está cubierta (tabla de trazabilidad del plan §1).
+- [x] `architecture.md`: quitar las marcas **(objetivo)** de `api/`, `utils/` y `layouts/`, registrar `homeRoute`, `AuthBrand`, `NavList` y `UserMenu`.
+- [x] Estados actualizados: spec, plan y tasks → `Implementado`; `AGENTS.md` al día.
 
 **Commit:** `chore(foundation): verify feature (front-foundation T15)` (solo si hubo cambios)

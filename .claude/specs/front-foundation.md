@@ -4,8 +4,8 @@
 |-------|-------|
 | Slug | `front-foundation` |
 | Responsable | A — Jhostin |
-| Estado | Clarificada |
-| Última actualización | 2026-11-25 |
+| Estado | Implementado |
+| Última actualización | 2026-11-27 |
 | Fuentes | `.claude/memory/prd.md`, `architecture.md`, `conventions.md`; stubs de `src/`; backend: `RestExceptionHandler`, `JwtService`, `SecurityUser`, `JwtAuthenticationFilter`, `WebSecurityConfig`, `CorsConfig`, `data.sql`, `plan/auth-jwt.md`, `plan/user-profile.md` |
 
 ## 1. Contexto y objetivo

@@ -47,12 +47,14 @@ export const theme = createTheme({
       styleOverrides: {
         root: ({ theme: t }) => ({
           borderRadius: t.shape.borderRadius,
-          '&.Mui-selected': {
+          // `NavLink` marca la ruta activa con `aria-current="page"` (no con `Mui-selected`).
+          '&.Mui-selected, &[aria-current="page"]': {
             backgroundColor: alpha(t.palette.primary.main, 0.12),
             color: t.palette.primary.main,
+            fontWeight: 500,
             '& .MuiListItemIcon-root': { color: t.palette.primary.main },
           },
-          '&.Mui-selected:hover': { backgroundColor: alpha(t.palette.primary.main, 0.18) },
+          '&.Mui-selected:hover, &[aria-current="page"]:hover': { backgroundColor: alpha(t.palette.primary.main, 0.18) },
           '&.Mui-focusVisible': { outline: `2px solid ${t.palette.primary.main}`, outlineOffset: -2 },
         }),
       },

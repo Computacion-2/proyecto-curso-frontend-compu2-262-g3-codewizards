@@ -1,4 +1,3 @@
-// eslint-disable-next-line no-unused-vars -- se elimina al implementar el primer método
 import { api } from '../api/axiosClient';
 
 /**
@@ -12,5 +11,18 @@ import { api } from '../api/axiosClient';
  *   POST|PUT|DELETE /academic-programs[/{id}]      (ADMIN)
  *   GET|POST|PUT|DELETE /account-types[/{id}]     (lectura FINANCE_READ, escritura ADMIN)
  *
- * TODO: una función async por endpoint que devuelva res.data.
+ * Implementado por `auth`: los dos listados públicos del registro.
+ * El resto lo implementa `admin-catalogs`.
  */
+
+/** Monedas disponibles, sin sesión: `{ code, name, symbol }[]`. */
+export async function getPublicCurrencies() {
+  const res = await api.get('/public/currencies');
+  return res.data;
+}
+
+/** Programas académicos disponibles, sin sesión: `{ id, name }[]`. */
+export async function getPublicAcademicPrograms() {
+  const res = await api.get('/public/academic-programs');
+  return res.data;
+}
