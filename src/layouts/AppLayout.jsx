@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useNavigate } from 'react-router';
 import { AppBar, Box, Drawer, IconButton, Toolbar, Typography } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 
 import useAuth from '../hooks/useAuth';
 import NavList from './NavList';
+import UserMenu from './UserMenu';
 
 const DRAWER_WIDTH = 248;
 
@@ -15,13 +16,20 @@ const DRAWER_WIDTH = 248;
  * - El menú se filtra con los roles y permisos del JWT (`NavList`).
  * - Desde `md` el Drawer es permanente; en pantallas menores es temporal: se abre con el botón de la barra
  *   y se cierra al elegir un ítem.
+ * - La barra muestra el nombre del JWT con el menú de usuario («Perfil» y «Cerrar sesión»).
  * - No llama al API: barra y menú siguen visibles aunque la página hija cargue o falle.
  */
 export default function AppLayout() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const closeMobile = () => setMobileOpen(false);
+  // Sin `state.from`: quien cierra sesión a propósito no debe volver a esta ruta al iniciar sesión de nuevo.
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
   const drawerContent = (
     <>
       <Toolbar />
@@ -43,6 +51,7 @@ export default function AppLayout() {
             <MenuIcon />
           </IconButton>
           <Typography variant="h6" noWrap sx={{ flexGrow: 1 }}>Finanzas Personales</Typography>
+          <UserMenu name={user?.name} onProfile={() => navigate('/profile')} onLogout={handleLogout} />
         </Toolbar>
       </AppBar>
 
