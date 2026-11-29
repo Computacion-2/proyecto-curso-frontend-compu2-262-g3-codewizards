@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Chip } from '@mui/material';
+import { Button, Chip } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 
 import * as debtService from '../../services/debtService';
+import useAuth from '../../hooks/useAuth';
 import useFetch from '../../hooks/useFetch';
 import DataTable from '../../components/DataTable';
 import EmptyState from '../../components/EmptyState';
@@ -10,8 +12,10 @@ import ErrorAlert from '../../components/ErrorAlert';
 import MoneyText from '../../components/MoneyText';
 import PageHeader from '../../components/PageHeader';
 import { DEBT_STATUSES, DEBT_TYPES, getCodeInfo } from '../../constants/domainCodes';
+import { hasPermission, PERMISSIONS } from '../../utils/authorities';
 import { formatDate } from '../../utils/format';
 import DebtFilters from './components/DebtFilters';
+import DebtFormDialog from './components/DebtFormDialog';
 import DebtSummary from './components/DebtSummary';
 
 function renderCodeChip(table, code) {
@@ -44,7 +48,10 @@ function applyFilters(debts, filters) {
  */
 export default function DebtsPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const canWrite = hasPermission(user, PERMISSIONS.FINANCE_WRITE);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [createOpen, setCreateOpen] = useState(false);
 
   const summary = useFetch(() => debtService.getSummary(), []);
   const { data: debts, loading, error, reload } = useFetch(() => debtService.getAll(), []);
@@ -53,9 +60,20 @@ export default function DebtsPage() {
   const hasNoDebts = !loading && !error && debts?.length === 0;
   const showTable = !error && !hasNoDebts;
 
+  const handleCreated = () => {
+    setCreateOpen(false);
+    summary.reload();
+    reload();
+  };
+  const createButton = canWrite ? (
+    <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreateOpen(true)}>
+      Nueva deuda
+    </Button>
+  ) : null;
+
   return (
     <>
-      <PageHeader title="Deudas" subtitle="Lo que debes y lo que te deben" />
+      <PageHeader title="Deudas" subtitle="Lo que debes y lo que te deben" actions={createButton} />
       <DebtSummary
         summary={summary.data}
         loading={summary.loading}
@@ -64,7 +82,7 @@ export default function DebtsPage() {
         onSelect={openDebt}
       />
       {error ? <ErrorAlert error={error} onRetry={reload} /> : null}
-      {hasNoDebts ? <EmptyState message="Aún no tienes deudas registradas" /> : null}
+      {hasNoDebts ? <EmptyState message="Aún no tienes deudas registradas" action={createButton} /> : null}
       {showTable ? (
         <>
           <DebtFilters filters={filters} onChange={setFilters} />
@@ -77,6 +95,7 @@ export default function DebtsPage() {
           />
         </>
       ) : null}
+      {createOpen ? <DebtFormDialog onClose={() => setCreateOpen(false)} onSaved={handleCreated} /> : null}
     </>
   );
 }
