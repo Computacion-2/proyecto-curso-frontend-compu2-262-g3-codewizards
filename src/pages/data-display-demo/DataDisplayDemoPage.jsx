@@ -5,6 +5,7 @@ import useNotification from '../../hooks/useNotification';
 import DemoCodesSection from './components/DemoCodesSection';
 import DemoFormatSection from './components/DemoFormatSection';
 import DemoHeaderSection from './components/DemoHeaderSection';
+import DemoStatCardsSection from './components/DemoStatCardsSection';
 
 /**
  * TEMPORAL (data-display, C-07): página para verificar a mano las piezas de presentación con datos
@@ -24,6 +25,7 @@ export default function DataDisplayDemoPage() {
       <DemoFormatSection />
       <DemoCodesSection />
       <DemoHeaderSection />
+      <DemoStatCardsSection />
     </Stack>
   );
 }
