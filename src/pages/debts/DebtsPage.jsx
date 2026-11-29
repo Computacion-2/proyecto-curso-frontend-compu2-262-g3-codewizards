@@ -8,6 +8,7 @@ import EmptyState from '../../components/EmptyState';
 import ErrorAlert from '../../components/ErrorAlert';
 import MoneyText from '../../components/MoneyText';
 import PageHeader from '../../components/PageHeader';
+import DebtSummary from './components/DebtSummary';
 import { DEBT_STATUSES, DEBT_TYPES, getCodeInfo } from '../../constants/domainCodes';
 import { formatDate } from '../../utils/format';
 
@@ -32,13 +33,22 @@ const COLUMNS = [
  */
 export default function DebtsPage() {
   const navigate = useNavigate();
+  const summary = useFetch(() => debtService.getSummary(), []);
   const { data: debts, loading, error, reload } = useFetch(() => debtService.getAll(), []);
 
+  const openDebt = (debtId) => navigate(`/debts/${debtId}`);
   const hasNoDebts = !loading && !error && debts?.length === 0;
 
   return (
     <>
       <PageHeader title="Deudas" subtitle="Lo que debes y lo que te deben" />
+      <DebtSummary
+        summary={summary.data}
+        loading={summary.loading}
+        error={summary.error}
+        onRetry={summary.reload}
+        onSelect={openDebt}
+      />
       {error ? <ErrorAlert error={error} onRetry={reload} /> : null}
       {hasNoDebts ? <EmptyState message="Aún no tienes deudas registradas" /> : null}
       {!error && !hasNoDebts ? (
@@ -46,7 +56,7 @@ export default function DebtsPage() {
           columns={COLUMNS}
           rows={debts ?? []}
           loading={loading}
-          onRowClick={(row) => navigate(`/debts/${row.id}`)}
+          onRowClick={(row) => openDebt(row.id)}
         />
       ) : null}
     </>
