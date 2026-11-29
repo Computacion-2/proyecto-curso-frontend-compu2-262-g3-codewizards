@@ -2,6 +2,7 @@ import { Button, Stack } from '@mui/material';
 
 import PageHeader from '../../components/PageHeader';
 import useNotification from '../../hooks/useNotification';
+import DemoChartSection from './components/DemoChartSection';
 import DemoCodesSection from './components/DemoCodesSection';
 import DemoFormatSection from './components/DemoFormatSection';
 import DemoHeaderSection from './components/DemoHeaderSection';
@@ -26,6 +27,7 @@ export default function DataDisplayDemoPage() {
       <DemoCodesSection />
       <DemoHeaderSection />
       <DemoStatCardsSection />
+      <DemoChartSection />
     </Stack>
   );
 }
