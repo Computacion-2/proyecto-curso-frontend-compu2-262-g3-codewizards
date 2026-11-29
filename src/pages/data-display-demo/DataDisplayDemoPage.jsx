@@ -1,7 +1,10 @@
-import { Stack, Typography } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 
+import PageHeader from '../../components/PageHeader';
+import useNotification from '../../hooks/useNotification';
 import DemoCodesSection from './components/DemoCodesSection';
 import DemoFormatSection from './components/DemoFormatSection';
+import DemoHeaderSection from './components/DemoHeaderSection';
 
 /**
  * TEMPORAL (data-display, C-07): página para verificar a mano las piezas de presentación con datos
@@ -10,11 +13,17 @@ import DemoFormatSection from './components/DemoFormatSection';
  * Responsable: Persona C
  */
 export default function DataDisplayDemoPage() {
+  const { notify } = useNotification();
   return (
     <Stack spacing={3}>
-      <Typography variant="h4" component="h1">Presentación de datos (demo temporal)</Typography>
+      <PageHeader
+        title="Presentación de datos (demo temporal)"
+        subtitle="Formato, códigos, encabezados, indicadores y gráficas con datos de ejemplo."
+        actions={<Button variant="contained" onClick={() => notify('Acción principal del encabezado.')}>Acción</Button>}
+      />
       <DemoFormatSection />
       <DemoCodesSection />
+      <DemoHeaderSection />
     </Stack>
   );
 }
