@@ -1,9 +1,18 @@
 import { Card, CardContent, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
 
+import MoneyText from '../../../components/MoneyText';
 import { currentMonthInBogota, formatDate, formatMoney, todayInBogota } from '../../../utils/format';
 
 // 21:00 del 28 de noviembre en Bogotá = 02:00 del 29 en UTC (CA-08, CA-09).
 const FIXED_NIGHT = new Date('2026-11-29T02:00:00Z');
+
+const MONEY_TYPES = [
+  { type: 'I', label: 'Ingreso (I)' },
+  { type: 'G', label: 'Gasto (G)' },
+  { type: 'A', label: 'Me deben (A)' },
+  { type: 'D', label: 'Yo debo (D)' },
+  { type: undefined, label: 'Sin tipo' },
+];
 
 const EXAMPLES = [
   { id: 1, call: "formatMoney(1234567.5)", result: formatMoney(1234567.5) },
@@ -47,6 +56,13 @@ export default function DemoFormatSection() {
               ))}
             </TableBody>
           </Table>
+          <Stack direction="row" spacing={3} sx={{ flexWrap: 'wrap', rowGap: 1 }}>
+            {MONEY_TYPES.map((item) => (
+              <Typography key={item.label}>
+                {item.label}: <MoneyText value={250000} type={item.type} />
+              </Typography>
+            ))}
+          </Stack>
           <Typography color="text.secondary">
             Hoy (real) en Bogotá: {todayInBogota()} · Mes en curso: {JSON.stringify(currentMonthInBogota())}
           </Typography>
