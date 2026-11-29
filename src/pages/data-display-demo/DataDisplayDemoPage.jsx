@@ -1,5 +1,6 @@
 import { Stack, Typography } from '@mui/material';
 
+import DemoCodesSection from './components/DemoCodesSection';
 import DemoFormatSection from './components/DemoFormatSection';
 
 /**
@@ -13,6 +14,7 @@ export default function DataDisplayDemoPage() {
     <Stack spacing={3}>
       <Typography variant="h4" component="h1">Presentación de datos (demo temporal)</Typography>
       <DemoFormatSection />
+      <DemoCodesSection />
     </Stack>
   );
 }
