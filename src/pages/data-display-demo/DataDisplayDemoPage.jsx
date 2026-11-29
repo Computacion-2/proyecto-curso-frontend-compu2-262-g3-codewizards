@@ -4,6 +4,7 @@ import PageHeader from '../../components/PageHeader';
 import useNotification from '../../hooks/useNotification';
 import DemoChartSection from './components/DemoChartSection';
 import DemoCodesSection from './components/DemoCodesSection';
+import DemoFetchSection from './components/DemoFetchSection';
 import DemoFormatSection from './components/DemoFormatSection';
 import DemoHeaderSection from './components/DemoHeaderSection';
 import DemoStatCardsSection from './components/DemoStatCardsSection';
@@ -28,6 +29,7 @@ export default function DataDisplayDemoPage() {
       <DemoHeaderSection />
       <DemoStatCardsSection />
       <DemoChartSection />
+      <DemoFetchSection />
     </Stack>
   );
 }
