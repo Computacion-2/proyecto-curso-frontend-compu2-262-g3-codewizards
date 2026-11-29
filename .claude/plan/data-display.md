@@ -6,7 +6,7 @@
 | Spec | [`specs/data-display.md`](../specs/data-display.md) |
 | Responsable | C |
 | Rama | `feature/front-data-display` |
-| Estado | Borrador |
+| Estado | Aprobado |
 | Última actualización | 2026-11-29 |
 
 ## 1. Resumen y trazabilidad
