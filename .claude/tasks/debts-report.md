@@ -1,0 +1,56 @@
+# Informe de implementación: Deudas y abonos (debts)
+
+| Campo | Valor |
+|-------|-------|
+| Slug | `debts` |
+| Rama | `feature/front-debts` |
+| Fecha de inicio | 2026-11-29 |
+
+## 1. Análisis de reutilización
+
+### Se reutiliza tal cual
+
+| Elemento | Ubicación | Para qué |
+|----------|-----------|----------|
+| `useFetch` | `hooks/` | Resumen, listado, deuda, saldo y abonos |
+| `useForm` (ui-kit, Juan José) | `hooks/` | Formularios de deuda y abono: `values`, `errors`, `handleChange`, `setFieldErrors`, `reset`, `handleSubmit` |
+| `DataTable` (ui-kit) | `components/` | Listado de deudas (`onRowClick`) y de abonos. Con `loading` muestra `CircularProgress`; sin filas, `EmptyState` con `emptyMessage` (sin acción) |
+| `FormDialog` (ui-kit) | `components/` | `<form onSubmit>`, `submitting` y `error` (`Alert` arriba) |
+| `ConfirmDialog` (ui-kit) | `components/` | Eliminar deuda y abono (`loading`, `confirmLabel`) |
+| `PageHeader`, `StatCard`, `MoneyText` | `components/` | Encabezados (con `backTo`), indicadores y montos con color por tipo |
+| `formatDate`, `todayInBogota` | `utils/format.js` | Fechas y «hoy» en Bogotá |
+| `DEBT_TYPES`, `DEBT_STATUSES`, `getCodeInfo` | `constants/domainCodes.js` | Chips y opciones de los selectores |
+| `EmptyState`, `ErrorAlert` | `components/` | Vacío con acción; error de carga (403 en `warning` sin «Reintentar») |
+| `getErrorMessage`, `getFieldErrors` | `utils/apiError.js` | Mensajes de acciones y errores por campo |
+| `hasPermission`, `PERMISSIONS` | `utils/authorities.js` | `canWrite` |
+| `useAuth`, `useNotification` | `hooks/` | `user`, `notify(message, severity)` |
+| Rutas y menú | `router/router.jsx`, `layouts/navItems.js` | Ya registran `/debts` y `/debts/:debtId` con `FINANCE_READ` |
+
+### Se extiende
+
+| Elemento | Ubicación | Cambio necesario |
+|----------|-----------|------------------|
+| `debtService` | `services/` | Stub → 11 funciones (T01) |
+| `DebtsPage`, `DebtDetailPage` | `pages/debts/` | Stubs → páginas completas |
+
+### Se crea nuevo (y por qué no existía nada reutilizable)
+
+| Elemento | Motivo |
+|----------|--------|
+| 8 componentes en `pages/debts/components/` | Propios de deudas (plan §6); dividen las páginas para cumplir los límites de ESLint. |
+
+### Contradicciones entre el código, la memoria y el backend
+
+- `AGENTS.md` y `architecture.md` ubican el backend en `../finanzas-personales`; en esta máquina está en `Semana 14/proyecto-curso-backend-compu2-262-g3-codewizards` (rama `feature/rest-review-transactions-budgets`, que ya trae `GET /debts/summary`). Pendiente de confirmación de la persona (spec §10).
+- `UpcomingDebtResponse.type` es `Character` en Java; Jackson lo serializa como texto (`"D"`), igual que `DebtResponse.type`. Sin impacto.
+
+### Impacto en el plan
+
+- Ninguno.
+
+## 2. Bitácora
+
+| Tarea | Commit | Archivos | Verificación | Desviaciones |
+|-------|--------|----------|--------------|--------------|
+| — | `dae6d96` | 4 | — | Commit extra no listado: la spec, el plan y las tareas estaban sin commitear y había que dejar el árbol limpio antes del merge. |
+| T00 | `7756e84` | merge | lint + build en verde tras el merge | Conflicto en `AGENTS.md` resuelto conservando la fila `ui-kit` de Juan José y la fila `data-display` de esta rama. |
