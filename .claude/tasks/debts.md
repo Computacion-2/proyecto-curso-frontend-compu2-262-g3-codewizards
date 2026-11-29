@@ -15,7 +15,7 @@
 
 - [x] T00 — Preparar la rama con `data-display` y `ui-kit`
 - [x] T01 — `debtService` con los 11 endpoints
-- [ ] T02 — Listado de deudas (carga, vacío, error, clic en fila)
+- [x] T02 — Listado de deudas (carga, vacío, error, clic en fila)
 - [ ] T03 — Resumen: totales y «Por vencer» [P]
 - [ ] T04 — Filtros de tipo y estado [P]
 - [ ] T05 — Crear deuda (`DebtFormDialog`)

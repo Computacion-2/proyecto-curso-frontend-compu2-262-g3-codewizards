@@ -1,14 +1,54 @@
+import { useNavigate } from 'react-router';
+import { Chip } from '@mui/material';
+
+import * as debtService from '../../services/debtService';
+import useFetch from '../../hooks/useFetch';
+import DataTable from '../../components/DataTable';
+import EmptyState from '../../components/EmptyState';
+import ErrorAlert from '../../components/ErrorAlert';
+import MoneyText from '../../components/MoneyText';
 import PageHeader from '../../components/PageHeader';
+import { DEBT_STATUSES, DEBT_TYPES, getCodeInfo } from '../../constants/domainCodes';
+import { formatDate } from '../../utils/format';
+
+function renderCodeChip(table, code) {
+  const info = getCodeInfo(table, code);
+  return <Chip label={info.label} color={info.color} size="small" />;
+}
+
+// Sin saldo pendiente (C-01) ni botones por fila (C-03): el clic en la fila abre el detalle.
+const COLUMNS = [
+  { field: 'counterparty', header: 'Contraparte' },
+  { field: 'type', header: 'Tipo', render: (row) => renderCodeChip(DEBT_TYPES, row.type) },
+  { field: 'totalAmount', header: 'Monto', render: (row) => <MoneyText value={row.totalAmount} type={row.type} /> },
+  { field: 'originDate', header: 'Origen', render: (row) => formatDate(row.originDate) },
+  { field: 'dueDate', header: 'Vencimiento', render: (row) => formatDate(row.dueDate) },
+  { field: 'status', header: 'Estado', render: (row) => renderCodeChip(DEBT_STATUSES, row.status) },
+];
 
 /**
- * Deudas
+ * Deudas: resumen, listado con filtros y creación.
  * Responsable: Persona C
- *
- * TODO:
- *  - Resumen (GET /debts/summary) con StatCard.
- *  - Listado con saldo pendiente y CRUD de deudas.
- *  - Clic en una fila → /debts/:debtId.
  */
 export default function DebtsPage() {
-  return <PageHeader title="Deudas" />;
+  const navigate = useNavigate();
+  const { data: debts, loading, error, reload } = useFetch(() => debtService.getAll(), []);
+
+  const hasNoDebts = !loading && !error && debts?.length === 0;
+
+  return (
+    <>
+      <PageHeader title="Deudas" subtitle="Lo que debes y lo que te deben" />
+      {error ? <ErrorAlert error={error} onRetry={reload} /> : null}
+      {hasNoDebts ? <EmptyState message="Aún no tienes deudas registradas" /> : null}
+      {!error && !hasNoDebts ? (
+        <DataTable
+          columns={COLUMNS}
+          rows={debts ?? []}
+          loading={loading}
+          onRowClick={(row) => navigate(`/debts/${row.id}`)}
+        />
+      ) : null}
+    </>
+  );
 }
