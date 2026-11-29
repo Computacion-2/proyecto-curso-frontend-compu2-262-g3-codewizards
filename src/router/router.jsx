@@ -23,6 +23,8 @@ import AcademicProgramsPage from '../pages/admin/AcademicProgramsPage';
 import AccountTypesPage from '../pages/admin/AccountTypesPage';
 import ForbiddenPage from '../pages/errors/ForbiddenPage';
 import NotFoundPage from '../pages/errors/NotFoundPage';
+// TEMPORAL (data-display): se borra en data-display T08
+import DataDisplayDemoPage from '../pages/data-display-demo/DataDisplayDemoPage';
 
 const { FINANCE_READ, SAVINGS_MANAGE } = PERMISSIONS;
 
@@ -45,6 +47,8 @@ export const router = createBrowserRouter([
         Component: AppLayout,
         children: [
           { path: 'profile', Component: ProfilePage },
+          // TEMPORAL (data-display): se borra en data-display T08
+          { path: 'data-display-demo', Component: DataDisplayDemoPage },
 
           // Finanzas (FINANCE_READ)
           {

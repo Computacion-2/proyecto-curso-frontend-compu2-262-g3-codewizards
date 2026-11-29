@@ -105,7 +105,8 @@ try {
 
 ## Dinero, fechas y códigos del dominio
 
-- Montos con `MoneyText` o `formatMoney(value, currency)` (`Intl.NumberFormat('es-CO')`, moneda de las preferencias del usuario, COP por defecto). Fechas con `formatDate` (`es-CO`, zona `America/Bogota`).
+- Montos con `MoneyText` o `formatMoney(value, currency)` (`Intl.NumberFormat('es-CO')`). La moneda la pasa la página (la de las preferencias del usuario cuando exista `profile`; `COP` por defecto). `COP` sin decimales («$ 1.234.568»); otras monedas con sus decimales («US$ 1.234,50»).
+- Fechas `yyyy-MM-dd` del backend con `formatDate` → «28 de nov de 2026» (formato medio de `es-CO`; el día no se corre por la zona horaria).
 - «Hoy» y el mes en curso con `todayInBogota()` / `currentMonthInBogota()` de `utils/format`; nunca `new Date().toISOString().slice(0, 10)`.
 - Los códigos que devuelve la API se traducen con `constants/domainCodes.js`; nunca se pintan crudos (`'G'`, `'accepted'`):
 
