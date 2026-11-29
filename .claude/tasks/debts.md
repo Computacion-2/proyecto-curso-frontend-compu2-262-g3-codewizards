@@ -17,7 +17,7 @@
 - [x] T01 — `debtService` con los 11 endpoints
 - [x] T02 — Listado de deudas (carga, vacío, error, clic en fila)
 - [x] T03 — Resumen: totales y «Por vencer» [P]
-- [ ] T04 — Filtros de tipo y estado [P]
+- [x] T04 — Filtros de tipo y estado [P]
 - [ ] T05 — Crear deuda (`DebtFormDialog`)
 - [ ] T06 — Detalle: datos, saldo y 404
 - [ ] T07 — Editar y eliminar la deuda desde el detalle [P]

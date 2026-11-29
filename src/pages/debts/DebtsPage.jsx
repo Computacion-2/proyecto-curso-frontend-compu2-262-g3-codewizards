@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Chip } from '@mui/material';
 
@@ -8,9 +9,10 @@ import EmptyState from '../../components/EmptyState';
 import ErrorAlert from '../../components/ErrorAlert';
 import MoneyText from '../../components/MoneyText';
 import PageHeader from '../../components/PageHeader';
-import DebtSummary from './components/DebtSummary';
 import { DEBT_STATUSES, DEBT_TYPES, getCodeInfo } from '../../constants/domainCodes';
 import { formatDate } from '../../utils/format';
+import DebtFilters from './components/DebtFilters';
+import DebtSummary from './components/DebtSummary';
 
 function renderCodeChip(table, code) {
   const info = getCodeInfo(table, code);
@@ -27,17 +29,29 @@ const COLUMNS = [
   { field: 'status', header: 'Estado', render: (row) => renderCodeChip(DEBT_STATUSES, row.status) },
 ];
 
+const EMPTY_FILTERS = { type: '', status: '' };
+
+/** Filtra en el cliente el arreglo ya cargado (RN-14): no vuelve a pedir datos al API. */
+function applyFilters(debts, filters) {
+  return (debts ?? []).filter(
+    (debt) => (!filters.type || debt.type === filters.type) && (!filters.status || debt.status === filters.status),
+  );
+}
+
 /**
  * Deudas: resumen, listado con filtros y creación.
  * Responsable: Persona C
  */
 export default function DebtsPage() {
   const navigate = useNavigate();
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
+
   const summary = useFetch(() => debtService.getSummary(), []);
   const { data: debts, loading, error, reload } = useFetch(() => debtService.getAll(), []);
 
   const openDebt = (debtId) => navigate(`/debts/${debtId}`);
   const hasNoDebts = !loading && !error && debts?.length === 0;
+  const showTable = !error && !hasNoDebts;
 
   return (
     <>
@@ -51,13 +65,17 @@ export default function DebtsPage() {
       />
       {error ? <ErrorAlert error={error} onRetry={reload} /> : null}
       {hasNoDebts ? <EmptyState message="Aún no tienes deudas registradas" /> : null}
-      {!error && !hasNoDebts ? (
-        <DataTable
-          columns={COLUMNS}
-          rows={debts ?? []}
-          loading={loading}
-          onRowClick={(row) => openDebt(row.id)}
-        />
+      {showTable ? (
+        <>
+          <DebtFilters filters={filters} onChange={setFilters} />
+          <DataTable
+            columns={COLUMNS}
+            rows={applyFilters(debts, filters)}
+            loading={loading}
+            emptyMessage="No hay deudas con estos filtros."
+            onRowClick={(row) => openDebt(row.id)}
+          />
+        </>
       ) : null}
     </>
   );
