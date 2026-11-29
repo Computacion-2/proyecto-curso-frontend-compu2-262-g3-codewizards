@@ -17,6 +17,7 @@ Backend: repositorio hermano `../finanzas-personales` (API en `http://localhost:
 | [`.claude/specs/`](.claude/specs/) | Especificaciones de pantallas y flujos, escritas como historias de usuario. | Para saber *qué* se debe construir. |
 | [`.claude/plan/`](.claude/plan/) | Planes de implementación derivados de una spec. | Para saber *cómo* se construirá. |
 | [`.claude/tasks/`](.claude/tasks/) | Tareas concretas y ejecutables derivadas de un plan. | Para saber *qué hacer ahora*. |
+| [`.claude/explanations/`](.claude/explanations/) | Explicaciones de estudio por feature (`<feature>.md`): qué se hizo, cómo, por qué y qué hace el código, para la sustentación. | Al terminar trabajo en un feature, y para repasar. |
 
 ## Memory
 
@@ -55,7 +56,7 @@ Cada documento lleva un estado en su encabezado (`Borrador` → `Clarificada` / 
 | `auth` | A — Jhostin | [Implementado](.claude/specs/auth.md) | [Implementado](.claude/plan/auth.md) | [Implementado](.claude/tasks/auth.md) | Login, registro, `AuthProvider`, `ProtectedRoute` e interceptor de 401 implementados y verificados contra el backend (informe: [`auth-report.md`](.claude/tasks/auth-report.md)). Incluyó `useFetch` (de `data-display`) y T11 a T14 de `front-foundation`. |
 | `session-simplify` | A — Jhostin | [auth §11](.claude/specs/auth.md) | — | — | Revisión 2026-11-27: sesión con el patrón de clase (sin `state.from`, `signedOut`, temporizador ni `setUnauthorizedHandler`; el 401 recarga en `/login?expired=1`). Pendiente: verificación manual en el navegador. |
 | `ui-kit` | B | — | — | — | Stubs. |
-| `data-display` | C | — | — | — | Stubs. |
+| `data-display` | C | [Clarificada](.claude/specs/data-display.md) | [Borrador](.claude/plan/data-display.md) | — | Spec clarificada (C-01 a C-07); plan pendiente de aprobación. `useFetch` ya implementado en `auth` T08b. Rama `feature/front-data-display`. |
 | `profile`, `admin-catalogs` | A — Jhostin | — | — | — | Stubs. |
 | `accounts-categories`, `transactions`, `budgets` | B | — | — | — | Stubs. |
 | `debts`, `savings-plans`, `dashboard-reports` | C | — | — | — | Stubs. |
