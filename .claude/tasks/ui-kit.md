@@ -6,17 +6,17 @@
 | Plan | [`plan/ui-kit.md`](../plan/ui-kit.md) |
 | Responsable | B — Juan José |
 | Rama | `feature/front-ui-kit` |
-| Estado | Pendiente |
+| Estado | Implementado |
 | Bloqueos externos | Ninguno (usa `LoadingButton` y `EmptyState` ya implementados en `front-foundation`) |
 
 ## Progreso
 
-- [ ] T01 — Implementar `useDebounce` [P]
-- [ ] T02 — Implementar `useForm` [P]
-- [ ] T03 — Completar `ConfirmDialog` [P]
-- [ ] T04 — Completar `FormDialog` [P]
-- [ ] T05 — Completar `DataTable` [P]
-- [ ] T06 — Verificación final
+- [x] T01 — Implementar `useDebounce` [P]
+- [x] T02 — Implementar `useForm` [P]
+- [x] T03 — Completar `ConfirmDialog` [P]
+- [x] T04 — Completar `FormDialog` [P]
+- [x] T05 — Completar `DataTable` [P]
+- [x] T06 — Verificación final
 
 ---
 
@@ -157,10 +157,10 @@
 
 **Validación**
 
-- [ ] `npm run lint` (0 errores, 0 warnings) y `npm run build` en verde.
-- [ ] Recorrido completo del plan (§12, pasos 1 a 5) en el navegador (escritorio y ancho móvil) sin código temporal dejado en `src/`.
-- [ ] Requisito 8 del taller revisado en los componentes de `ui-kit`: colores del tema, sin hex/`rgb()`/`style=`, feedback en hover/foco/deshabilitado/carga.
-- [ ] Toda HU (`HU-01` a `HU-05`) y RN (`RN-01` a `RN-07`) de la spec verificada; reporte guardado en `.claude/tasks/ui-kit-report.md`.
-- [ ] Estados actualizados: spec, plan y tasks → `Implementado`, y tabla de `AGENTS.md` al día.
+- [x] `npm run lint` (0 errores, 0 warnings) y `npm run build` en verde.
+- [x] Recorrido completo del plan (§12, pasos 1 a 5) en el navegador (escritorio y ancho móvil) sin código temporal dejado en `src/`.
+- [x] Requisito 8 del taller revisado en los componentes de `ui-kit`: colores del tema, sin hex/`rgb()`/`style=`, feedback en hover/foco/deshabilitado/carga.
+- [x] Toda HU (`HU-01` a `HU-05`) y RN (`RN-01` a `RN-07`) de la spec verificada; reporte guardado en `.claude/tasks/ui-kit-report.md`.
+- [x] Estados actualizados: spec, plan y tasks → `Implementado`, y tabla de `AGENTS.md` al día.
 
 **Commit:** `docs(ui-kit): close ui-kit implementation report (ui-kit T06)`

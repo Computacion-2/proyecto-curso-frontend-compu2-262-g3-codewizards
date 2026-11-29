@@ -4,8 +4,8 @@
 |-------|-------|
 | Slug | `ui-kit` |
 | Responsable | B — Juan José |
-| Estado | Clarificada |
-| Última actualización | 2026-11-28 |
+| Estado | Implementado |
+| Última actualización | 2026-11-29 |
 | Fuentes | `.claude/memory/prd.md`, `.claude/memory/architecture.md`, `.claude/memory/conventions.md`, `.claude/specs/front-foundation.md`, `.claude/specs/auth.md`, stubs en `src/components/` y `src/hooks/`, backend `SpringDataWebConfig` y `RestExceptionHandler` |
 
 ## 1. Contexto y objetivo

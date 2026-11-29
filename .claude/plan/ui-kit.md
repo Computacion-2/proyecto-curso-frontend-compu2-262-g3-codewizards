@@ -6,8 +6,8 @@
 | Spec | [`specs/ui-kit.md`](../specs/ui-kit.md) |
 | Responsable | B — Juan José |
 | Rama | `feature/front-ui-kit` |
-| Estado | Aprobado |
-| Última actualización | 2026-11-28 |
+| Estado | Implementado |
+| Última actualización | 2026-11-29 |
 
 ## 1. Resumen y trazabilidad
 
