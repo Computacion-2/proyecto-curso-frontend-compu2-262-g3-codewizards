@@ -13,13 +13,13 @@
 
 ## Progreso
 
-- [ ] T01 — `format.js`, página temporal y ejemplos de formato
-- [ ] T02 — `MoneyText` con color por tipo
-- [ ] T03 — `domainCodes.js` completo y `getCodeInfo` [P]
-- [ ] T04 — `PageHeader` con «Volver» y responsive [P]
-- [ ] T05 — `StatCard` con icono, color y carga
-- [ ] T06 — `ChartCard` con carga, vacío y alto fijo [P]
-- [ ] T07 — Demostración de `useFetch` (sin cambios al hook) [P]
+- [ ] T01 — `format.js`, página temporal y ejemplos de formato — código, lint y build hechos; **falta recorrido manual**
+- [ ] T02 — `MoneyText` con color por tipo — código, lint y build hechos; **falta recorrido manual**
+- [ ] T03 — `domainCodes.js` completo y `getCodeInfo` [P] — código, lint y build hechos; **falta recorrido manual**
+- [ ] T04 — `PageHeader` con «Volver» y responsive [P] — código, lint y build hechos; **falta recorrido manual**
+- [ ] T05 — `StatCard` con icono, color y carga — código, lint y build hechos; **falta recorrido manual**
+- [ ] T06 — `ChartCard` con carga, vacío y alto fijo [P] — código, lint y build hechos; **falta recorrido manual**
+- [ ] T07 — Demostración de `useFetch` (sin cambios al hook) [P] — código, lint y build hechos; **falta recorrido manual**
 - [ ] T08 — Verificación final y borrado del demo
 
 ---
