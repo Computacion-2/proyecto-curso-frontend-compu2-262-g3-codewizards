@@ -59,7 +59,8 @@ Cada documento lleva un estado en su encabezado (`Borrador` → `Clarificada` / 
 | `data-display` | C | [Clarificada](.claude/specs/data-display.md) | [Aprobado](.claude/plan/data-display.md) | [Pendiente](.claude/tasks/data-display.md) | En implementación; página temporal `/data-display-demo` hasta T08. `useFetch` ya implementado en `auth` T08b. Rama `feature/front-data-display`. |
 | `profile`, `admin-catalogs` | A — Jhostin | — | — | — | Stubs. |
 | `accounts-categories`, `transactions`, `budgets` | B | — | — | — | Stubs. |
-| `debts`, `savings-plans`, `dashboard-reports` | C | — | — | — | Stubs. |
+| `debts` | C | [Clarificada](.claude/specs/debts.md) | [Aprobado](.claude/plan/debts.md) | [Pendiente](.claude/tasks/debts.md) | T00–T11 listas para implementar. Rama prevista `feature/front-debts` desde `feature/front-data-display` + `origin/feature/front-ui-kit`. |
+| `savings-plans`, `dashboard-reports` | C | — | — | — | Stubs. |
 | `ui-polish` | Todos | — | — | — | Pendiente. |
 
 ## Reglas para agentes
