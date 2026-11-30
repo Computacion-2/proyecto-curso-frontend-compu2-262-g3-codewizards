@@ -20,7 +20,7 @@
 - [ ] T05 — `StatCard` con icono, color y carga — código, lint y build hechos; **falta recorrido manual**
 - [ ] T06 — `ChartCard` con carga, vacío y alto fijo [P] — código, lint y build hechos; **falta recorrido manual**
 - [ ] T07 — Demostración de `useFetch` (sin cambios al hook) [P] — código, lint y build hechos; **falta recorrido manual**
-- [ ] T08 — Verificación final y borrado del demo
+- [ ] T08 — Verificación final y borrado del demo — demo `/data-display-demo` borrado en `feature/front-persona-c` (las piezas ya las usan debts, dashboard-reports y savings-plans); **falta recorrido manual**
 
 ---
 
