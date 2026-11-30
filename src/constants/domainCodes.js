@@ -42,7 +42,7 @@ export const DEBT_TYPES = {
 
 export const DEBT_STATUSES = {
   P: { label: 'Pendiente', color: 'warning' },
-  C: { label: 'Cerrada', color: 'success' },
+  C: { label: 'Cerrada', color: 'default' },
 };
 
 export const SAVINGS_PLAN_SHARED = {

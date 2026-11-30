@@ -156,7 +156,7 @@ No hubo hallazgos bloqueantes ni importantes. En el control final se corrigieron
 - **Avisar a B (Juan José)**: `src/services/accountService.js` tiene `getAll()`, que agregó C para el selector de aportes (C-12). B debe conservarlo al implementar su servicio. Ningún componente de B cambió (C-18).
 - **Mejora opcional del backend** (después de la sustentación): agregar `ownerId` (o `isOwner`) a `SavingsPlanResponse` y un id de cuenta de acceso a participantes y aportes, para dejar de comparar nombres (C-01).
 - Las 18 decisiones del agente (C-01 a C-18) siguen marcadas «revisar» en la spec.
-- **Hallazgo de `debts` (para la persona; no se cambió aquí porque está en otra rama)**: `DebtFormDialog.jsx` (línea 90) y `DebtPaymentFormDialog.jsx` (línea 64) tienen el mismo problema que se corrigió en este feature: un 404 al guardar notifica y cierra, pero no recarga. La corrección es la misma: en el 404 llamar a `onSaved()` en vez de `onClose()`.
+- **Hallazgo de `debts`**: el 404 al guardar en `DebtFormDialog` y `DebtPaymentFormDialog` ya se corrigió en esta rama (commit `569101b`): llama a `onSaved()`.
 - `AGENTS.md` y `architecture.md` siguen citando el backend en `../finanzas-personales`.
 
 ## 6. Cambios en la memoria

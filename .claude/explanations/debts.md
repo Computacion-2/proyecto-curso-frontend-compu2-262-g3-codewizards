@@ -126,7 +126,7 @@ Son el corazón de los formularios. Pasos de `save`:
 3. Se arma el **body con los campos exactos del DTO** (`toBody`): `Number(totalAmount)` porque el input da texto; descripción vacía → `null`.
 4. Éxito → `notify('Deuda creada.', 'success')` y `onSaved()`.
 5. Error:
-   - 403 → notificación `warning`; 404 → notificación `error` y cerrar.
+   - 403 → notificación `warning`; 404 → notificación `error` y `onSaved()` (cierra y recarga).
    - Resto (400) → `setFieldErrors(getFieldErrors(error))` pone cada mensaje bajo su campo y `setFormError(getErrorMessage(error))` lo muestra en el `Alert` del diálogo.
 6. `finally` → `setSubmitting(false)` pase lo que pase.
 

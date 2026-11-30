@@ -17,7 +17,7 @@ const INITIAL_RESULT = { key: null, data: null, error: null };
  * - `loading` es verdadero mientras la petición vigente no ha respondido (en la primera carga, al cambiar
  *   `deps` y tras `reload()`); durante una recarga `data` conserva el valor anterior y `error` es `null`.
  * - Una respuesta de una petición ya reemplazada o de un componente desmontado se descarta.
- * - `error` es el error de Axios tal cual (`getErrorMessage` lo traduce). El 401 lo maneja AuthProvider.
+ * - `error` es el error de Axios tal cual (`getErrorMessage` lo traduce). El 401 lo maneja el interceptor de api/axiosClient.js.
  */
 export default function useFetch(fetcher, deps = []) {
   const [reloadCount, setReloadCount] = useState(0);
