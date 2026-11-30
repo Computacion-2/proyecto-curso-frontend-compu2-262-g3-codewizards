@@ -56,3 +56,4 @@
 | Tarea | Commit | Archivos | Verificación | Desviaciones |
 |-------|--------|----------|--------------|--------------|
 | T01 | `5825ba9` | 3 (`reportService.js`; tareas e informe con el Paso 0) | lint (0/0) + build. `curl` (Laura): R1 noviembre en 0.00 con Carlos Ruiz; R2 `month=10` 134000.00 (73.88 / 26.12); R3 2026 sep -10000.00 / oct -134000.00; R4 2026 200000.00 desde oct | Ninguna. El análisis de reutilización va en el mismo commit. |
+| T02 | `aea92ba` | 1 (`utils/format.js`) | lint (0/0) + build. Node: `$134 k $1,5 M 73,88 % 82,5 % 100 % octubre sep $ 0` (lo esperado) | Ninguna. |
