@@ -91,3 +91,70 @@ GET accounts/balance             (Mateo) 200 totalBalance 1050000.00; cuenta 3 a
 Línea base repetida al terminar T15: plan 1 (progreso, participantes, aportes) y `accounts/balance` de Laura y Mateo **idénticos** a los del inicio (`diff` sin diferencias). Ningún `PUT`/`PATCH`/`DELETE`/`POST` se hizo sobre el plan 1 ni sobre `/accounts`. Los planes 3 y 4 archivados siguen en el listado de Laura con «Archivado»: **reiniciar el backend** antes de la sustentación para volver a `data.sql`.
 
 Bloqueo del entorno: el clasificador de permisos rechazó un `POST` de error sobre el plan 1 (aporte con fecha futura); por eso los `curl` de error que el plan §12 corre sobre el plan 1 (400 de fecha futura, 400 de cerrar, 409 de invitar a Mateo) se hicieron sobre los planes demo, con las mismas respuestas.
+
+## 3. Resultado
+
+Verificación final (T16) hecha por un agente verificador independiente el 2026-11-29, sobre `a80335d`. El agente revisó todo el código del feature (`git diff 97b7180..HEAD -- src`, sin lo que trajo la fusión de `dashboard-reports`) contra la spec, el plan, `architecture.md`, `conventions.md` y `professor-s14-s16.md`, y repitió el contrato con `curl` (solo `GET`).
+
+| Verificación | Resultado |
+|--------------|-----------|
+| `npm run lint` | 0 errores, 0 warnings |
+| `npm run build` | OK (solo el aviso de Vite de chunk > 500 kB, igual que en las otras ramas) |
+| Contrato con `curl` (`GET`) | OK. Laura y Mateo: `/savings-plans`, `/1`, `/1/progress`, `/1/participants`, `/1/contributions`, `?mine=true` (Laura → solo el aporte 1; Mateo → solo el 2), `/invitations` (`[]`), `/accounts` (Laura 1 y 2 `A` + 4 `R`; Mateo 3 `A`). `admin.sistema`: listado `[]`, `/1` y sus subrecursos → 404, `/accounts` → `[]`. `sin.permisos`: 403 en todo. Todos los campos que lee el código existen en las respuestas reales (`ownerName`, `shared`, `status`, `participants[].participantId`, `percentage`, `monthlyRequired`, `participantName`, `individualGoal`, `planName`, `accountTypeName`…). El claim `name` del JWT de Laura es «Laura Pérez», igual a `ownerName` (C-01). |
+| Línea base del plan 1 y saldos | Idéntica a la de T01: progreso 350000.00 / 14.00, participantes 1 y 2 `accepted`, aportes 1 y 2 `A`; `accounts/balance` de Laura 316000.00 y de Mateo 1050000.00. La verificación no escribió nada. |
+| Bodies contra los DTO | OK: `SavingsPlanRequest`, `PlanParticipantRequest`, `ParticipantGoalRequest` y `PlanContributionRequest` (mismos campos; opcionales vacíos como `null`; mensajes del cliente iguales a los de Bean Validation). |
+| Reglas de la guía del profesor y de ESLint | OK: hooks en el nivel superior y antes del `return` del 404; ningún `useEffect` nuevo; datos derivados en el render; `[...rows].sort` sobre una copia; `key` con el id; colores solo del tema; textos con tildes; archivos de 173 líneas como máximo; escrituras en el manejador con `try/catch`. |
+| Visibilidad de botones (RN-05 a RN-09) | OK por código: «Invitar» = propietario + compartido + activo; «Meta»/«Retirar» participante = propietario + activo (no en su fila ni en rechazados o retirados); «Cerrar plan» = propietario + activo + meta alcanzada; «Archivar» si no está archivado; «Editar» si está activo; «Eliminar» siempre para el propietario; «Salir del plan» = no propietario + activo; «Aportar» = plan activo; «Retirar aporte» = id en `?mine=true` y estado `A`. |
+| Recorrido con USER (`laura.perez`, `mateo.rios`) | ⏳ Pendiente para la persona (plan §12, pasos 1–26) |
+| Recorrido con ADMIN | ⏳ Pendiente (§12-27) |
+| Recorrido con `sin.permisos` | ⏳ Pendiente (§12-28); el API responde 403 (comprobado) |
+| Errores del API en pantalla (400/403/404/409) | Respuestas comprobadas con `curl` en T04–T15 (informe §2); en pantalla, ⏳ |
+| Requisito 8 (diseño) | Por código: chips con `getCodeInfo`, botones con acción, carga/vacío/error en todas las cargas, «Volver» y `flexWrap` en las acciones; en pantalla y a 375 px, ⏳ |
+
+### Hallazgos de la verificación
+
+| Gravedad | Archivo:línea | Qué | Cómo quedó |
+|----------|---------------|-----|------------|
+| Menor | `ContributionFormDialog.jsx:86`, `SavingsPlanFormDialog.jsx:84`, `ParticipantGoalDialog.jsx:42` | Un 404 al guardar un formulario notifica `error` y cierra el diálogo, pero no recarga (la tabla de `architecture.md` dice «notificación `error` y `reload()`» para las acciones). Es el mismo patrón aprobado en `debts` (`DebtFormDialog`, `DebtPaymentFormDialog`) y solo pasa si el plan desapareció mientras el diálogo estaba abierto. | Sin cambio (igual que `debts`). |
+| Menor | `SavingsPlanDetailPage.jsx:68` | Un `planId` no numérico (`/savings-plans/abc`) da 400 «El valor del parámetro 'planId' no es válido.» y se ve como `ErrorAlert` con «Reintentar», no como «No encontramos este recurso». Solo pasa si se escribe la URL a mano. | Sin cambio. |
+| Menor | `PlanActions.jsx:146` | Tras «Salir» o «Eliminar» la página navega y el `finally` llama a `setRunning`/`setPending` sobre un componente que se desmonta. React 19 lo ignora sin aviso. | Sin cambio. |
+| Menor (riesgo aceptado, C-01) | `SavingsPlanDetailPage.jsx:60`, `ParticipantsTable.jsx:83` y `:124` | El propietario se decide por nombre (`ownerName === user.name`). Si dos personas con el mismo nombre completo están en un plan, el no propietario vería los botones de administración (el backend responde 403 → `warning`). | Documentado (RN-05, CA-64). Mejora del backend en §5. |
+
+No hubo hallazgos bloqueantes ni importantes, así que no se hicieron commits de corrección.
+
+## 4. Trazabilidad final
+
+| HU / RN | Página / componente | Endpoint(s) | Paso de verificación |
+|---------|---------------------|-------------|----------------------|
+| HU-01 | `SavingsPlansPage` | E1, E7 (contador) | §12-1, §12-8, §12-27 |
+| HU-02 | `SavingsPlanFormDialog` (crear) | E3 | §12-3, §12-4 |
+| HU-03 | `SavingsPlanDetailPage`, `PlanInfoCard`, `PlanProgressCard` | E2, E6 | §12-2, §12-4, §12-14, §12-20 |
+| HU-04 | `ParticipantsSection` + `ParticipantsTable`, `ContributionsSection` | E9, E6, E14 | §12-2 |
+| HU-05 | `ContributionFormDialog` | `GET /accounts`, E16 | §12-11, §12-12, §12-14 |
+| HU-06 | `InviteParticipantDialog` | E8 | §12-5 a §12-7 |
+| HU-07 | `InvitationsPage` | E7, E12 (`me/accept`, `me/reject`) | §12-9, §12-10, §12-22 |
+| HU-08 | `PlanActions` (`close`) | E20 | §12-16 |
+| HU-09 | `PlanActions` (`archive`) | E21 | §12-18 |
+| HU-10 | `ParticipantsSection` (retirar) | E13 | §12-19 |
+| HU-11 | `PlanActions` (`leave`) | `me/withdraw` | §12-21 |
+| HU-12 | `ContributionsSection` (retirar aporte) | E14 `?mine=true`, E18 | §12-15 |
+| HU-13 | `PlanActions` (editar) + `SavingsPlanFormDialog` | E4 | §12-23, §12-24 |
+| HU-14 | `PlanActions` (`remove`) | E5 | §12-17, §12-26 |
+| HU-15 | Rutas con `SAVINGS_MANAGE` (`router.jsx`, ya existían) | — | §12-28, §12-30 |
+| HU-16 | `ParticipantGoalDialog` | E11 | §12-25 |
+| RN-05 a RN-09 | `PlanActions` (`ownerActions`, `memberActions`), `ParticipantsSection` (`canInvite`, `canManage`), `ContributionsSection` | — | Revisión de código (§3) + §12-10, §12-13, §12-16 |
+| RN-12 | `toBody` de los cuatro diálogos | E3, E4, E8, E11, E16 | DTO del backend (§3) |
+| RN-19 / C-02 | `ContributionsSection` (`myIds`) | E14 `?mine=true` | `curl` (§3) + §12-12, §12-13 |
+
+## 5. Hallazgos y pendientes
+
+- ⏳ **Recorrido en el navegador** (plan §12, pasos 1–31) con `laura.perez`, `mateo.rios`, `admin.sistema` y `sin.permisos`, incluidos los errores en pantalla y el ancho de 375 px. Después se marcan T16 y los documentos (spec, plan y tasks) como `Implementado`.
+- **Reiniciar el backend antes de la sustentación**: los planes de prueba 3 («Demo agente») y 4 («Demo agente 2») quedaron **archivados** en el listado de Laura y el API no deja borrarlos (409). La base es H2 en memoria, así que el reinicio vuelve a `data.sql`. El plan 1 y las cuentas semilla están intactos (línea base idéntica).
+- **Avisar a B (Juan José)**: `src/services/accountService.js` tiene `getAll()`, que agregó C para el selector de aportes (C-12). B debe conservarlo al implementar su servicio. Ningún componente de B cambió (C-18).
+- **Mejora opcional del backend** (después de la sustentación): agregar `ownerId` (o `isOwner`) a `SavingsPlanResponse` y un id de cuenta de acceso a participantes y aportes, para dejar de comparar nombres (C-01).
+- Las 18 decisiones del agente (C-01 a C-18) siguen marcadas «revisar» en la spec.
+- `AGENTS.md` y `architecture.md` siguen citando el backend en `../finanzas-personales`.
+
+## 6. Cambios en la memoria
+
+- Ninguno. Se agregó la explicación de estudio `.claude/explanations/savings-plans.md`.
