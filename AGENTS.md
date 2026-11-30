@@ -62,7 +62,7 @@ Cada documento lleva un estado en su encabezado (`Borrador` → `Clarificada` / 
 | `accounts-categories`, `transactions`, `budgets` | B | — | — | — | Stubs. |
 | `debts` | C | [Clarificada](.claude/specs/debts.md) | [Aprobado](.claude/plan/debts.md) | [Pendiente](.claude/tasks/debts.md) | T00–T10 implementadas (lint + build; contrato probado con `curl`). Falta T11: recorrido en navegador. Explicación: [`debts.md`](.claude/explanations/debts.md). Rama `feature/front-debts`. |
 | `savings-plans` | C | — | — | — | Stubs. |
-| `dashboard-reports` | C | [Clarificada](.claude/specs/dashboard-reports.md) | — | — | Spec clarificada (2026-11-29): 18 decisiones del agente por revisar (C-01 a C-18). Inicio (R1, siempre el mes en curso: en la demo sale en $ 0, guion en C-15) y Reportes (R2–R4 con MUI X Charts). Pendiente fuera de la spec: fila `alertLevel` en `conventions.md` junto con `BUDGET_ALERT_LEVELS` (C-13). Siguiente: `sdd-plan`. Rama `feature/front-dashboard-reports`. |
+| `dashboard-reports` | C | [Clarificada](.claude/specs/dashboard-reports.md) | [Borrador](.claude/plan/dashboard-reports.md) | [Pendiente](.claude/tasks/dashboard-reports.md) | Spec clarificada (2026-11-29): 18 decisiones del agente por revisar (C-01 a C-18). Plan (2026-11-29, en `Borrador`: revisar sus decisiones del agente en §13) y 10 tareas (T01–T10): `reportService`, formateadores y `MONTH_NAMES`, `BUDGET_ALERT_LEVELS` + fila en `conventions.md` (mismo commit, T03), Inicio en 3 tareas, Reportes en 3 (dona, barras, línea con área) y verificación con explicación de estudio. Siguiente: `sdd-implement` desde T01. Rama `feature/front-dashboard-reports`. |
 | `ui-polish` | Todos | — | — | — | Pendiente. |
 
 ## Reglas para agentes
