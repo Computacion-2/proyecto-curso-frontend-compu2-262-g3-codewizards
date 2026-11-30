@@ -19,7 +19,7 @@
 - [x] T04 — Inicio: encabezado, totales del mes, carga y error
 - [x] T05 — Inicio: tarjeta «Presupuestos del mes»
 - [x] T06 — Inicio: tarjeta «Deudas por vencer»
-- [ ] T07 — Reportes: selector de periodo y gastos por categoría [P]
+- [x] T07 — Reportes: selector de periodo y gastos por categoría [P]
 - [ ] T08 — Reportes: ingresos vs. gastos (`BarChart`)
 - [ ] T09 — Reportes: evolución del ahorro (`LineChart`) [P]
 - [ ] T10 — Verificación final y explicación de estudio
