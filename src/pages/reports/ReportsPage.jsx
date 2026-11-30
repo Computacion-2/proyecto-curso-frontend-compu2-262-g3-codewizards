@@ -6,6 +6,7 @@ import useFetch from '../../hooks/useFetch';
 import * as reportService from '../../services/reportService';
 import { currentMonthInBogota } from '../../utils/format';
 import ExpensesByCategoryChart from './components/ExpensesByCategoryChart';
+import IncomeExpenseChart from './components/IncomeExpenseChart';
 import PeriodSelector from './components/PeriodSelector';
 
 const CHARTS_GRID_SX = { display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: 2 };
@@ -23,6 +24,7 @@ export default function ReportsPage() {
   const [month, setMonth] = useState(() => currentMonthInBogota().month);
   const [year, setYear] = useState(() => currentMonthInBogota().year);
   const expenses = useFetch(() => reportService.getExpensesByCategory(month, year), [month, year]);
+  const incomeVsExpenses = useFetch(() => reportService.getIncomeVsExpenses(year), [year]);
 
   return (
     <>
@@ -39,6 +41,13 @@ export default function ReportsPage() {
           loading={expenses.loading}
           error={expenses.error}
           onRetry={expenses.reload}
+        />
+        <IncomeExpenseChart
+          report={incomeVsExpenses.data}
+          year={year}
+          loading={incomeVsExpenses.loading}
+          error={incomeVsExpenses.error}
+          onRetry={incomeVsExpenses.reload}
         />
       </Box>
     </>
