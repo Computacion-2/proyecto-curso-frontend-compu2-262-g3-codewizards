@@ -17,7 +17,7 @@
 
 - [x] T01 — `savingsPlanService` (19 funciones) y `accountService.getAll()` *(núcleo)*
 - [x] T02 — Fusionar `feature/front-dashboard-reports` (la hace el orquestador; aquí solo se comprueba) *(núcleo)*
-- [ ] T03 — Listado de planes y botón «Invitaciones (n)» *(núcleo)*
+- [x] T03 — Listado de planes y botón «Invitaciones (n)» *(núcleo)*
 - [ ] T04 — Crear plan (`SavingsPlanFormDialog`) *(núcleo)*
 - [ ] T05 — Detalle: datos, progreso y 404 *(núcleo)*
 - [ ] T06 — Tabla de participantes (solo lectura) [P] *(núcleo)*
