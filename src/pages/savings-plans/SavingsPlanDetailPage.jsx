@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router';
 import { Box, Button } from '@mui/material';
 
 import * as savingsPlanService from '../../services/savingsPlanService';
+import useAuth from '../../hooks/useAuth';
 import useFetch from '../../hooks/useFetch';
 import EmptyState from '../../components/EmptyState';
 import ErrorAlert from '../../components/ErrorAlert';
@@ -25,7 +26,7 @@ function PlanNotFound() {
 }
 
 /** Datos, progreso, participantes y aportes del plan; si alguna carga falla, ErrorAlert con «Reintentar» (CA-17). */
-function PlanDetailContent({ planFetch, progressFetch, onChanged }) {
+function PlanDetailContent({ planFetch, progressFetch, isOwner, onChanged }) {
   const loadError = planFetch.error ?? progressFetch.error;
   if (loadError) {
     return <Box sx={{ mb: 3 }}><ErrorAlert error={loadError} onRetry={onChanged} /></Box>;
@@ -35,7 +36,9 @@ function PlanDetailContent({ planFetch, progressFetch, onChanged }) {
     <>
       <PlanInfoCard plan={plan} loading={planFetch.loading} />
       <PlanProgressCard progress={progressFetch.data} loading={progressFetch.loading} />
-      {plan ? <ParticipantsSection plan={plan} progress={progressFetch.data} /> : null}
+      {plan ? (
+        <ParticipantsSection plan={plan} progress={progressFetch.data} isOwner={isOwner} onChanged={onChanged} />
+      ) : null}
       {plan ? <ContributionsSection plan={plan} onChanged={onChanged} /> : null}
     </>
   );
@@ -48,9 +51,12 @@ function PlanDetailContent({ planFetch, progressFetch, onChanged }) {
 export default function SavingsPlanDetailPage() {
   // Todos los hooks antes del return del 404 (reglas de los hooks, S15). planId llega como texto.
   const { planId } = useParams();
+  const { user } = useAuth();
   const planFetch = useFetch(() => savingsPlanService.getById(planId), [planId]);
   const progressFetch = useFetch(() => savingsPlanService.getProgress(planId), [planId]);
   const plan = planFetch.data;
+  // El backend no manda un id del propietario: se compara por nombre (C-01, RN-05).
+  const isOwner = Boolean(plan) && plan.ownerName === user?.name;
 
   // Tras cualquier cambio el estado del plan y su progreso pueden cambiar (RN-03).
   const reloadAll = () => {
@@ -65,7 +71,9 @@ export default function SavingsPlanDetailPage() {
   return (
     <>
       <PageHeader title={plan?.name ?? 'Detalle del plan'} backTo="/savings-plans" />
-      <PlanDetailContent planFetch={planFetch} progressFetch={progressFetch} onChanged={reloadAll} />
+      <PlanDetailContent
+        planFetch={planFetch} progressFetch={progressFetch} isOwner={isOwner} onChanged={reloadAll}
+      />
     </>
   );
 }
