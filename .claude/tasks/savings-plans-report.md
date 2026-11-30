@@ -80,6 +80,9 @@ GET accounts/balance             (Mateo) 200 totalBalance 1050000.00; cuenta 3 a
 | T14 | `950f6ac` | 1 | lint 0/0 + build. `curl` sobre «Demo agente 2» (id 4): `PUT` a individual → 200 (Mateo estaba `rejected`, no cuenta como participante; el 400 «Un plan individual no admite otros participantes.» necesita un participante activo, §12-23); `PUT` meta 120000 + descripción + compartido → 200; `PUT` como Mateo (ya no participa) → 404; `DELETE` → 409 «No se puede eliminar un plan con historial o participantes adicionales.». El `DELETE` 204 se comprobó en T04 («Demo curl», id 2). Recorrido en navegador ⏳ (§12-17, §12-23, §12-24, §12-26, CA-58 a CA-62) | «Editar» no está en `ACTIONS` (no pide confirmación): `ownerActions` devuelve la clave `edit` y `openAction` abre el formulario; su botón sale de `EDIT_BUTTON`. `PlanActions` queda en 173 líneas. |
 | T15 | `9b0ebf3` | 3 | lint 0/0 + build. `curl` sobre «Demo agente 2» (id 4, participante 6 = Laura): meta 0 → 400 con `errors.individualGoal` «El monto debe ser mayor que cero.»; 50000 → 200 y el progreso trae `individualGoal` 50000.00 y `percentage` 0.00 (barra + «0 %»); `null` → 200 (vuelve a «—»). Recorrido en navegador ⏳ (§12-25, CA-66, CA-67) | «Meta» y «Retirar» comparten `ParticipantRowActions`; «Meta» también en la fila del propietario. `ParticipantGoalDialog` valida dentro de `save` (un solo campo) en vez de una función `validate` aparte. |
 
+| T16 | `9314b95` | 2 | Verificación final independiente (§3): lint 0/0 + build, contrato con `curl` (solo `GET`), línea base intacta. Recorrido en navegador ⏳ | Sin hallazgos bloqueantes. Se agregó la explicación de estudio. |
+| Control | ver §3 | 6 | lint 0/0 + build. Revisión del informe contra `git log 33a6840..HEAD`, de los fragmentos de la explicación contra `src/` y de los conceptos contra `professor-s14-s16.md` (coinciden). | Se corrigieron dos hallazgos menores de la verificación (§3). |
+
 ### Datos creados por el agente con `curl` y su estado final
 
 | Recurso | Id | Qué se hizo | Estado final |
@@ -115,12 +118,12 @@ Verificación final (T16) hecha por un agente verificador independiente el 2026-
 
 | Gravedad | Archivo:línea | Qué | Cómo quedó |
 |----------|---------------|-----|------------|
-| Menor | `ContributionFormDialog.jsx:86`, `SavingsPlanFormDialog.jsx:84`, `ParticipantGoalDialog.jsx:42` | Un 404 al guardar un formulario notifica `error` y cierra el diálogo, pero no recarga (la tabla de `architecture.md` dice «notificación `error` y `reload()`» para las acciones). Es el mismo patrón aprobado en `debts` (`DebtFormDialog`, `DebtPaymentFormDialog`) y solo pasa si el plan desapareció mientras el diálogo estaba abierto. | Sin cambio (igual que `debts`). |
-| Menor | `SavingsPlanDetailPage.jsx:68` | Un `planId` no numérico (`/savings-plans/abc`) da 400 «El valor del parámetro 'planId' no es válido.» y se ve como `ErrorAlert` con «Reintentar», no como «No encontramos este recurso». Solo pasa si se escribe la URL a mano. | Sin cambio. |
+| Menor | `ContributionFormDialog.jsx:86`, `SavingsPlanFormDialog.jsx:84`, `ParticipantGoalDialog.jsx:42` | Un 404 al guardar un formulario notifica `error` y cierra el diálogo, pero no recarga (la tabla de `architecture.md` dice «notificación `error` y `reload()`» para las acciones). Solo pasa si el recurso desapareció mientras el diálogo estaba abierto. | **Corregido en el control**: en el 404 el diálogo llama a `onSaved()`, el mismo callback del éxito, que en quien lo abrió cierra y recarga (`handleSaved`, `handleGoalSaved`, `handleEdited`). El 403 sigue con `onClose()`. En `SavingsPlanFormDialog` el 404 solo puede pasar al editar. |
+| Menor | `SavingsPlanDetailPage.jsx:68` | Un `planId` no numérico (`/savings-plans/abc`) da 400 «El valor del parámetro 'planId' no es válido.» y se ve como `ErrorAlert` con «Reintentar», no como «No encontramos este recurso». Solo pasa si se escribe la URL a mano. | **Corregido en el control**: la carga del plan trata 400 y 404 igual (`[400, 404].includes(status)` → `PlanNotFound`). |
 | Menor | `PlanActions.jsx:146` | Tras «Salir» o «Eliminar» la página navega y el `finally` llama a `setRunning`/`setPending` sobre un componente que se desmonta. React 19 lo ignora sin aviso. | Sin cambio. |
 | Menor (riesgo aceptado, C-01) | `SavingsPlanDetailPage.jsx:60`, `ParticipantsTable.jsx:83` y `:124` | El propietario se decide por nombre (`ownerName === user.name`). Si dos personas con el mismo nombre completo están en un plan, el no propietario vería los botones de administración (el backend responde 403 → `warning`). | Documentado (RN-05, CA-64). Mejora del backend en §5. |
 
-No hubo hallazgos bloqueantes ni importantes, así que no se hicieron commits de corrección.
+No hubo hallazgos bloqueantes ni importantes. En el control final se corrigieron los dos primeros hallazgos menores en un solo commit (`fix(savings-plans): reload after not found and treat invalid plan id as not found (savings-plans control)`), con lint 0/0 y build en verde.
 
 ## 4. Trazabilidad final
 
@@ -153,6 +156,7 @@ No hubo hallazgos bloqueantes ni importantes, así que no se hicieron commits de
 - **Avisar a B (Juan José)**: `src/services/accountService.js` tiene `getAll()`, que agregó C para el selector de aportes (C-12). B debe conservarlo al implementar su servicio. Ningún componente de B cambió (C-18).
 - **Mejora opcional del backend** (después de la sustentación): agregar `ownerId` (o `isOwner`) a `SavingsPlanResponse` y un id de cuenta de acceso a participantes y aportes, para dejar de comparar nombres (C-01).
 - Las 18 decisiones del agente (C-01 a C-18) siguen marcadas «revisar» en la spec.
+- **Hallazgo de `debts` (para la persona; no se cambió aquí porque está en otra rama)**: `DebtFormDialog.jsx` (línea 90) y `DebtPaymentFormDialog.jsx` (línea 64) tienen el mismo problema que se corrigió en este feature: un 404 al guardar notifica y cierra, pero no recarga. La corrección es la misma: en el 404 llamar a `onSaved()` en vez de `onClose()`.
 - `AGENTS.md` y `architecture.md` siguen citando el backend en `../finanzas-personales`.
 
 ## 6. Cambios en la memoria

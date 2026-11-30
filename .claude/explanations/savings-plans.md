@@ -110,8 +110,12 @@ const save = async (formValues) => {
     const status = error.response?.status;
     if (status === 403 || status === 404) {
       notify(getErrorMessage(error), status === 403 ? 'warning' : 'error');
-      onClose();
-    } else {                                          // 5. 400: cada mensaje bajo su campo + Alert
+      if (status === 404) {                           // 5a. 404: el recurso ya no existe →
+        onSaved();                                    //     cerrar y recargar, igual que al guardar
+      } else {
+        onClose();                                    // 5b. 403: solo cerrar
+      }
+    } else {                                          // 5c. 400: cada mensaje bajo su campo + Alert
       setFieldErrors(getFieldErrors(error));
       setFormError(getErrorMessage(error));
     }
@@ -124,6 +128,7 @@ const save = async (formValues) => {
 - **El POST va en el manejador del evento** (`onSubmit` → `handleSubmit(save)`, que hace `preventDefault()`), con `try/catch`. Nunca va en un efecto (S16).
 - `toBody` arma **exactamente** los campos del DTO. Por ejemplo, el del aporte es `{ financialAccountId: Number(...), amount: Number(...), date }`. `Number` hace falta porque un `TextField` siempre entrega texto. Los opcionales vacíos van como `null` (`description`, `individualGoal`).
 - Los errores por campo funcionan sin traducir nada porque cada `TextField` tiene `name` igual al campo del backend.
+- **El 404 llama a `onSaved()`**: `architecture.md` pide «notificación `error` y `reload()`» cuando una acción da 404. El `onSaved` de quien abrió el diálogo ya hace justo eso (cierra y recarga), así que se reutiliza en vez de agregar otra prop. Por ejemplo, si el plan desapareció mientras se editaba, el detalle recarga y muestra «No encontramos este recurso». Así lo hacen `ContributionFormDialog`, `SavingsPlanFormDialog` (al crear no puede haber 404) y `ParticipantGoalDialog`.
 
 **Se montan solo mientras están abiertos:**
 
@@ -169,7 +174,8 @@ const progressFetch = useFetch(() => savingsPlanService.getProgress(planId), [pl
 const plan = planFetch.data;
 const isOwner = Boolean(plan) && plan.ownerName === user?.name;
 
-if (planFetch.error?.response?.status === 404) {
+// Un planId que no es número (`/savings-plans/abc`) da 400: se trata igual que un 404.
+if ([400, 404].includes(planFetch.error?.response?.status)) {
   return <PlanNotFound />;
 }
 ```
@@ -177,7 +183,7 @@ if (planFetch.error?.response?.status === 404) {
 - **Reglas de los hooks**: todos se llaman arriba y en el mismo orden en cada render. Si un `useFetch` estuviera después del `return` del 404, en un render se llamarían dos hooks y en otro cuatro, y React se confunde.
 - `useParams()` devuelve **texto** (`"1"`). Se manda tal cual a la URL del servicio.
 - `[planId]` como dependencia: si cambia la URL, se vuelven a pedir los datos (S15, `useEffect` con dependencias, dentro de `useFetch`).
-- **404**: plan inexistente, ajeno, de una invitación sin aceptar o del que me retiré → `PlanNotFound` («No encontramos este recurso» + «Volver a planes»). El backend responde 404 y no 403 para no revelar que el plan existe.
+- **404**: plan inexistente, ajeno, de una invitación sin aceptar o del que me retiré → `PlanNotFound` («No encontramos este recurso» + «Volver a planes»). El backend responde 404 y no 403 para no revelar que el plan existe. Si alguien escribe a mano `/savings-plans/abc`, el backend responde **400** («El valor del parámetro 'planId' no es válido.») y se muestra la misma pantalla, porque para la persona es lo mismo: ese plan no existe.
 - `reloadAll()` recarga plan y progreso. Las secciones lo reciben como `onChanged`, porque después de aportar, retirar, invitar o cerrar cambian el estado del plan y el progreso.
 - `PlanNotFound` y `PlanDetailContent` son componentes **del mismo archivo, definidos fuera** del principal. Así se cumple `complexity ≤ 10` y React no los recrea en cada render.
 

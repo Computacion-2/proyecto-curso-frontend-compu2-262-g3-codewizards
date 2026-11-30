@@ -41,7 +41,12 @@ export default function ParticipantGoalDialog({ planId, participant, onClose, on
       const status = error.response?.status;
       if (status === 403 || status === 404) {
         notify(getErrorMessage(error), status === 403 ? 'warning' : 'error');
-        onClose();
+        // 404: el recurso ya no existe; onSaved cierra y recarga lo que abrió el diálogo (architecture.md).
+        if (status === 404) {
+          onSaved();
+        } else {
+          onClose();
+        }
       } else {
         setFieldErrors(getFieldErrors(error));
         setFormError(getErrorMessage(error));

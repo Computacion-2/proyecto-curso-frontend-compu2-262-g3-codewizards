@@ -83,7 +83,12 @@ export default function SavingsPlanFormDialog({ plan = null, onClose, onSaved })
       const status = error.response?.status;
       if (status === 403 || status === 404) {
         notify(getErrorMessage(error), status === 403 ? 'warning' : 'error');
-        onClose();
+        // 404 (solo al editar): el plan ya no existe; onSaved cierra y recarga el detalle (architecture.md).
+        if (status === 404) {
+          onSaved();
+        } else {
+          onClose();
+        }
       } else {
         // 400: fecha pasada, meta menor que el acumulado, modalidad con aportes o participantes, campos inválidos.
         setFieldErrors(getFieldErrors(error));

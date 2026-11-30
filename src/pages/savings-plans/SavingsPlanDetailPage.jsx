@@ -13,7 +13,7 @@ import PlanActions from './components/PlanActions';
 import PlanInfoCard from './components/PlanInfoCard';
 import PlanProgressCard from './components/PlanProgressCard';
 
-/** Plan inexistente o donde no soy participante aceptado: el backend responde 404 (RN-01, CA-16). */
+/** Plan inexistente, id inválido o donde no soy participante aceptado: el backend responde 404 o 400 (RN-01, CA-16). */
 function PlanNotFound() {
   return (
     <>
@@ -65,7 +65,8 @@ export default function SavingsPlanDetailPage() {
     progressFetch.reload();
   };
 
-  if (planFetch.error?.response?.status === 404) {
+  // Un planId que no es número (`/savings-plans/abc`) da 400: se trata igual que un 404.
+  if ([400, 404].includes(planFetch.error?.response?.status)) {
     return <PlanNotFound />;
   }
 
