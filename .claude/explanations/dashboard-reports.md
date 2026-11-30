@@ -292,9 +292,11 @@ Idea general: a cada gráfica se le pasan **arreglos de datos** en `series` (y e
 ```jsx
 // Fuera del componente: 18 colores del tema (main, luego dark, luego light).
 const PALETTE_KEYS = ['primary', 'secondary', 'info', 'warning', 'success', 'error'];
-const SHADES = ['main', 'dark', 'light'];
 function themeChartColors(palette) {
-  return SHADES.flatMap((shade) => PALETTE_KEYS.map((key) => palette[key][shade]));
+  const mains = PALETTE_KEYS.map((key) => palette[key].main);
+  const darks = PALETTE_KEYS.map((key) => palette[key].dark);
+  const lights = PALETTE_KEYS.map((key) => palette[key].light);
+  return [...mains, ...darks, ...lights];   // tres map + spread (S14)
 }
 
 // Dentro del componente:

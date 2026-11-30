@@ -50,7 +50,7 @@ function buildColumns(myIds, onWithdraw) {
   const actions = {
     field: 'actions',
     header: 'Acciones',
-    render: (row) => (myIds.has(row.id) && row.status === 'A' ? (
+    render: (row) => (myIds.includes(row.id) && row.status === 'A' ? (
       <Tooltip title="Retirar aporte">
         <IconButton size="small" color="error" aria-label="Retirar aporte" onClick={() => onWithdraw(row)}>
           <UndoIcon fontSize="small" />
@@ -61,9 +61,15 @@ function buildColumns(myIds, onWithdraw) {
   return [...BASE_COLUMNS, actions];
 }
 
-/** Del más reciente al más antiguo (CA-20): fecha desc. y luego id desc. */
+/**
+ * Del más reciente al más antiguo (CA-20): fecha desc. y luego id desc. Las fechas son textos «AAAA-MM-DD»,
+ * así que compararlas con < y > da el orden cronológico.
+ */
 function byNewest(a, b) {
-  return b.date.localeCompare(a.date) || b.id - a.id;
+  if (a.date !== b.date) {
+    return a.date < b.date ? 1 : -1;
+  }
+  return b.id - a.id;
 }
 
 /** Cuerpo de la sección: error de carga, estado vacío o tabla. */
@@ -92,7 +98,8 @@ export default function ContributionsSection({ plan, onChanged }) {
   const contributionsFetch = useFetch(() => savingsPlanService.getContributions(plan.id), [plan.id]);
   // Mis aportes con ?mine=true (C-02): si falla, simplemente no aparece «Retirar».
   const mineFetch = useFetch(() => savingsPlanService.getContributions(plan.id, { mine: true }), [plan.id]);
-  const myIds = new Set((mineFetch.data ?? []).map((contribution) => contribution.id));
+  // Ids de mis aportes (dato derivado en el render): «Retirar» solo aparece en los que están aquí.
+  const myIds = (mineFetch.data ?? []).map((contribution) => contribution.id);
   // Copia antes de ordenar: `sort` muta el arreglo y `data` es estado de useFetch (S14/S15: no mutar).
   const rows = [...(contributionsFetch.data ?? [])].sort(byNewest);
   // Solo un plan activo admite aportes (RN-07, CA-30).

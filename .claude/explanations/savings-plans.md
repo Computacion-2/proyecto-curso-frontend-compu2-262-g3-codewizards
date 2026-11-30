@@ -213,11 +213,14 @@ const canInvite = isOwner && plan.status === 'A' && plan.shared === 'S';   // RN
 const canManage = isOwner && plan.status === 'A';                          // RN-05, RN-07
 ```
 
-La tabla **solo presenta**: recibe datos por props y sube las acciones con `onEditGoal` y `onWithdraw` (S14). El avance individual se cruza en el render con un `Map`:
+La tabla **solo presenta**: recibe datos por props y sube las acciones con `onEditGoal` y `onWithdraw` (S14). El avance individual se busca en el render con `.find`:
 
 ```js
-// Mapa participantId → avance, calculado en el render (S15: sin efecto para datos derivados).
-const progressById = new Map((progress?.participants ?? []).map((p) => [p.participantId, p]));
+// Lista de avances calculada en el render (S15: sin efecto para datos derivados).
+const progressList = progress?.participants ?? [];
+function findProgress(progressList, participantId) {
+  return progressList.find((p) => p.participantId === participantId);
+}
 ```
 
 `progress.participants[].participantId` es el mismo número que el `id` de la fila de participantes (es el id de la **membresía**). Si alguien no aparece en el progreso, se ve «$ 0».
@@ -236,13 +239,13 @@ const columns = canManage ? [...baseColumns, actionsColumn] : baseColumns;
 const contributionsFetch = useFetch(() => savingsPlanService.getContributions(plan.id), [plan.id]);
 // Mis aportes con ?mine=true (C-02): si falla, simplemente no aparece «Retirar».
 const mineFetch = useFetch(() => savingsPlanService.getContributions(plan.id, { mine: true }), [plan.id]);
-const myIds = new Set((mineFetch.data ?? []).map((contribution) => contribution.id));
+const myIds = (mineFetch.data ?? []).map((contribution) => contribution.id);
 // Copia antes de ordenar: `sort` muta el arreglo y `data` es estado de useFetch (S14/S15: no mutar).
 const rows = [...(contributionsFetch.data ?? [])].sort(byNewest);
 ```
 
 - El backend devuelve los aportes por id ascendente y la spec pide del más reciente al más antiguo (CA-20). `byNewest` ordena por fecha desc. y luego por id desc. sobre una **copia**. `data.sort(...)` mutaría el estado de `useFetch`.
-- «Retirar aporte» solo aparece si `myIds.has(row.id) && row.status === 'A'`. Se exige `'A'` porque `?mine=true` también trae mis aportes ya retirados (comprobado con `curl`).
+- «Retirar aporte» solo aparece si `myIds.includes(row.id) && row.status === 'A'`. Se exige `'A'` porque `?mine=true` también trae mis aportes ya retirados (comprobado con `curl`).
 - Las filas «Retirado» se pintan con `text.disabled` (color del tema).
 - «Aportar» solo aparece si `plan.status === 'A'` (CA-30). El mismo botón sirve de acción en el `EmptyState` «Aún no hay aportes».
 - Después de aportar o retirar: `contributionsFetch.reload()`, `mineFetch.reload()` y `onChanged()` (la página recarga el progreso).
@@ -403,7 +406,7 @@ Porque el backend filtra con el token y no se equivoca con homónimos. Cuesta un
 `useForm` guarda los valores en un `useState`, que solo usa el valor inicial al montar. Montar y desmontar reinicia el formulario sin un `useEffect` que llame a `setState` (lo prohíben ESLint y la guía S15).
 
 **¿Por qué no usas `useEffect` para ordenar los aportes o calcular qué botones se ven?**
-Porque son **datos derivados**: salen de props o estado que ya tengo. Se calculan en el render (`rows`, `myIds`, `progressById`, `visibleActions`). Un efecto haría un render de más y podría mostrar datos desfasados (S15, «no todo necesita un efecto»).
+Porque son **datos derivados**: salen de props o estado que ya tengo. Se calculan en el render (`rows`, `myIds`, `progressList`, `visibleActions`). Un efecto haría un render de más y podría mostrar datos desfasados (S15, «no todo necesita un efecto»).
 
 **¿Por qué `[...rows].sort` y no `rows.sort`?**
 `sort` cambia el arreglo original, que es estado de `useFetch`. Mutar el estado está prohibido (S14/S15): se ordena una copia.

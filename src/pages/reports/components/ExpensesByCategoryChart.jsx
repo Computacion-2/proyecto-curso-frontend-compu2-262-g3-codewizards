@@ -12,12 +12,14 @@ const HIGHLIGHT_SCOPE = { fade: 'global', highlight: 'item' };
 // Los colores sin significado van primero; success/error/warning (ingreso, gasto, aviso) quedan al
 // final para que con pocas categorías no se confundan con esos significados.
 const PALETTE_KEYS = ['primary', 'secondary', 'info', 'warning', 'success', 'error'];
-const SHADES = ['main', 'dark', 'light'];
 
 // Colores de las porciones tomados del tema (ningún color suelto): primero los `main` de los seis
 // colores, luego sus `dark` y por último sus `light` (18 colores; MUI X los repite si hay más categorías).
 function themeChartColors(palette) {
-  return SHADES.flatMap((shade) => PALETTE_KEYS.map((key) => palette[key][shade]));
+  const mains = PALETTE_KEYS.map((key) => palette[key].main);
+  const darks = PALETTE_KEYS.map((key) => palette[key].dark);
+  const lights = PALETTE_KEYS.map((key) => palette[key].light);
+  return [...mains, ...darks, ...lights];
 }
 
 /**

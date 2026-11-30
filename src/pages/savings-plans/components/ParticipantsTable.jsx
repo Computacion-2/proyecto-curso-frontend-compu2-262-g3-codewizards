@@ -74,8 +74,13 @@ function ParticipantRowActions({ participant, isOwnerRow, onEditGoal, onWithdraw
   );
 }
 
+/** Avance del participante dentro de `progress.participants` (undefined si aún no tiene). */
+function findProgress(progressList, participantId) {
+  return progressList.find((p) => p.participantId === participantId);
+}
+
 /** Columnas; el avance de cada fila sale de `progress.participants` cruzado por id (dato derivado). */
-function buildColumns(progressById, ownerName) {
+function buildColumns(progressList, ownerName) {
   return [
     {
       field: 'participantName',
@@ -87,12 +92,12 @@ function buildColumns(progressById, ownerName) {
     {
       field: 'accumulated',
       header: 'Acumulado',
-      render: (row) => <MoneyText value={progressById.get(row.id)?.accumulatedAmount ?? 0} />,
+      render: (row) => <MoneyText value={findProgress(progressList, row.id)?.accumulatedAmount ?? 0} />,
     },
     {
       field: 'progress',
       header: 'Avance',
-      render: (row) => <ParticipantProgressCell percentage={progressById.get(row.id)?.percentage} />,
+      render: (row) => <ParticipantProgressCell percentage={findProgress(progressList, row.id)?.percentage} />,
     },
   ];
 }
@@ -113,9 +118,9 @@ export default function ParticipantsTable({
   onEditGoal,
   onWithdraw,
 }) {
-  // Mapa participantId → avance, calculado en el render (S15: sin efecto para datos derivados).
-  const progressById = new Map((progress?.participants ?? []).map((p) => [p.participantId, p]));
-  const baseColumns = buildColumns(progressById, ownerName);
+  // Lista de avances calculada en el render (S15: sin efecto para datos derivados).
+  const progressList = progress?.participants ?? [];
+  const baseColumns = buildColumns(progressList, ownerName);
   const actionsColumn = {
     field: 'actions',
     header: 'Acciones',

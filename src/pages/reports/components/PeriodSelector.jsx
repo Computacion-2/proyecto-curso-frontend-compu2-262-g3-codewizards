@@ -2,13 +2,14 @@ import { MenuItem, Stack, TextField } from '@mui/material';
 
 import { currentMonthInBogota, MONTH_NAMES } from '../../../utils/format';
 
-const YEARS_BACK = 4;
+// Cuántos años antes del actual se ofrecen (de 4 atrás hasta 0 = el año en curso).
+const YEARS_BACK = [4, 3, 2, 1, 0];
 const SELECT_SX = { minWidth: 140 };
 
 // Años que se ofrecen: el año en curso en Bogotá y los cuatro anteriores (2022–2026), en orden.
 function yearOptions() {
   const { year } = currentMonthInBogota();
-  return Array.from({ length: YEARS_BACK + 1 }, (_, offset) => year - YEARS_BACK + offset);
+  return YEARS_BACK.map((back) => year - back);
 }
 
 // «octubre» → «Octubre» para la etiqueta del selector.

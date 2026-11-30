@@ -125,7 +125,7 @@ La guía del profesor (`.claude/memory/professor-s14-s16.md`) es obligatoria: al
 | `?.` y `??` | `useFetch` → `error.response?.status`; `formatMoney` → `Number(value ?? 0)`; `DashboardPage` → `summary?.budgets ?? EMPTY_LIST` | «`?.` evita romper si algo es `null`; `??` da un valor por defecto solo para `null`/`undefined`, un 0 real se queda.» |
 | Spread (copia superficial) | `useForm.handleChange` → `{ ...prev, [name]: nextValue }`; `DebtFilters` → `{ ...filters, [name]: value }`; `ContributionsSection` → `[...(data ?? [])].sort(byNewest)`; `ParticipantsTable` → `[...baseColumns, actionsColumn]` | «El spread copia el primer nivel: así cambio una clave o agrego un elemento sin mutar el original.» |
 | Destructuring | `const { data, loading, error, reload } = useFetch(...)`; `const [year, month, day] = value.split('-').map(Number)` en `formatDate`; `icon: Icon` en `StatCard` | «Saco las propiedades por nombre; con `icon: Icon` además la renombro.» |
-| `map` / `filter` (`reduce` no se usa) | `applyFilters` (`filter`), `activeAccounts` (`filter`), columnas y filas (`map`), `themeChartColors` (`flatMap`) | «Transformo arreglos sin bucles ni mutación.» |
+| `map` / `filter` (`reduce` no se usa) | `applyFilters` (`filter`), `activeAccounts` (`filter`), columnas y filas (`map`), `themeChartColors` (tres `map` unidos con spread), `findProgress` (`find`), `myIds.includes` | «Transformo arreglos sin bucles ni mutación.» |
 | Componente = función que devuelve JSX, `PascalCase`, `export default`, `.jsx` | Todos: `export default function DebtsPage()` | «Un componente es una función que devuelve lo que se ve.» |
 | Props de padre a hijo (solo lectura) | `<StatCard label value icon color loading />`; `<PlanProgressCard progress loading />` | «El padre manda los datos; el hijo solo los pinta.» |
 | Callbacks de hijo a padre | `onSaved`, `onClose`, `onChanged`, `onSelect`, `onMonthChange`, `onWithdraw` | «El hijo avisa al padre llamando una función que el padre le pasó.» |
@@ -146,7 +146,7 @@ La guía del profesor (`.claude/memory/professor-s14-s16.md`) es obligatoria: al
 | `useEffect`: sincronizar con el exterior, *setup* y *cleanup*, dependencias | Dentro de `useFetch`: `useEffect(() => { … return () => controller.abort(); }, [requestKey])` | «El efecto pide los datos; la limpieza aborta la petición vieja; la dependencia decide cuándo vuelve a correr.» |
 | El efecto no puede ser `async` | `useFetch`: `(async () => { … })();` dentro del efecto | «Defino una función async adentro y la llamo.» |
 | Descartar respuesta vieja (bandera `ignore` / abort) | `useFetch`: `AbortController` + `if (!signal.aborted)` | «Es la misma idea de la bandera `ignore` de clase, con `AbortController`.» |
-| No todo necesita un efecto (dato derivado; clic en el manejador) | `applyFilters`, `invitationCount`, `hasNoPlans`, `activeAccounts`, `myIds`, `progressById`, `visibleActions`, `getBalanceStyle`, `isEmpty`, subtítulo de Inicio | «Lo que sale de props o estado se calcula en el render; un efecto sería un render de más.» |
+| No todo necesita un efecto (dato derivado; clic en el manejador) | `applyFilters`, `invitationCount`, `hasNoPlans`, `activeAccounts`, `myIds`, `progressList`, `visibleActions`, `getBalanceStyle`, `isEmpty`, subtítulo de Inicio | «Lo que sale de props o estado se calcula en el render; un efecto sería un render de más.» |
 | StrictMode: GET doble en desarrollo | `main.jsx` envuelve todo en `<StrictMode>`; en la pestaña Red se ven GET dobles al montar | «En desarrollo React monta, limpia y vuelve a montar: el GET doble es normal; los POST van en manejadores, así que nunca se duplican.» |
 | Custom hooks (`use…`, una tarea, en `src/hooks/`) | `useFetch` (carga), `useForm` (formulario, de B), `useAuth`, `useNotification`, `useDebounce` | «Cada llamada a `useFetch` tiene su propio estado; por eso Reportes tiene tres cargas independientes.» |
 | Router modo Data: `react-router`, `createBrowserRouter` fuera de componentes, `RouterProvider` de `react-router/dom` | `router.jsx`, `main.jsx` | «El árbol de rutas es un arreglo de objetos, definido una vez fuera de los componentes.» |
@@ -683,23 +683,24 @@ function memberActions(plan) {
 const canInvite = isOwner && plan.status === 'A' && plan.shared === 'S';
 const canManage = isOwner && plan.status === 'A';
 // en ParticipantsTable:
-const progressById = new Map((progress?.participants ?? []).map((p) => [p.participantId, p]));
+const progressList = progress?.participants ?? [];
+// en cada fila: findProgress(progressList, row.id) → progressList.find((p) => p.participantId === row.id)
 const columns = canManage ? [...baseColumns, actionsColumn] : baseColumns;
 ```
 
-El avance individual se cruza en el render con un `Map` (sin efecto). La columna de acciones se agrega con spread, sin mutar. «Retirar» no aparece en la fila del propietario ni en filas rechazadas o retiradas.
+El avance individual se busca en el render con `.find` (sin efecto). La columna de acciones se agrega con spread, sin mutar. «Retirar» no aparece en la fila del propietario ni en filas rechazadas o retiradas.
 
 **Aportes** (`ContributionsSection.jsx`):
 
 ```js
 const contributionsFetch = useFetch(() => savingsPlanService.getContributions(plan.id), [plan.id]);
 const mineFetch = useFetch(() => savingsPlanService.getContributions(plan.id, { mine: true }), [plan.id]);
-const myIds = new Set((mineFetch.data ?? []).map((contribution) => contribution.id));
+const myIds = (mineFetch.data ?? []).map((contribution) => contribution.id);
 const rows = [...(contributionsFetch.data ?? [])].sort(byNewest);
 ```
 
 - `?mine=true` (C-02): el backend filtra con el token cuáles son mis aportes, sin depender de nombres.
-- «Retirar aporte» solo si `myIds.has(row.id) && row.status === 'A'` (`?mine=true` también trae mis aportes ya retirados).
+- «Retirar aporte» solo si `myIds.includes(row.id) && row.status === 'A'` (`?mine=true` también trae mis aportes ya retirados).
 - `[...].sort(...)`: copia antes de ordenar, porque `sort` muta y `data` es estado.
 - Filas «Retirado» en gris con `cellSx(row)` (`text.disabled`, color del tema).
 - «Aportar» solo si `plan.status === 'A'`.
@@ -788,7 +789,7 @@ Lo que se calcula a partir de props o estado **no** va en otro `useState` ni en 
 | `invitationCount` | `SavingsPlansPage` |
 | `activeAccounts`, `noActiveAccounts` | `ContributionFormDialog` |
 | `myIds`, `rows` | `ContributionsSection` |
-| `progressById` | `ParticipantsTable` |
+| `progressList` | `ParticipantsTable` |
 | `visibleActions(...)` | `PlanActions` |
 | `loading` | `useFetch` (`result.key !== requestKey`) |
 
@@ -1041,7 +1042,7 @@ Tiene un `useEffect` cuya dependencia es una llave (`JSON.stringify(deps)` + con
 Porque el efecto debe devolver nada o una función de limpieza, y una función `async` devuelve una promesa. Por eso en `useFetch` se escribe `(async () => { … })();` dentro del efecto.
 
 **10. ⭐ ¿Qué es un dato derivado y por qué no usas `useEffect` para calcularlo?**
-Es un valor que sale de props o estado (`applyFilters(debts, filters)`, `invitationCount`, `progressById`). Se calcula en el render. Con un efecto habría un render de más y un instante con el valor viejo (S15: «no todo necesita un efecto»).
+Es un valor que sale de props o estado (`applyFilters(debts, filters)`, `invitationCount`, `progressList`). Se calcula en el render. Con un efecto habría un render de más y un instante con el valor viejo (S15: «no todo necesita un efecto»).
 
 **11. ⭐ ¿Qué son las reglas de los hooks y dónde se notan en tu código?**
 Solo en el nivel superior (nunca en `if`, bucles ni funciones anidadas) y solo en componentes u otros hooks. En `SavingsPlanDetailPage` todos los hooks van antes del `return <PlanNotFound />`, y en las tres gráficas `useTheme()` va antes del `if (error)`.
