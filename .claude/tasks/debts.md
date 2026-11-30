@@ -20,7 +20,7 @@
 - [x] T04 — Filtros de tipo y estado [P]
 - [x] T05 — Crear deuda (`DebtFormDialog`)
 - [x] T06 — Detalle: datos, saldo y 404
-- [ ] T07 — Editar y eliminar la deuda desde el detalle [P]
+- [x] T07 — Editar y eliminar la deuda desde el detalle [P]
 - [ ] T08 — Sección de abonos (listado) [P]
 - [ ] T09 — Registrar y corregir abonos (`DebtPaymentFormDialog`)
 - [ ] T10 — Eliminar abonos
