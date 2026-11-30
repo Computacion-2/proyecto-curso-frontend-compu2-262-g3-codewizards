@@ -6,6 +6,7 @@ import useFetch from '../../hooks/useFetch';
 import EmptyState from '../../components/EmptyState';
 import ErrorAlert from '../../components/ErrorAlert';
 import PageHeader from '../../components/PageHeader';
+import ContributionsSection from './components/ContributionsSection';
 import ParticipantsSection from './components/ParticipantsSection';
 import PlanInfoCard from './components/PlanInfoCard';
 import PlanProgressCard from './components/PlanProgressCard';
@@ -23,7 +24,7 @@ function PlanNotFound() {
   );
 }
 
-/** Datos, progreso y participantes del plan; si alguna carga falla, ErrorAlert con «Reintentar» (CA-17). */
+/** Datos, progreso, participantes y aportes del plan; si alguna carga falla, ErrorAlert con «Reintentar» (CA-17). */
 function PlanDetailContent({ planFetch, progressFetch, onChanged }) {
   const loadError = planFetch.error ?? progressFetch.error;
   if (loadError) {
@@ -35,12 +36,13 @@ function PlanDetailContent({ planFetch, progressFetch, onChanged }) {
       <PlanInfoCard plan={plan} loading={planFetch.loading} />
       <PlanProgressCard progress={progressFetch.data} loading={progressFetch.loading} />
       {plan ? <ParticipantsSection plan={plan} progress={progressFetch.data} /> : null}
+      {plan ? <ContributionsSection plan={plan} /> : null}
     </>
   );
 }
 
 /**
- * Detalle de un plan de ahorro: datos, progreso y participantes.
+ * Detalle de un plan de ahorro: datos, progreso, participantes y aportes.
  * Responsable: Persona C
  */
 export default function SavingsPlanDetailPage() {

@@ -21,7 +21,7 @@
 - [x] T04 — Crear plan (`SavingsPlanFormDialog`) *(núcleo)*
 - [x] T05 — Detalle: datos, progreso y 404 *(núcleo)*
 - [x] T06 — Tabla de participantes (solo lectura) [P] *(núcleo)*
-- [ ] T07 — Tabla de aportes (solo lectura) [P] *(núcleo)*
+- [x] T07 — Tabla de aportes (solo lectura) [P] *(núcleo)*
 - [ ] T08 — Aportar (`ContributionFormDialog`) *(núcleo)*
 - [ ] T09 — Invitar (`InviteParticipantDialog`) [P] *(núcleo)*
 - [ ] T10 — Invitaciones: aceptar y rechazar (demo completa) *(núcleo)*
