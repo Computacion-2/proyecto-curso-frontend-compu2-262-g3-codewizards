@@ -14,7 +14,7 @@
 ## Progreso
 
 - [x] T01 — `reportService` con R1–R4
-- [ ] T02 — Formateadores compacto y de porcentaje, `MONTH_NAMES` y `shortMonth` [P]
+- [x] T02 — Formateadores compacto y de porcentaje, `MONTH_NAMES` y `shortMonth` [P]
 - [ ] T03 — `BUDGET_ALERT_LEVELS` + fila en `conventions.md` (mismo commit) [P]
 - [ ] T04 — Inicio: encabezado, totales del mes, carga y error
 - [ ] T05 — Inicio: tarjeta «Presupuestos del mes»
