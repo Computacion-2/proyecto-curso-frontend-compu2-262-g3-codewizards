@@ -21,7 +21,7 @@
 - [x] T06 — Inicio: tarjeta «Deudas por vencer»
 - [x] T07 — Reportes: selector de periodo y gastos por categoría [P]
 - [x] T08 — Reportes: ingresos vs. gastos (`BarChart`)
-- [ ] T09 — Reportes: evolución del ahorro (`LineChart`) [P]
+- [x] T09 — Reportes: evolución del ahorro (`LineChart`) [P]
 - [ ] T10 — Verificación final y explicación de estudio
 
 Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Reportes (T07–T09) es independiente de la de Inicio (T04–T06); T08 y T09 solo dependen de T07 (y de T02), así que pueden ir en cualquier orden. Orden recomendado: T01 → T02 → T03 → T04 → T05 → T06 → T07 → T08 → T09 → T10.

@@ -8,7 +8,9 @@ import { currentMonthInBogota } from '../../utils/format';
 import ExpensesByCategoryChart from './components/ExpensesByCategoryChart';
 import IncomeExpenseChart from './components/IncomeExpenseChart';
 import PeriodSelector from './components/PeriodSelector';
+import SavingsEvolutionChart from './components/SavingsEvolutionChart';
 
+const FULL_WIDTH_SX = { gridColumn: { lg: '1 / -1' } };
 const CHARTS_GRID_SX = { display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 1fr' }, gap: 2 };
 
 /**
@@ -25,6 +27,7 @@ export default function ReportsPage() {
   const [year, setYear] = useState(() => currentMonthInBogota().year);
   const expenses = useFetch(() => reportService.getExpensesByCategory(month, year), [month, year]);
   const incomeVsExpenses = useFetch(() => reportService.getIncomeVsExpenses(year), [year]);
+  const savings = useFetch(() => reportService.getSavingsEvolution(year), [year]);
 
   return (
     <>
@@ -49,6 +52,15 @@ export default function ReportsPage() {
           error={incomeVsExpenses.error}
           onRetry={incomeVsExpenses.reload}
         />
+        <Box sx={FULL_WIDTH_SX}>
+          <SavingsEvolutionChart
+            report={savings.data}
+            year={year}
+            loading={savings.loading}
+            error={savings.error}
+            onRetry={savings.reload}
+          />
+        </Box>
       </Box>
     </>
   );
