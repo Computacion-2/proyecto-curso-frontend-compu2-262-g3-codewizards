@@ -87,9 +87,13 @@ export default function DebtFormDialog({ debt = null, onClose, onSaved }) {
       onSaved(saved);
     } catch (error) {
       const status = error.response?.status;
-      if (status === 403 || status === 404) {
-        notify(getErrorMessage(error), status === 403 ? 'warning' : 'error');
+      if (status === 403) {
+        notify(getErrorMessage(error), 'warning');
         onClose();
+      } else if (status === 404) {
+        // architecture.md: 404 en una acción → notificación `error` y recargar (onSaved cierra y recarga).
+        notify(getErrorMessage(error), 'error');
+        onSaved();
       } else {
         setFieldErrors(getFieldErrors(error));
         setFormError(getErrorMessage(error));

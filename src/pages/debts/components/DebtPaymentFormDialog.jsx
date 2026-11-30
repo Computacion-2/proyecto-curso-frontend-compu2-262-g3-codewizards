@@ -61,9 +61,13 @@ export default function DebtPaymentFormDialog({ debt, payment = null, onClose, o
       onSaved();
     } catch (error) {
       const status = error.response?.status;
-      if (status === 403 || status === 404) {
-        notify(getErrorMessage(error), status === 403 ? 'warning' : 'error');
+      if (status === 403) {
+        notify(getErrorMessage(error), 'warning');
         onClose();
+      } else if (status === 404) {
+        // architecture.md: 404 en una acción → notificación `error` y recargar (onSaved cierra y recarga).
+        notify(getErrorMessage(error), 'error');
+        onSaved();
       } else {
         // 400: sobrepago, fecha fuera de rango o errores por campo (RN-05).
         setFieldErrors(getFieldErrors(error));
