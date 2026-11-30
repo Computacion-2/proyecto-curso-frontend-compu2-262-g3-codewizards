@@ -6,63 +6,64 @@
 | Spec | [`specs/savings-plans.md`](../specs/savings-plans.md) (Clarificada, C-01 a C-17) |
 | Responsable | C |
 | Rama | `feature/front-savings-plans` (worktree `finanzas-front-savings`), misma base que `debts` (`data-display` + `ui-kit`) |
-| Estado | Borrador |
-| Última actualización | 2026-11-29 |
+| Estado | Aprobado — Aprobado por el agente controlador (2026-11-29) — la persona puede revisarlo |
+| Última actualización | 2026-11-29 (revisión del agente controlador: §1, §4, §5, §6, §6.1, §6.2, §7, §8, §9, §12, §13; T02 pasa a ser la fusión de `dashboard-reports` y se quita la tarea de `submitDisabled`; las tareas se renumeran: núcleo T01–T10, administración T11–T13, secundarias T14–T15, verificación T16) |
 
 ## 1. Resumen y trazabilidad
 
-Se completan `services/savingsPlanService.js` (stub), **solo** `getAll()` de `services/accountService.js` (stub de B, C-12) y las tres páginas stub (`SavingsPlansPage`, `SavingsPlanDetailPage`, `InvitationsPage`), que **ya tienen sus rutas y su ítem de menú**. Todo se arma con `data-display` (`PageHeader`, `StatCard`, `MoneyText`, `format`, `domainCodes`, `useFetch`), `ui-kit` (`DataTable`, `FormDialog`, `ConfirmDialog`, `useForm`) y `front-foundation` (`EmptyState`, `ErrorAlert`, `useNotification`, `useAuth`). Piezas compartidas que se tocan: `formatPercent` en `utils/format.js` (idéntico al de `dashboard-reports`, §6.2 y §13) y una prop opcional `submitDisabled` en `FormDialog` (CA-29, §6.2). Los componentes nuevos son propios del feature (`pages/savings-plans/components/`) y siguen los patrones de `debts`: diálogos montados solo mientras están abiertos, secciones que cargan sus propios datos y avisan con `onChanged`, y componentes pequeños en el mismo archivo para `complexity ≤ 10`.
+Se completan `services/savingsPlanService.js` (stub), **solo** `getAll()` de `services/accountService.js` (stub de B, C-12) y las tres páginas stub (`SavingsPlansPage`, `SavingsPlanDetailPage`, `InvitationsPage`), que **ya tienen sus rutas y su ítem de menú**. Todo se arma con `data-display` (`PageHeader`, `StatCard`, `MoneyText`, `format`, `domainCodes`, `useFetch`), `ui-kit` (`DataTable`, `FormDialog`, `ConfirmDialog`, `useForm`) y `front-foundation` (`EmptyState`, `ErrorAlert`, `useNotification`, `useAuth`). **No se toca ninguna pieza compartida:** `formatPercent` llega a esta rama al fusionar `feature/front-dashboard-reports` (T02, §6.2) y se usa tal cual desde `utils/format.js`; `FormDialog` (de B) se usa sin cambios (CA-29 se resuelve con la validación del cliente, §8 y §13). Los componentes nuevos son propios del feature (`pages/savings-plans/components/`) y siguen los patrones de `debts`: diálogos montados solo mientras están abiertos, secciones que cargan sus propios datos y avisan con `onChanged`, y componentes pequeños en el mismo archivo para `complexity ≤ 10`.
 
-Orden de construcción: primero las **historias núcleo** (C-17), de modo que la demo completa (Laura crea un plan compartido → invita a Mateo → Mateo acepta → aporta → ambos ven el progreso) funcione al terminar la tarea T11; después la administración (HU-08 a HU-12) y al final las secundarias (HU-13, HU-14, HU-16).
+Orden de construcción: primero las **historias núcleo** (C-17), de modo que la demo completa (Laura crea un plan compartido → invita a Mateo → Mateo acepta → aporta → ambos ven el progreso) funcione al terminar la tarea T10; después la administración (HU-08 a HU-12) y al final las secundarias (HU-13, HU-14, HU-16).
 
-| HU | Prioridad | Página | Componentes | Endpoints |
-|----|-----------|--------|-------------|-----------|
-| HU-01 Listado | Núcleo | `SavingsPlansPage` | `PageHeader` (botones «Invitaciones (n)» y «Nuevo plan»), `DataTable`, `EmptyState`, `ErrorAlert` | E1, E7 (contador) |
-| HU-02 Crear plan | Núcleo | `SavingsPlansPage` | `SavingsPlanFormDialog` (`FormDialog` + `useForm`) | E3 |
-| HU-03 Detalle y progreso | Núcleo | `SavingsPlanDetailPage` | `PageHeader` (`backTo`), `PlanInfoCard`, `PlanProgressCard` → `LinearProgress` + `StatCard` ×4, `PlanNotFound` | E2, E6 |
-| HU-04 Participantes y aportes | Núcleo | `SavingsPlanDetailPage` | `ParticipantsSection` → `ParticipantsTable`; `ContributionsSection` → `DataTable` | E9, E6 (`participants[]`), E14, E14 `?mine=true` |
-| HU-05 Aportar | Núcleo | `SavingsPlanDetailPage` | `ContributionFormDialog` (cuentas con `accountService.getAll()`) | `GET /accounts`, E16 |
-| HU-06 Invitar | Núcleo | `SavingsPlanDetailPage` | `InviteParticipantDialog` | E8 |
-| HU-07 Responder invitaciones | Núcleo | `InvitationsPage` | `PageHeader` (`backTo`), `DataTable` con `InvitationActions`, `ConfirmDialog`, `EmptyState` | E7, E12 (`accept` / `reject`) |
-| HU-15 Acceso protegido | Núcleo | — | `ProtectedRoute` (ya existe), `ErrorAlert` (403 `warning`), interceptor de 401 | — |
-| HU-08 Cerrar plan | Administración | `SavingsPlanDetailPage` | `PlanActions` + `ConfirmDialog` | E20 |
-| HU-09 Archivar | Administración | `SavingsPlanDetailPage` | `PlanActions` + `ConfirmDialog` | E21 |
-| HU-10 Retirar participante | Administración | `SavingsPlanDetailPage` | `ParticipantsTable` (acción de fila) + `ConfirmDialog` en `ParticipantsSection` | E13 |
-| HU-11 Salir del plan | Administración | `SavingsPlanDetailPage` | `PlanActions` + `ConfirmDialog` | `PATCH …/participants/me/withdraw` (review RF30) |
-| HU-12 Retirar aporte | Administración | `SavingsPlanDetailPage` | `ContributionsSection` (acción de fila) + `ConfirmDialog` | E18 |
-| HU-13 Editar plan | Secundaria | `SavingsPlanDetailPage` | `PlanActions` → `SavingsPlanFormDialog plan={plan}` | E4 |
-| HU-14 Eliminar plan | Secundaria | `SavingsPlanDetailPage` | `PlanActions` + `ConfirmDialog` | E5 |
-| HU-16 Meta individual | Secundaria | `SavingsPlanDetailPage` | `ParticipantsTable` (acción de fila) → `ParticipantGoalDialog` | E11 |
+| HU (CA) | Prioridad | Página | Componentes | Endpoints | Tarea |
+|---------|-----------|--------|-------------|-----------|-------|
+| HU-01 Listado (CA-01 a CA-06) | Núcleo | `SavingsPlansPage` | `PageHeader` (botones «Invitaciones (n)» y «Nuevo plan»), `DataTable`, `EmptyState`, `ErrorAlert` | E1, E7 (contador) | T03 (+ «Nuevo plan» en T04) |
+| HU-02 Crear plan (CA-07 a CA-10) | Núcleo | `SavingsPlansPage` | `SavingsPlanFormDialog` (`FormDialog` + `useForm`) | E3 | T04 |
+| HU-03 Detalle y progreso (CA-11 a CA-17) | Núcleo | `SavingsPlanDetailPage` | `PageHeader` (`backTo`), `PlanInfoCard`, `PlanProgressCard` → `LinearProgress` + `StatCard` ×4, `PlanNotFound` | E2, E6 | T05 (CA-13 se ve en T08) |
+| HU-04 Participantes y aportes (CA-18 a CA-22) | Núcleo | `SavingsPlanDetailPage` | `ParticipantsSection` → `ParticipantsTable`; `ContributionsSection` → `DataTable` | E9, E6 (`participants[]`), E14 | T06, T07 |
+| HU-05 Aportar (CA-23 a CA-30) | Núcleo | `SavingsPlanDetailPage` | `ContributionFormDialog` (cuentas con `accountService.getAll()`) | `GET /accounts`, E16 | T08 |
+| HU-06 Invitar (CA-31 a CA-36) | Núcleo | `SavingsPlanDetailPage` | `InviteParticipantDialog` | E8 | T09 |
+| HU-07 Responder invitaciones (CA-37 a CA-42) | Núcleo | `InvitationsPage` | `PageHeader` (`backTo`), `DataTable` con `InvitationActions`, `ConfirmDialog`, `EmptyState` | E7, E12 (`accept` / `reject`) | T10 |
+| HU-15 Acceso protegido (CA-63 a CA-65) | Núcleo | — | `ProtectedRoute` (ya existe), `ErrorAlert` (403 `warning`), interceptor de 401 | — | T03, T10, T11, T16 |
+| HU-08 Cerrar plan (CA-43 a CA-45) | Administración | `SavingsPlanDetailPage` | `PlanActions` + `ConfirmDialog` | E20 | T11 |
+| HU-09 Archivar (CA-46 a CA-48) | Administración | `SavingsPlanDetailPage` | `PlanActions` + `ConfirmDialog` | E21 | T11 |
+| HU-10 Retirar participante (CA-49 a CA-51) | Administración | `SavingsPlanDetailPage` | `ParticipantsTable` (acción de fila) + `ConfirmDialog` en `ParticipantsSection` | E13 | T12 |
+| HU-11 Salir del plan (CA-52 a CA-54) | Administración | `SavingsPlanDetailPage` | `PlanActions` + `ConfirmDialog` | `PATCH …/participants/me/withdraw` (review RF30) | T11 |
+| HU-12 Retirar aporte (CA-55 a CA-57) | Administración | `SavingsPlanDetailPage` | `ContributionsSection` (`?mine=true` + acción de fila) + `ConfirmDialog` | E14 `?mine=true`, E18 | T13 |
+| HU-13 Editar plan (CA-58 a CA-60) | Secundaria | `SavingsPlanDetailPage` | `PlanActions` → `SavingsPlanFormDialog plan={plan}` | E4 | T14 |
+| HU-14 Eliminar plan (CA-61, CA-62) | Secundaria | `SavingsPlanDetailPage` | `PlanActions` + `ConfirmDialog` | E5 | T14 |
+| HU-16 Meta individual (CA-66, CA-67) | Secundaria | `SavingsPlanDetailPage` | `ParticipantsTable` (acción de fila) → `ParticipantGoalDialog` | E11 | T15 |
 
 Reglas y decisiones de la spec → dónde las cumple el plan → tarea:
 
 | Regla / decisión | Plan | Tarea |
 |------------------|------|-------|
-| RN-01 (solo planes donde soy aceptado; sin dueño en los bodies) | §3, §4, §9 (404 → `PlanNotFound`) | T01, T06 |
-| RN-02 (códigos con `getCodeInfo`) | §6, §11 | T04, T06, T07, T08, T11 |
-| RN-03 / C-10 (progreso del backend; barra limitada a 100; recarga tras cada cambio) | §6 `PlanProgressCard`, §7 | T06, T09 |
-| RN-04 (retirar no borra; retirar participante no retira aportes) | §7, §12 | T13, T14 |
-| RN-05 / C-01 (propietario por `ownerName === user.name`) | §10, §13 | T06, T07, T10, T12 |
-| RN-06 (el propietario no sale ni es retirado) | §10 | T12, T13 |
-| RN-07 (acciones según el estado del plan) | §10 | T09, T10, T12–T16 |
-| RN-08 / C-09 («Cerrar plan» solo con la meta alcanzada) | §10 | T12 |
-| RN-09 («Invitar» solo en compartidos) | §10 | T10 |
-| RN-10 / C-12 / C-13 (cuentas activas, pedidas al abrir el diálogo) | §6 `ContributionFormDialog`, §8 | T01, T09 |
-| RN-11 / C-11 (`min`/`max` de fechas con `todayInBogota`) | §8 | T05, T09, T15 |
-| RN-12 (bodies exactos del DTO; opcionales vacíos → `null`) | §4, §8 | T01, T05, T09, T10, T16 |
-| RN-13 (validación del cliente con el mensaje del backend) | §8 | T05, T09, T10, T16 |
-| RN-14 (confirmaciones) | §6, §11 | T11–T15 |
+| RN-01 (solo planes donde soy aceptado; sin dueño en los bodies) | §3, §4, §9 (404 → `PlanNotFound`) | T01, T05 |
+| RN-02 (códigos con `getCodeInfo`) | §6, §11 | T03, T05, T06, T07, T10 |
+| RN-03 / C-10 (progreso del backend; barra limitada a 100; recarga tras cada cambio) | §6 `PlanProgressCard`, §7 | T05, T08 |
+| RN-04 (retirar no borra; retirar participante no retira aportes) | §7, §12 | T12, T13 |
+| RN-05 / C-01 (propietario por `ownerName === user.name`) | §6.1, §10, §13 | T06 (marca «Propietario»), T09 (`useAuth` + `isOwner`), T11, T12, T14, T15 |
+| RN-06 (el propietario no sale ni es retirado) | §10 | T11, T12 |
+| RN-07 (acciones según el estado del plan) | §10 | T08, T09, T11–T15 |
+| RN-08 / C-09 («Cerrar plan» solo con la meta alcanzada) | §10 | T11 |
+| RN-09 («Invitar» solo en compartidos) | §10 | T09 |
+| RN-10 / C-12 / C-13 (cuentas activas, pedidas al abrir el diálogo) | §4, §6 `ContributionFormDialog`, §8 | T01, T08 |
+| RN-11 / C-11 (`min`/`max` de fechas con `todayInBogota`) | §8 | T04, T08, T14 |
+| RN-12 (bodies exactos del DTO; opcionales vacíos → `null`) | §4, §8 | T01, T04, T08, T09, T15 |
+| RN-13 (validación del cliente con el mensaje del backend) | §8 | T04, T08, T09, T14, T15 |
+| RN-14 (confirmaciones) | §6 `PlanActions`, §11 | T10–T14 |
 | RN-15 (retiros por `PATCH`, no por `DELETE`) | §3, §4 | T01 |
-| RN-16 / C-07 (errores por código; 404 de invitar en el formulario) | §9 | todas las de acciones |
-| RN-17 / C-15 (dinero sin decimales; porcentaje `es-CO` 0–2 decimales; `null` → «—») | §6.2 `formatPercent`, §6 | T02, T06, T07 |
-| RN-18 (administración solo desde el detalle; la fila del listado navega) | §2, §6 | T04, T12, T15 |
-| RN-19 / C-02 (mis aportes por `?mine=true`) | §6 `ContributionsSection`, §7 | T08, T14 |
-| C-03 / C-14 (listado sin avance ni filtros, orden del backend) | §6 `SavingsPlansPage` | T04 |
+| RN-16 / C-07 (errores por código; 404 de invitar en el formulario) | §8, §9 | T03, T04, T05, T08–T15 |
+| RN-17 / C-15 (dinero sin decimales; porcentaje `es-CO` 0–2 decimales; `null` → «—») | §6 `PlanProgressCard`, `ParticipantsTable`; §6.2 (`formatPercent` de `dashboard-reports`) | T02 (fusión), T05, T06 |
+| RN-18 (administración solo desde el detalle; la fila del listado navega) | §2, §6 | T03, T11, T14 |
+| RN-19 / C-02 (mis aportes por `?mine=true`) | §4 `getContributions`, §6 `ContributionsSection`, §7 | T01, T13 |
+| C-03 / C-14 (listado sin avance ni filtros, orden del backend) | §6 `SavingsPlansPage` | T03 |
 | C-04 / C-08 (sin editar aporte; sin vista del retirado) | §3 (no se usan E15, E17) | — |
-| C-05 (botón «Invitaciones (n)» en el encabezado) | §6, §11 | T04 |
-| C-06 (aceptar → detalle) | §7 `InvitationsPage` | T11 |
-| C-16 (tras invitar se recargan participantes y progreso) | §7 | T10 |
-| C-17 (núcleo primero; guion de la demo) | §1, §12 (bloque A) | T01–T11 |
+| C-05 (botón «Invitaciones (n)» en el encabezado) | §6, §11 | T03 |
+| C-06 (aceptar → detalle) | §7 `InvitationsPage` | T10 |
+| C-16 (tras invitar se recargan participantes y progreso) | §7 | T09 |
+| C-17 (núcleo primero; guion de la demo) | §1, §12 (bloque A) | T01–T10 |
+| C-18 (CA-29 con la validación del cliente, sin cambiar `FormDialog`; revisión del controlador) | §8 aporte, §9, §13 | T08 |
 
 ## 2. Rutas y navegación
 
@@ -134,6 +135,13 @@ Se borra la línea `eslint-disable-next-line no-unused-vars` y el `TODO` del stu
 
 `getContributions` usa `{ params }` y no concatena `?mine=true` (`conventions.md` → Servicios). El comentario de encabezado lista los endpoints que de verdad se usan (como `debtService`).
 
+Contrato revisado contra el código del backend (revisión del controlador, 2026-11-29): las 19 rutas, verbos y bodies coinciden con `SavingsPlanRestController`, `PlanParticipantRestController` y `PlanContributionRestController` y con los `record` de `dto/request` y `dto/response`. Detalles que el implementador debe respetar:
+
+- **`?mine=true`**: el backend lo lee con `@RequestParam(defaultValue = "false") boolean mine`; `api.get(url, { params: { mine: true } })` produce `?mine=true` y la llamada sin `params` equivale a `mine=false`. Con `mine=true` el backend filtra por la membresía del token (`findByPlanIdAndAccessAccountId`) y devuelve **también los aportes retirados** del actor: por eso «Retirar» exige además `row.status === 'A'`.
+- **Retiro propio (`leave`)**: `PATCH /savings-plans/{planId}/participants/me/withdraw` **sin body** (`api.patch(url)`); Spring prefiere el segmento literal `me` sobre `{id}`, así que no se confunde con un id. Errores reales de `withdrawSelf`: 400 «No se puede retirar al propietario.», «El plan debe estar activo.», «Solo un participante aceptado puede retirarse voluntariamente.»; si ya estaba retirado responde 200 (idempotente).
+- Los `PATCH` de `accept`, `reject`, `close`, `archive` y los dos `withdraw` tampoco llevan body. `inviteParticipant` puede responder 201 o 200 (fila reutilizada): el servicio devuelve `res.data` igual.
+- `GET /accounts` exige `FINANCE_READ` (`FinancialAccountRestController`); `status` llega como texto de un carácter (`'A'`/`'R'`).
+
 ### `services/accountService.js` (stub de B, C-12)
 
 Se implementa **solo** `getAll()` → `api.get('/accounts')` → `res.data`, se borra la línea `eslint-disable` y el comentario de encabezado dice «Persona B; `getAll()` lo agregó C para el selector de aportes de `savings-plans` (C-12): consérvalo al implementar el resto». No se tocan las demás funciones ni páginas de cuentas.
@@ -148,8 +156,8 @@ No se crean hooks nuevos: ninguna lógica con estado se repite fuera de este fea
 | `useForm` | existente (`ui-kit`) | `useForm(initialValues)` → `{ values, errors, handleChange, setFieldErrors, handleSubmit, … }` | formularios de plan, aporte, invitación y meta | S15 `useState` (formulario controlado, no mutar) |
 | `useState` | React | — | diálogo abierto, fila seleccionada, acción por confirmar, `submitting`, `formError` | S15 `useState`, estado como foto |
 | `useParams`, `useNavigate` | `react-router` | — | `planId` del detalle (texto); navegación | S15 React Router |
-| `useAuth` | existente | `{ user }` (`user.name` para C-01) | detalle: `isOwner = plan.ownerName === user.name` | S16 Context API |
-| `useNotification` | existente | `{ notify }` | éxito y error de las acciones | S16 Context API |
+| `useAuth` | existente | `{ user, isAuthenticated, login, logout }` (`user.name` = claim `name` del JWT, C-01) | detalle: `isOwner = plan.ownerName === user?.name` (se agrega en T09, la primera tarea que lo usa) | S16 Context API |
+| `useNotification` | existente | `{ notify }` → `notify(message, severity = 'info')` | éxito (`'success'`) y error (`'error'` / `'warning'`) de las acciones | S16 Context API |
 
 ## 6. Componentes
 
@@ -160,9 +168,9 @@ No se crean hooks nuevos: ninguna lógica con estado se repite fuera de este fea
 | `PageHeader` | listado: `title="Planes de ahorro"`, `subtitle`, `actions` (`ListHeaderActions`). Detalle: `title={plan.name}`, `backTo="/savings-plans"`, `actions={<PlanActions … />}`. Invitaciones: `title="Invitaciones"`, `subtitle`, `backTo="/savings-plans"` |
 | `StatCard` | `label`, `value` (`<MoneyText />` o texto), `icon`, `color`, `loading` |
 | `MoneyText` | `value` (sin `type`: el ahorro no es ingreso ni gasto) |
-| `DataTable` | `columns`, `rows`, `loading`, `emptyMessage`, `onRowClick` (solo el listado), `getRowId` (`(row) => row.participantId` en Invitaciones) |
-| `FormDialog` | `open`, `title`, `onClose`, `onSubmit={handleSubmit(save)}`, `submitting`, `error`, `submitDisabled` (nueva, solo el aporte) |
-| `ConfirmDialog` | `open`, `title`, `message`, `onConfirm`, `onCancel`, `loading`, `confirmLabel`, `confirmColor` (`error` para eliminar, retirar y rechazar; `primary` para cerrar, archivar) |
+| `DataTable` | `columns` (`{ field, header, render? }`, `field` único: también la columna `actions`), `rows`, `loading`, `emptyMessage`, `onRowClick` (solo el listado), `getRowId` (`(row) => row.participantId` en Invitaciones). Su vacío propio (`emptyMessage`) **no admite botón**: donde el vacío lleva acción («Nuevo plan», «Aportar», «Ir a mis planes») se renderiza `EmptyState` con `action` en lugar de la tabla cuando ya cargó y no hay filas, como `DebtsPage` (`hasNoX ? <EmptyState … action={…} /> : <DataTable … />`) |
+| `FormDialog` | `open` (siempre `true`: el diálogo se monta solo abierto), `title`, `onClose`, `onSubmit={handleSubmit(save)}`, `submitting`, `submitLabel` («Invitar» en la invitación), `error`. **Sin cambios** en el componente de B (no hay `submitDisabled`, C-18) |
+| `ConfirmDialog` | `open`, `title`, `message`, `onConfirm`, `onCancel`, `loading`, `confirmLabel`, `confirmColor` (`error` para eliminar, retirar, salir y rechazar; `primary` para cerrar y archivar). Es puramente presentacional (no tiene estado de formulario), así que puede quedar montado con `open={Boolean(pending)}` |
 | `EmptyState` | `message`, `action` |
 | `ErrorAlert` | `error`, `onRetry={reload}` |
 
@@ -173,37 +181,45 @@ No se crean hooks nuevos: ninguna lógica con estado se repite fuera de este fea
 | `SavingsPlanFormDialog.jsx` | `plan` (`null` = crear), `onClose`, `onSaved(savedPlan)` | `FormDialog` con los campos de §8 («Nuevo plan» / «Editar plan»). Dueño de su `useForm`, `submitting` y `formError`; llama a `create` o `update`. Montado solo mientras está abierto (sin `useEffect` para reiniciar). | S16 POST/PUT en el manejador con `try/catch`; S14 callback hijo → padre (`onSaved`) |
 | `PlanInfoCard.jsx` | `plan`, `loading` | `Card` con chips de modalidad (`SAVINGS_PLAN_SHARED`) y estado (`SAVINGS_PLAN_STATUSES`), «Propietario», «Fecha objetivo» (`formatDate`) y «Descripción» (o «Sin descripción»); `Skeleton` mientras carga. `InfoField` en el mismo archivo (como `DebtInfoCard`). | S14 props de solo lectura |
 | `PlanProgressCard.jsx` | `progress`, `loading` | `Card` «Progreso» con `LinearProgress variant="determinate" value={Math.min(Number(percentage), 100)}` y el texto `formatPercent(percentage)` a la derecha; debajo, cuatro `StatCard` (§11). `monthlyRequired === null` → valor «La fecha objetivo ya pasó» (CA-14). «Falta» `warning` si > 0, `success` si 0. Con `loading`, `Skeleton` en la barra y `loading` en las tarjetas. | S15 dato derivado en el render (`Math.min`, color) |
-| `PlanActions.jsx` | `plan`, `progress`, `isOwner`, `onChanged()` | Botones del encabezado del detalle según §10 y **un solo** `ConfirmDialog` guiado por una tabla de módulo `ACTIONS = { close, archive, leave, remove }` (título, mensaje, etiqueta, color, función del servicio, mensaje de éxito y si navega a `/savings-plans`). Estado: `pending` (clave de la acción por confirmar o `null`), `running`, `editOpen`. «Editar» monta `SavingsPlanFormDialog plan={plan}`. Funciones puras del archivo: `visibleActions({ plan, progress, isOwner })` → arreglo de claves (owner/no owner por separado para `complexity ≤ 10`). Se construye en T12 (cerrar, archivar, salir) y se amplía en T15 (editar, eliminar). | S16 PATCH/DELETE en el manejador; S15 dato derivado (qué botones); S14 callback (`onChanged`) |
-| `ParticipantsSection.jsx` | `plan`, `progress`, `isOwner`, `onChanged()` | Carga `getParticipants(plan.id)` con `useFetch`. Título `h6` «Participantes» + botón «Invitar» (§10) + `ParticipantsTable`. Monta `InviteParticipantDialog` (núcleo), el `ConfirmDialog` de retirar (T13) y `ParticipantGoalDialog` (T16). Tras cada cambio: `reload()` propio + `onChanged()` (la página recarga plan y progreso, C-16). Error → `ErrorAlert`. | S15 `useFetch` con `[plan.id]`; S14 callbacks |
-| `ParticipantsTable.jsx` | `participants`, `progress`, `ownerName`, `loading`, `canManage`, `onEditGoal(participant)`, `onWithdraw(participant)` | Presentacional: `DataTable` con Nombre (+ `Chip` «Propietario» si `participantName === ownerName`), Estado (`PARTICIPANT_STATUSES`), Meta individual (`MoneyText` o «—»), Acumulado y Avance (de `progress.participants` cruzado por `participantId` = `id`; quien no aparece → «$ 0» y «—»). Columna «Acciones» solo si `canManage` (T13/T16). Celdas en componentes del mismo archivo (`ParticipantNameCell`, `ParticipantProgressCell`, `ParticipantRowActions`). El mapa `progressById` se calcula en el render. | S14 listas con `key` estable; S15 dato derivado (cruce por id) |
+| `PlanActions.jsx` | `plan`, `progress`, `isOwner`, `onChanged()` | Botones del encabezado del detalle según §10 y **un solo** `ConfirmDialog` guiado por una tabla de módulo `ACTIONS = { close, archive, leave, remove }` (título, mensaje, etiqueta, color, función del servicio, mensaje de éxito y si navega a `/savings-plans`). Estado: `pending` (clave de la acción por confirmar o `null`), `running`, `editOpen`. «Editar» monta `SavingsPlanFormDialog plan={plan}`. Funciones puras del archivo: `visibleActions({ plan, progress, isOwner })` → arreglo de claves (owner/no owner por separado para `complexity ≤ 10`). Se construye en T11 (cerrar, archivar, salir) y se amplía en T14 (editar, eliminar). | S16 PATCH/DELETE en el manejador; S15 dato derivado (qué botones); S14 callback (`onChanged`) |
+| `ParticipantsSection.jsx` | `plan`, `progress`, `isOwner`, `onChanged()` | Carga `getParticipants(plan.id)` con `useFetch`. Título `h6` «Participantes» + botón «Invitar» (§10) + `ParticipantsTable`. Monta `InviteParticipantDialog` (núcleo), el `ConfirmDialog` de retirar (T12) y `ParticipantGoalDialog` (T15). Tras cada cambio: `reload()` propio + `onChanged()` (la página recarga plan y progreso, C-16). Error → `ErrorAlert`. | S15 `useFetch` con `[plan.id]`; S14 callbacks |
+| `ParticipantsTable.jsx` | `participants`, `progress`, `ownerName`, `loading`, `canManage`, `onEditGoal(participant)`, `onWithdraw(participant)` | Presentacional: `DataTable` con Nombre (+ `Chip` «Propietario» si `participantName === ownerName`), Estado (`PARTICIPANT_STATUSES`), Meta individual (`MoneyText` o «—»), Acumulado y Avance (de `progress.participants` cruzado por `participantId` = `id`; quien no aparece → «$ 0» y «—»). Columna «Acciones» solo si `canManage` (T12/T15). Celdas en componentes del mismo archivo (`ParticipantNameCell`, `ParticipantProgressCell`, `ParticipantRowActions`). El mapa `progressById` se calcula en el render. | S14 listas con `key` estable; S15 dato derivado (cruce por id) |
 | `InviteParticipantDialog.jsx` | `planId`, `onClose`, `onSaved()` | `FormDialog` «Invitar participante» con `inviteeEmail` e `individualGoal` (§8). 404 → `Alert` «No encontramos una persona registrada con ese correo.» con el diálogo abierto (C-07); 409 y 400 → `Alert`/campos; 403 → notificación `warning` y cierra. | S16 POST en el manejador; manejo de errores HTTP |
-| `ParticipantGoalDialog.jsx` | `planId`, `participant`, `onClose`, `onSaved()` | `FormDialog` «Meta individual de {nombre}» con `individualGoal` (vacío = sin meta). *(secundaria, T16)* | S16 PUT en el manejador |
-| `ContributionsSection.jsx` | `plan`, `onChanged()` | Carga `getContributions(plan.id)` y `getContributions(plan.id, { mine: true })` con dos `useFetch` `[plan.id]`. Título `h6` «Aportes» + «Aportar» (`plan.status === 'A'`). `DataTable` con Fecha, Participante, Monto, Estado y Acciones («Retirar» solo si `myIds.has(row.id) && row.status === 'A'`, T14). Filas ordenadas en el render: `[...rows].sort(byNewest)` (fecha desc., luego id desc.; S14 copia antes de ordenar, no se muta `data`). Filas «Retirado» en gris (`text.disabled` en cada celda). Vacío → `EmptyState` «Aún no hay aportes» con «Aportar» si activo. Monta `ContributionFormDialog` y el `ConfirmDialog` de retirar. Tras cada cambio: recarga las dos listas + `onChanged()`. | S15 dato derivado (orden, `Set` de mis ids); S14 no mutar |
-| `ContributionFormDialog.jsx` | `planId`, `onClose`, `onSaved()` | Al montarse carga `accountService.getAll()` con `useFetch` (C-13) y filtra `status === 'A'` en el render. `FormDialog` «Registrar aporte» con cuenta, monto y fecha (§8). Sin cuentas activas → `Alert` `info` «No tienes cuentas activas para aportar.» y `submitDisabled`. Error de cuentas → el `Alert` del formulario muestra `getErrorMessage(accountsError)` (se calcula en el render: `formError || accountsMessage`, sin `setState` en un efecto) y `submitDisabled`. | S15 `useFetch` al montar; S15 dato derivado; S16 POST en el manejador |
+| `ParticipantGoalDialog.jsx` | `planId`, `participant`, `onClose`, `onSaved()` | `FormDialog` «Meta individual de {nombre}» con `individualGoal` (vacío = sin meta). *(secundaria, T15)* | S16 PUT en el manejador |
+| `ContributionsSection.jsx` | `plan`, `onChanged()` | Carga `getContributions(plan.id)` con `useFetch` `[plan.id]`; en T13 se suma el segundo `useFetch` de `getContributions(plan.id, { mine: true })` (se agrega cuando se usa, para no dejar variables sin uso). Título `h6` «Aportes» + «Aportar» (`plan.status === 'A'`). `DataTable` con Fecha, Participante, Monto, Estado y, desde T13, Acciones («Retirar» solo si `myIds.has(row.id) && row.status === 'A'`). Filas ordenadas en el render: `[...rows].sort(byNewest)` (fecha desc., luego id desc.; S14 copia antes de ordenar, no se muta `data`). Filas «Retirado» en gris (`text.disabled` en cada celda). Vacío → `EmptyState` «Aún no hay aportes» con «Aportar» si activo. Monta `ContributionFormDialog` y el `ConfirmDialog` de retirar. Tras cada cambio: recarga la lista (y, desde T13, también `mine`) + `onChanged()`. | S15 dato derivado (orden, `Set` de mis ids); S14 no mutar (copia antes de `sort`) |
+| `ContributionFormDialog.jsx` | `planId`, `onClose`, `onSaved()` | Al montarse carga `accountService.getAll()` con `useFetch` (C-13) y filtra `status === 'A'` en el render. `FormDialog` «Registrar aporte» con cuenta, monto y fecha (§8). Sin cuentas activas (ya cargadas) → `Alert` `info` «No tienes cuentas activas para aportar.» encima de los campos. Error de cuentas → el `Alert` del formulario muestra `getErrorMessage(accountsError)` (se calcula en el render: `formError \|\| accountsMessage`, sin `setState` en un efecto). En los tres casos (cargando, sin cuentas, error) «Guardar» **no llega al API**: la validación del cliente marca «La cuenta financiera es obligatoria.» bajo el selector (C-18). | S15 `useFetch` al montar; S15 dato derivado; S16 POST en el manejador |
 
 `InvitationsPage` y `SavingsPlansPage` llevan en el mismo archivo sus piezas pequeñas (`InvitationActions`, `ListHeaderActions`, `renderCodeChip`), como `DebtsPage`.
+
+**Construcción incremental sin código muerto (ESLint `no-unused-vars` marca también las props desestructuradas sin uso):** cada tarea declara solo las props, estados y variables que ya usa. Las props de la tabla anterior son las finales; se van agregando así: `ParticipantsSection` arranca en T06 con `plan` y `progress` y suma `isOwner` y `onChanged` en T09; `ParticipantsTable` arranca con `participants`, `progress`, `ownerName` y `loading`, suma `canManage` y `onWithdraw` en T12 y `onEditGoal` en T15; `ContributionsSection` arranca en T07 con `plan` y suma `onChanged` en T08; la página de detalle agrega `useAuth`/`isOwner` en T09 y `PlanActions` en T11; `SavingsPlansPage` agrega «Nuevo plan» y `createOpen` en T04.
 
 ### 6.1 Página de detalle (`SavingsPlanDetailPage`)
 
 ```jsx
 const { planId } = useParams();
-const { user } = useAuth();
+const { user } = useAuth(); // T09: se agrega con el primer uso de isOwner
 const planFetch = useFetch(() => savingsPlanService.getById(planId), [planId]);
 const progressFetch = useFetch(() => savingsPlanService.getProgress(planId), [planId]);
 const plan = planFetch.data;
-const isOwner = Boolean(plan) && plan.ownerName === user?.name; // C-01, RN-05
+const isOwner = Boolean(plan) && plan.ownerName === user?.name; // C-01, RN-05 (T09)
 const reloadAll = () => { planFetch.reload(); progressFetch.reload(); };
-if (planFetch.error?.response?.status === 404) return <PlanNotFound />; // después de todos los hooks
+if (planFetch.error?.response?.status === 404) {
+  return <PlanNotFound />; // después de TODOS los hooks (reglas de los hooks, S15); `curly: all`
+}
 ```
 
 `PlanNotFound` y `PlanDetailContent` (error de carga → `ErrorAlert` con `onRetry={reloadAll}`; si no, `PlanInfoCard`, `PlanProgressCard`, y con `plan` cargado `ParticipantsSection` y `ContributionsSection`) van en el mismo archivo, como `DebtNotFound`/`DebtDetailContent`. La página queda alrededor de 60 líneas.
 
-### 6.2 Piezas compartidas que se tocan
+### 6.2 Piezas compartidas
 
-| Pieza | Cambio | Ejemplos | Riesgo |
-|-------|--------|----------|--------|
-| `utils/format.js` → `formatPercent(value)` | Nuevo export, **misma firma, cuerpo, JSDoc y línea del comentario de encabezado** que en `dashboard-reports` (`feature/front-dashboard-reports`): `Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })` + `' %'`; `null` → «0 %» (`Number(value ?? 0)`). Se ubica justo después de `formatMoney` (en `dashboard-reports` va después de `formatCompactMoney`). | `14.00` → «14 %», `14.5` → «14,5 %», `120` → «120 %» | Conflicto de merge en `format.js` (§13). El «—» de `null` (RN-17) lo pone quien llama: `value === null ? '—' : formatPercent(value)`; **no** se cambia el comportamiento de `formatPercent`. |
-| `components/FormDialog.jsx` (de B) | Prop opcional `submitDisabled = false` → `<LoadingButton … disabled={submitDisabled}>`; JSDoc actualizado. Compatible con todos los usos actuales. | `ContributionFormDialog` sin cuentas activas | Toca una pieza de Juan José: avisarle en el informe (CA-29 pide «Guardar» deshabilitado y `FormDialog` no lo permite). |
+**No se modifica ninguna pieza compartida.** Antes de que empiece la implementación, el orquestador fusiona `feature/front-dashboard-reports` en esta rama (T02), y con eso llegan, ya implementados y aprobados por su controlador:
+
+| Pieza (de `dashboard-reports`) | Uso en este feature |
+|--------------------------------|---------------------|
+| `formatPercent(value)` en `utils/format.js` | Usa `formatPercent` de `utils/format.js` (de `dashboard-reports`): `14` → «14 %», `14.5` → «14,5 %», `120` → «120 %» (hasta 2 decimales, `es-CO`, RN-17, C-15). Devuelve «0 %» con `null`; el «—» de RN-17 lo pone quien llama: `value === null ? '—' : formatPercent(value)` (sin cambiar la función compartida). Se usa en `PlanProgressCard` (T05) y `ParticipantsTable` (T06). |
+| `MONTH_NAMES`, `shortMonth`, `formatCompactMoney` (`utils/format.js`), `BUDGET_ALERT_LEVELS` (`domainCodes.js`), `reportService`, páginas de Inicio y Reportes | No se usan aquí; llegan con la fusión y no se tocan. |
+
+`FormDialog` (de B) **no se cambia**: CA-29 se cumple con la validación del cliente (C-18, §8 y §13).
 
 `constants/domainCodes.js` ya tiene `SAVINGS_PLAN_SHARED`, `SAVINGS_PLAN_STATUSES`, `PARTICIPANT_STATUSES` y `CONTRIBUTION_STATUSES`: no se cambia. `navItems.js` y `router.jsx` tampoco.
 
@@ -215,7 +231,7 @@ if (planFetch.error?.response?.status === 404) return <PlanNotFound />; // despu
 | `SavingsPlanDetailPage` | `getById(planId)`, `[planId]` · `getProgress(planId)`, `[planId]` | — (los diálogos viven en las secciones y en `PlanActions`) | `onChanged` = `reloadAll()` (plan + progreso) |
 | `PlanActions` | — | `pending`, `running`, `editOpen` | Cerrar, archivar → notificar, cerrar confirmación, `onChanged()`. Salir, eliminar → notificar y `navigate('/savings-plans')`. Editar → «Plan actualizado.», cerrar, `onChanged()`. Error → notificación (`warning` si 403, si no `error`), cerrar confirmación y `onChanged()` (CA-45, CA-48, CA-54, CA-62) |
 | `ParticipantsSection` | `getParticipants(plan.id)`, `[plan.id]` | `inviteOpen`, `toWithdraw`, `withdrawing`, `goalParticipant` | Invitar, retirar, meta → cerrar, notificar, `reload()` + `onChanged()` (C-16) |
-| `ContributionsSection` | `getContributions(plan.id)`, `[plan.id]` · `getContributions(plan.id, { mine: true })`, `[plan.id]` | `formOpen`, `toWithdraw`, `withdrawing` | Aportar, retirar → cerrar, notificar, recargar las dos listas + `onChanged()` (progreso, acumulado individual y aporte mensual, CA-25) |
+| `ContributionsSection` | `getContributions(plan.id)`, `[plan.id]` · desde T13 `getContributions(plan.id, { mine: true })`, `[plan.id]` | `formOpen` (T08), `toWithdraw`, `withdrawing` (T13) | Aportar, retirar → cerrar, notificar, recargar las listas + `onChanged()` (progreso, acumulado individual y aporte mensual, CA-25) |
 | `ContributionFormDialog` | `accountService.getAll()`, `[]` (al montarse, C-13) | `submitting`, `formError` | Éxito → «Aporte registrado.» y `onSaved()` |
 | `InvitationsPage` | `getInvitations()`, `[]` | `acceptingId` (planId en curso), `toReject`, `rejecting` | Aceptar → «Te uniste al plan {planName}.» y `navigate(`/savings-plans/${planId}`)`. Rechazar (confirmado) → «Invitación rechazada.» y `reload()`. Error → notificación `error` (403 `warning`) y `reload()` (CA-40) |
 
@@ -223,7 +239,8 @@ Datos derivados (en el render, sin efectos — S15 «no todo necesita un efecto�
 
 ```js
 const progressById = new Map((progress?.participants ?? []).map((p) => [p.participantId, p]));
-const myIds = new Set((mine ?? []).map((c) => c.id));
+const myIds = new Set((mine ?? []).map((c) => c.id)); // T13
+// Copia antes de ordenar: `sort` muta el arreglo y `contributions` es estado de useFetch (S14/S15: no mutar).
 const rows = [...(contributions ?? [])].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
 const activeAccounts = (accounts ?? []).filter((account) => account.status === 'A');
 const goalReached = Number(progress?.accumulatedAmount) >= Number(plan.targetAmount);
@@ -253,7 +270,15 @@ Body: `{ name: name.trim(), description: description.trim() || null, targetAmoun
 | `amount` | `TextField type="number"` | `''` | > 0 — «El monto debe ser mayor que cero.» | `min: 0, step: '0.01'` |
 | `date` | `TextField type="date"` | `todayInBogota()` | obligatorio — «La fecha es obligatoria.» | `max: todayInBogota()` (RN-11) |
 
-Body: `{ financialAccountId: Number(financialAccountId), amount: Number(amount), date }`. `submitDisabled = accountsLoading || Boolean(accountsError) || activeAccounts.length === 0`.
+Body: `{ financialAccountId: Number(financialAccountId), amount: Number(amount), date }`.
+
+Sin cuentas que elegir (cargando, ninguna activa o error de `GET /accounts`) el selector queda vacío, así que «Guardar» nunca llega al API: `validate` devuelve «La cuenta financiera es obligatoria.» bajo el selector y el `Alert` explica el motivo («No tienes cuentas activas para aportar.» en `info`, o el mensaje del error en el `Alert` del formulario). Así se cumple CA-29 **sin tocar `FormDialog`** (C-18, revisión del controlador): no se agrega `submitDisabled` ni otro componente. Mensajes calculados en el render:
+
+```js
+const accountsMessage = accountsError ? getErrorMessage(accountsError) : '';
+const noActiveAccounts = !accountsLoading && !accountsError && activeAccounts.length === 0;
+// <FormDialog error={formError || accountsMessage} …>{noActiveAccounts ? <Alert severity="info">…</Alert> : null}…
+```
 
 **Invitar** (`InviteParticipantDialog`; título «Invitar participante», botón «Invitar»)
 
@@ -293,12 +318,12 @@ La decisión por código va en el `catch` con un `if` por código, como `DebtFor
 | Detalle (E2 / E6) | cargando / otro error | `Skeleton` en `PlanInfoCard` y `PlanProgressCard` / `ErrorAlert` con «Reintentar» (`reloadAll`) (CA-17) |
 | Progreso | `monthlyRequired: null` | «La fecha objetivo ya pasó» en la tarjeta (CA-14) |
 | Participantes (E9), aportes (E14) | cargando / vacío / error | `DataTable loading` / aportes: `EmptyState` «Aún no hay aportes» + «Aportar» si activo (CA-22) / `ErrorAlert` con «Reintentar» |
-| Mis aportes (E14 `mine`) | error | sin «Retirar» en ninguna fila (no se bloquea la tabla) |
+| Mis aportes (E14 `mine`, desde T13) | error | sin «Retirar» en ninguna fila (no se bloquea la tabla) |
 | Crear / editar plan, aportar, invitar, meta | 400 con `errors` | `helperText` por campo + `Alert` con `detail` («La solicitud tiene campos inválidos.»); diálogo abierto (CA-09, CA-27, CA-35, CA-67) |
 | Crear / editar plan, aportar, invitar | 400 sin `errors` | `Alert` del formulario con `detail` (CA-10, CA-28, CA-59, CA-60) |
 | Invitar | 409 | `Alert` «La persona ya está invitada o participa en el plan.» (CA-33) |
 | Invitar | 404 | `Alert` «No encontramos una persona registrada con ese correo.»; diálogo abierto (C-07, CA-34) |
-| Aportar | cuentas cargando / sin cuentas activas / error de `GET /accounts` | selector deshabilitado con «Cargando cuentas…» / `Alert` `info` «No tienes cuentas activas para aportar.» / `Alert` con `getErrorMessage`; en los tres, «Guardar» deshabilitado (CA-29) |
+| Aportar | cuentas cargando / sin cuentas activas / error de `GET /accounts` | selector deshabilitado con «Cargando cuentas…» / `Alert` `info` «No tienes cuentas activas para aportar.» / `Alert` con `getErrorMessage`; en los tres, «Guardar» no hace la petición: «La cuenta financiera es obligatoria.» bajo el selector (CA-29, C-18) |
 | Editar plan, aportar, meta | 404 | notificación `error`, cerrar el diálogo y `onChanged()` / `reload()` |
 | Cerrar, archivar, salir, retirar participante, retirar aporte | 400 | notificación `error` con `detail`, cerrar confirmación y recargar (CA-45, CA-48, CA-51, CA-54) |
 | Eliminar plan | 409 | notificación `error` «No se puede eliminar un plan con historial o participantes adicionales.»; el plan sigue (CA-62) |
@@ -327,7 +352,7 @@ La ruta ya exige `SAVINGS_MANAGE`; dentro del detalle, todo el que ve el plan es
 | «Editar» | `isOwner && active` (CA-58) | HU-13 |
 | «Eliminar» | `isOwner` (CA-61; el 409 lo decide el backend) | HU-14 |
 | «Meta» en una fila de participante | `isOwner && active && ['invited', 'accepted'].includes(row.status)` (CA-66) | HU-16 |
-| Selector de cuentas | usa `GET /accounts` (`FINANCE_READ`); sin ese permiso, `Alert` con el 403 dentro del diálogo (CA-29) | HU-05 |
+| Selector de cuentas | usa `GET /accounts` (`FINANCE_READ`); sin ese permiso, `Alert` con el 403 dentro del diálogo y sin petición al guardar (CA-29, C-18) | HU-05 |
 | Acceso a las tres páginas | `ProtectedRoute permissions={[SAVINGS_MANAGE]}` (ya existe) | HU-15 |
 
 Concepto de clase: S16 guardas de ruta; la interfaz oculta y el backend decide (un 403 siempre se maneja).
@@ -352,7 +377,12 @@ Backend en `dev` (H2 en memoria) con la base recién iniciada; frontend en `http
 - Cuentas: Laura 1 «Bolsillo Efectivo» (Efectivo, `A`), 2 «Nequi Personal» (Billetera Digital, `A`), 4 «Cuenta Archivada» (`R`); Mateo 3 «Cuenta Ahorros Bancolombia» (Cuenta Bancaria, `A`).
 - `admin.sistema`: sin planes. `sin.permisos`: sin `SAVINGS_MANAGE`.
 
-**Regla de datos:** el plan semilla **no se modifica** (no se aporta, retira, cierra ni archiva en él); se usa solo para lecturas y para errores que el backend rechaza sin cambiar nada (403, 409, 400). Todo lo que escribe la verificación va sobre planes creados para la prueba («Demo …»).
+**Regla de datos (obligatoria, revisada por el controlador):**
+
+- El **plan semilla 1** no se modifica nunca: no se aporta, no se retira ningún aporte ni participante, no se invita (salvo el 409 de abajo), no se edita, no se cierra, no se archiva ni se elimina. Solo lecturas y peticiones que el backend rechaza sin cambiar nada (403, 409, 400, 404).
+- Las **cuentas semilla** (ids 1–4) no se crean, editan, archivan ni eliminan (ningún `POST`/`PUT`/`PATCH`/`DELETE` a `/accounts`). Ojo: los aportes de la demo salen de ellas y el backend **resta los aportes activos del saldo actual** de la cuenta (`BalanceServiceImpl`) y **no deja eliminar una cuenta con aportes** (`FinancialAccountServiceImpl`, `existsByFinancialAccount_Id`); por eso la limpieza retira todos los aportes demo activos (el saldo vuelve al de la semilla) y el reinicio del backend borra el historial.
+- Todo lo que escribe la verificación va sobre planes creados para la prueba («Demo …»), con ids anotados en el informe.
+- **Línea base antes de escribir** (la toma el agente con `curl` y la repite en la limpieza): `get $L savings-plans/1/progress` (acumulado `350000.00`, `percentage` `14.00`), `get $L savings-plans/1/participants` (ids 1 y 2 `accepted`), `get $L savings-plans/1/contributions` (ids 1 y 2 `A`), `get $L accounts/balance` (`totalBalance` 316000.00; aportes activos: cuenta 2 → 200000.00) y `get $M accounts/balance` (`totalBalance` 1050000.00; cuenta 3 → 150000.00) — valores leídos por el controlador el 2026-11-29. Al terminar deben dar exactamente lo mismo que al empezar.
 
 ### Contrato con `curl` (Git Bash; lo corre el agente en cada tarea)
 
@@ -367,18 +397,18 @@ get $(login admin.sistema) savings-plans/1            # 404 (CA-16)
 get $(login sin.permisos) savings-plans               # 403 (CA-63)
 # Errores sin cambios en los datos:
 curl -s -m 15 -o r.json -w '%{http_code} ' -X PATCH -H "Authorization: Bearer $M" "$B/savings-plans/1/close"; cat r.json   # 403 (CA-64)
-curl -s -m 15 -o r.json -w '%{http_code} ' -X PATCH -H "Authorization: Bearer $L" "$B/savings-plans/1/close"; cat r.json   # 400 meta no alcanzada (CA-45)
-curl -s -m 15 -o r.json -w '%{http_code} ' -X POST -H "Authorization: Bearer $L" -H 'Content-Type: application/json' -d '{"inviteeEmail":"mateo.rios@icesi.edu.co","individualGoal":null}' "$B/savings-plans/1/participants"; cat r.json   # 409 (CA-33)
+curl -s -m 15 -o r.json -w '%{http_code} ' -X PATCH -H "Authorization: Bearer $L" "$B/savings-plans/1/close"; cat r.json   # 400 meta no alcanzada (CA-45). SOLO si la línea base da acumulado 350000.00 < meta
+curl -s -m 15 -o r.json -w '%{http_code} ' -X POST -H "Authorization: Bearer $L" -H 'Content-Type: application/json' -d '{"inviteeEmail":"mateo.rios@icesi.edu.co","individualGoal":null}' "$B/savings-plans/1/participants"; cat r.json   # 409 (CA-33). SOLO si la línea base muestra a Mateo (id 2) `accepted`: si estuviera retirado o rechazado, el backend lo reinvitaría (200) y cambiaría la semilla
 curl -s -m 15 -o r.json -w '%{http_code} ' -X POST -H "Authorization: Bearer $L" -H 'Content-Type: application/json' -d '{"inviteeEmail":"nadie@icesi.edu.co","individualGoal":null}' "$B/savings-plans/1/participants"; cat r.json   # 404 (CA-34)
 curl -s -m 15 -o r.json -w '%{http_code} ' -X POST -H "Authorization: Bearer $L" -H 'Content-Type: application/json' -d '{"financialAccountId":1,"amount":1000,"date":"2099-01-01"}' "$B/savings-plans/1/contributions"; cat r.json   # 400 fecha futura (CA-28)
 curl -s -m 15 -o r.json -w '%{http_code} ' -X POST -H "Authorization: Bearer $L" -H 'Content-Type: application/json' -d '{"name":"","description":null,"targetAmount":0,"targetDate":null,"shared":"N"}' "$B/savings-plans"; cat r.json   # 400 con errors (CA-09)
 ```
 
-Escritura que sí se puede deshacer por completo (crear y borrar un plan individual sin historial): `POST /savings-plans` `{"name":"Demo curl","description":null,"targetAmount":100000,"targetDate":"<hoy+30>","shared":"N"}` → 201 (guardar `id`), `GET` → 200, `DELETE /savings-plans/{id}` → 204, `GET` → 404. Anotar el id en el informe.
+Ninguna otra petición de escritura toca el plan 1 ni `/accounts`. Escritura que sí se puede deshacer por completo (crear y borrar un plan individual sin historial): `POST /savings-plans` `{"name":"Demo curl","description":null,"targetAmount":100000,"targetDate":"<hoy+30>","shared":"N"}` → 201 (guardar `id`), `GET` → 200, `DELETE /savings-plans/{id}` → 204, `GET` → 404. Anotar el id en el informe.
 
 ### Recorrido en el navegador (pendiente para la persona, ⏳)
 
-**A. Demo completa (núcleo, C-17) — se puede ensayar al terminar T11**
+**A. Demo completa (núcleo, C-17) — se puede ensayar al terminar T10**
 
 | Paso | Usuario | Acción | Resultado esperado | Cubre |
 |------|---------|--------|--------------------|-------|
@@ -397,7 +427,7 @@ Escritura que sí se puede deshacer por completo (crear y borrar un plan individ
 | 13 | `laura.perez` | Abrir «Demo sustentación» | Mismo avance «60 %»; el aporte de Mateo **sin** «Retirar» para Laura | CA-25, CA-55 |
 | 14 | `laura.perez` | «Aportar» | Ve «Bolsillo Efectivo (Efectivo)» y «Nequi Personal (Billetera Digital)», no «Cuenta Archivada»; aporta 50000 → «110 %», barra llena, falta «$ 0», mensual «$ 0»; el plan sigue «Activo» y aparece «Cerrar plan» | CA-13, CA-24, CA-26, CA-43 |
 
-**B. Administración (después de T12–T14), sobre «Demo sustentación»**
+**B. Administración (después de T11–T13), sobre «Demo sustentación»**
 
 | Paso | Usuario | Acción | Resultado esperado | Cubre |
 |------|---------|--------|--------------------|-------|
@@ -410,7 +440,7 @@ Escritura que sí se puede deshacer por completo (crear y borrar un plan individ
 | 21 | `laura.perez` | Crear «Demo 3» compartido; invitar a Mateo; Mateo acepta y pulsa «Salir del plan» → confirmar | «Saliste del plan.», vuelve a `/savings-plans` y «Demo 3» no está | CA-52, CA-53 |
 | 22 | `laura.perez` | Invitar de nuevo a Mateo en «Demo 3»; Mateo «Rechazar» → confirmar | «Invitación rechazada.» y la lista queda vacía: «No tienes invitaciones pendientes» + «Ir a mis planes» | CA-39, CA-41, CA-32 (reinvitación 200) |
 
-**C. Secundarias (después de T15–T16)**
+**C. Secundarias (después de T14–T15)**
 
 | Paso | Usuario | Acción | Resultado esperado | Cubre |
 |------|---------|--------|--------------------|-------|
@@ -429,23 +459,24 @@ Escritura que sí se puede deshacer por completo (crear y borrar un plan individ
 | 30 | `laura.perez` | Borrar el token en DevTools → «Aportar» → «Guardar» | `/login?expired=1` | CA-65 |
 | 31 | — | Ancho 375 px | Acciones bajo el título, tarjetas en una columna, sin scroll horizontal de la página | Req. 8 |
 
-**Limpieza (obligatoria):** el backend no permite borrar un plan con aportes (aunque estén retirados) o con participantes además del propietario (409, CA-62), y los retiros son lógicos; por eso «Demo sustentación», «Demo 2» y «Demo 3» **no se pueden borrar por el API**. Al terminar: (1) archivar los planes demo que sigan activos y retirar los aportes activos que queden (así no suman a ningún reporte, `dashboard-reports` R4 incluido); (2) borrar con `DELETE` los planes que sí lo permitan («Demo 4» ya se borra en el paso 26; el «Demo curl» del contrato); (3) **reiniciar el backend** (H2 en memoria, perfil `dev`) antes de la sustentación para volver exactamente a `data.sql` — lo hace la persona, los agentes no inician ni detienen el backend. Anotar en el informe los ids creados y su estado final. El plan semilla y las cuentas semilla no se tocan en ningún paso.
+**Limpieza (obligatoria):** el backend no permite borrar un plan con aportes (aunque estén retirados) o con participantes además del propietario (409, CA-62), y los retiros son lógicos; por eso «Demo sustentación», «Demo 2» y «Demo 3» **no se pueden borrar por el API**. Al terminar: (1) archivar los planes demo que sigan activos y retirar los aportes activos que queden (así no suman a ningún reporte, `dashboard-reports` R4 incluido); (2) borrar con `DELETE` los planes que sí lo permitan («Demo 4» ya se borra en el paso 26; el «Demo curl» del contrato); (3) **reiniciar el backend** (H2 en memoria, perfil `dev`) antes de la sustentación para volver exactamente a `data.sql` — lo hace la persona, los agentes no inician ni detienen el backend. Anotar en el informe los ids creados y su estado final. (4) Repetir la **línea base** con `curl` y comprobar que el plan 1 (progreso, participantes, aportes) y los saldos de las cuentas de Laura y Mateo son idénticos a los del inicio; si algo difiere, avisarlo en el informe y pedir el reinicio del backend. El plan semilla y las cuentas semilla no se tocan en ningún paso.
 
 ## 13. Riesgos y decisiones
 
-- **`formatPercent` duplicado entre ramas (riesgo de merge).** `dashboard-reports` (otra rama) agrega a `utils/format.js` `formatCompactMoney`, `formatPercent`, `MONTH_NAMES`, `shortMonth` y tres líneas del comentario de encabezado. Esta rama agrega **solo** `formatPercent` con exactamente el mismo texto (firma, cuerpo, JSDoc y su línea del encabezado). No se crea otro nombre (`formatPercentage`, `percentText`). Al fusionar, git marcará conflicto en `format.js` porque los bloques de alrededor difieren: se resuelve **quedándose con la versión de `dashboard-reports`** (superconjunto) y comprobando que hay un solo `formatPercent`. Recomendación: fusionar primero `dashboard-reports`. El «—» de `null` (RN-17) lo resuelve quien llama, para no cambiar el comportamiento de la función compartida.
-- **`submitDisabled` en `FormDialog` (pieza de B).** CA-29 exige «Guardar» deshabilitado sin cuentas activas y `FormDialog` no lo permite. Se descartó (a) validar al enviar con «La cuenta financiera es obligatoria.» (no cumple el criterio) y (b) un diálogo propio sin `FormDialog` (duplica la pieza). Cambio de una prop opcional con valor por defecto `false`, sin efecto en los usos existentes. Avisar a Juan José. **Decidido por el agente (recomendación) — revisar.**
+- **`formatPercent` llega con la fusión de `dashboard-reports` (T02).** No se copia ni se reescribe: usa `formatPercent` de `utils/format.js` (de `dashboard-reports`). El «—» de `null` (RN-17) lo pone quien llama, para no cambiar el comportamiento de la función compartida.
+- **Sin `submitDisabled` en `FormDialog` (C-18, revisión del controlador).** El borrador agregaba una prop a la pieza de B solo para CA-29. No hace falta: sin cuentas que elegir el selector queda vacío y la validación del cliente («La cuenta financiera es obligatoria.», el mismo mensaje del backend) impide la petición, mientras el `Alert` explica por qué. No abrir el diálogo sin cuentas no sirve, porque las cuentas se piden al abrirlo (C-13). Resultado: ningún componente de B cambia y no hay que avisar a Juan José; la redacción de CA-29 se ajustó en la spec.
 - **Propietario por nombre (C-01).** `isOwner = plan.ownerName === user.name`; con homónimos, el backend responde 403 y se ve la notificación `warning` (CA-64). La marca «Propietario» de la tabla usa la misma comparación. Mejora fuera de alcance: `ownerId` en el backend.
 - **Dos peticiones de aportes (C-02).** `ContributionsSection` pide la lista completa y `?mine=true` en paralelo; si `mine` falla, simplemente no aparece «Retirar» (no se bloquea la tabla). Se descartó comparar `participantName` (homónimos).
 - **Orden de aportes en el cliente.** El backend los devuelve por id ascendente (comprobado con `curl`); CA-20 pide del más reciente al más antiguo. Se ordena una **copia** en el render (`[...rows].sort(...)`, fecha desc. y luego id desc.), sin mutar `data` (S14 copias; S15 dato derivado).
 - **Secciones que cargan sus propios datos** (`ParticipantsSection`, `ContributionsSection`), como `DebtPaymentsSection`: avisan con `onChanged` para que la página recargue plan y progreso. Se descartó subir todo a la página por el límite de 120 líneas por función. `progress` baja como prop a `ParticipantsSection`, así el acumulado individual se actualiza cuando la página recarga el progreso tras un aporte.
-- **`ParticipantsTable` separado de `ParticipantsSection`**: la sección tiene tres diálogos (invitar, retirar, meta) y la tabla cinco columnas con celdas propias; juntas pasarían de 250 líneas. Las demás piezas quedan por debajo de ~180 líneas; si `ContributionsSection` pasa de 250 al agregar «Retirar» (T14), su columna de acciones se separa en `ContributionRowActions.jsx` y se anota en el informe.
+- **`ParticipantsTable` separado de `ParticipantsSection`**: la sección tiene tres diálogos (invitar, retirar, meta) y la tabla cinco columnas con celdas propias; juntas pasarían de 250 líneas. Las demás piezas quedan por debajo de ~180 líneas; si `ContributionsSection` pasa de 250 al agregar «Retirar» (T13), su columna de acciones se separa en `ContributionRowActions.jsx` y se anota en el informe.
 - **`PlanActions` con una tabla de acciones** y un solo `ConfirmDialog`: cuatro confirmaciones con un `if` cada una romperían `complexity ≤ 10`. La visibilidad se calcula en funciones puras (`ownerActions`, `memberActions`).
 - **El 404 de invitar se queda en el formulario (C-07)**: única excepción a la tabla de errores de `architecture.md`; el mensaje es propio porque el backend responde «Recurso no encontrado.» sin decir qué faltó.
 - **Cuentas al abrir el diálogo (C-13)**: el error de `GET /accounts` se muestra en el `Alert` del diálogo calculando `formError || accountsMessage` en el render (no se copia a estado con un efecto).
 - **Cuota mensual variable**: `monthlyRequired` depende del día; los valores del §12 son del 29/11/2026.
 - **Limpieza de datos**: los planes de la demo no se pueden borrar por el API (409 por historial); la base vuelve a `data.sql` al reiniciar el backend (H2 en memoria). Se documenta en §12 y en el informe.
-- **`sdd-tasks` sobre un plan en `Borrador`**: el pipeline pidió las tareas en la misma pasada; quedan sujetas a la aprobación del plan por el agente controlador o la persona.
+- **Tareas generadas junto con el plan**: el pipeline pidió las tareas en la misma pasada; el agente controlador revisó plan y tareas juntos y los aprobó (2026-11-29). La persona puede revisarlos.
+- **Código que compila en cada tarea**: ESLint marca como error las variables y props desestructuradas sin uso, así que cada tarea agrega solo lo que usa (§6, «Construcción incremental»); por ejemplo, «mis aportes» (`?mine=true`) se pide desde T13, que es donde se usa.
 - **Dependencia con B (C-12)**: `accountService.getAll()` lo implementa C; B debe conservarlo. Si B publica antes su servicio, se usa el suyo.
 - **Sin cambios al backend.** Propuestas fuera de alcance (spec §10): `ownerId`/`isOwner` en `SavingsPlanResponse` y `accessAccountId` en participantes y aportes.
 - **Pendiente sin confirmar (de la clarificación):** la ruta del backend en `AGENTS.md` / `architecture.md` (`../finanzas-personales`).

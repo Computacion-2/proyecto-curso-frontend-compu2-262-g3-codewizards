@@ -96,7 +96,7 @@ Como participante aceptado quiero aportar desde una de mis cuentas financieras, 
 - **CA-26** — Dado un aporte que hace que el acumulado alcance o supere la meta, cuando se registra, entonces el plan **sigue «Activo»** (no se cierra solo, backend RN-10) y el propietario ve habilitado «Cerrar plan» (HU-08).
 - **CA-27** — Dado un monto cero, negativo o con más de 2 decimales, cuenta sin elegir o fecha vacía, cuando el API responde 400 con `errors`, entonces cada mensaje aparece bajo su campo («El monto es obligatorio.», «El monto debe ser mayor que cero.», «El monto admite hasta 12 enteros y 2 decimales.», «La cuenta financiera es obligatoria.», «La fecha es obligatoria.») y el `detail` en el `Alert`; el diálogo sigue abierto. *(error)*
 - **CA-28** — Dada una fecha futura escrita a mano, cuando guardo, entonces veo «La fecha del aporte no puede ser futura.» en el `Alert` del formulario. Dada una cuenta archivada (por ejemplo si se archivó mientras el diálogo estaba abierto), veo «La cuenta financiera debe estar activa.». *(error)*
-- **CA-29** — Dado que no tengo cuentas activas, cuando abro el diálogo, entonces veo en él el aviso «No tienes cuentas activas para aportar.» y «Guardar» deshabilitado. Las cuentas se piden al abrir el diálogo (C-13): mientras cargan, el selector muestra carga. Si `GET /accounts` falla (por ejemplo 403 por no tener `FINANCE_READ`), veo el mensaje del error (`getErrorMessage`) en el `Alert` del diálogo y «Guardar» deshabilitado. *(estado / error)*
+- **CA-29** — Dado que no tengo cuentas activas, cuando abro el diálogo, entonces veo en él el aviso «No tienes cuentas activas para aportar.» y, si pulso «Guardar», no se hace ninguna petición: veo «La cuenta financiera es obligatoria.» bajo el selector (C-18). Las cuentas se piden al abrir el diálogo (C-13): mientras cargan, el selector muestra carga. Si `GET /accounts` falla (por ejemplo 403 por no tener `FINANCE_READ`), veo el mensaje del error (`getErrorMessage`) en el `Alert` del diálogo y «Guardar» tampoco hace la petición. *(estado / error)*
 - **CA-30** — Dado un plan «Cerrado» o «Archivado», entonces no se ve «Aportar» (el backend lo rechazaría con «El plan debe estar activo.»).
 
 ### HU-06: Invitar a una persona a un plan compartido *(núcleo)*
@@ -343,6 +343,12 @@ Resuelta por el agente controlador del pipeline sin preguntar a la persona (pedi
 - SDD del backend (mejora opcional, después de la sustentación): agregar `ownerId` (o `isOwner`) a `SavingsPlanResponse` y `accessAccountId` a participantes y aportes, para dejar de comparar nombres (C-01).
 - `accounts-categories` (B): este feature implementa `accountService.getAll()`; B debe conservarlo al implementar su servicio (C-12).
 - `AGENTS.md` y `architecture.md` citan el backend en `../finanzas-personales`; en esta máquina está en `Semana 14/proyecto-curso-backend-compu2-262-g3-codewizards` (igual que en `debts`).
+
+### Ronda 2 — 2026-11-29 (revisión del plan por el agente controlador)
+
+| # | Pregunta | Opciones consideradas | Decisión | Afecta a |
+|---|----------|-----------------------|----------|----------|
+| C-18 | ¿Cómo se cumple «Guardar» bloqueado sin cuentas activas (CA-29) sin cambiar `FormDialog` (pieza de B)? | A) Prop nueva `submitDisabled` en `FormDialog` · B) No abrir el diálogo sin cuentas · C) Dejar «Guardar» activo: la validación del cliente («La cuenta financiera es obligatoria.») impide la petición y el `Alert` explica el motivo | C. B no sirve porque las cuentas se piden al abrir el diálogo (C-13); A toca un componente de otra persona solo por un caso borde que ningún usuario semilla produce. C no manda nada al API, usa el mismo mensaje del backend (RN-13) y no cambia piezas compartidas. **Decidido por el agente (recomendación) — revisar.** | CA-29 |
 
 ### Hallazgos del contrato real (2026-11-29, `curl`: `GET` y un `PATCH` rechazado con 403)
 
