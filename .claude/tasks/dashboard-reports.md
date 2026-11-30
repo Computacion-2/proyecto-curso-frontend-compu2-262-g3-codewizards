@@ -3,7 +3,7 @@
 | Campo | Valor |
 |-------|-------|
 | Slug | `dashboard-reports` |
-| Plan | [`plan/dashboard-reports.md`](../plan/dashboard-reports.md) (en `Borrador`: generado por el pipeline sin pausa de aprobación, a pedido de la estudiante; revisar el plan antes de T01) |
+| Plan | [`plan/dashboard-reports.md`](../plan/dashboard-reports.md) (Aprobado — Aprobado por el agente controlador (2026-11-29) — la persona puede revisarlo) |
 | Responsable | C |
 | Rama | `feature/front-dashboard-reports` |
 | Estado | Pendiente |
@@ -14,7 +14,7 @@
 ## Progreso
 
 - [ ] T01 — `reportService` con R1–R4
-- [ ] T02 — Formateadores compacto y de porcentaje, y `MONTH_NAMES` [P]
+- [ ] T02 — Formateadores compacto y de porcentaje, `MONTH_NAMES` y `shortMonth` [P]
 - [ ] T03 — `BUDGET_ALERT_LEVELS` + fila en `conventions.md` (mismo commit) [P]
 - [ ] T04 — Inicio: encabezado, totales del mes, carga y error
 - [ ] T05 — Inicio: tarjeta «Presupuestos del mes»
@@ -24,7 +24,9 @@
 - [ ] T09 — Reportes: evolución del ahorro (`LineChart`) [P]
 - [ ] T10 — Verificación final y explicación de estudio
 
-Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Reportes (T07–T09) es independiente de la de Inicio (T04–T06); T09 solo depende de T07 (puede ir antes o después de T08).
+Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Reportes (T07–T09) es independiente de la de Inicio (T04–T06); T08 y T09 solo dependen de T07 (y de T02), así que pueden ir en cualquier orden. Orden recomendado: T01 → T02 → T03 → T04 → T05 → T06 → T07 → T08 → T09 → T10.
+
+**Reglas para todas las tareas (guía del profesor y ESLint):** hooks solo en el nivel superior y **antes** de cualquier `return` temprano (en las gráficas, `useTheme()` va antes del `if (error) return <ErrorAlert … />`); ningún `useEffect` nuevo (los datos derivados se calculan en el render y la única carga es `useFetch`); `key` estable (el id del recurso o una constante), nunca el índice; colores solo con tokens del tema (`sx` con `'success.main'`, o `theme.palette.*.main` en las series); `complexity ≤ 10`, 120 líneas por función y 250 por archivo, sin ternarios anidados (filas y cuerpos en funciones componentes del mismo archivo, definidas fuera del padre).
 
 ---
 
@@ -53,9 +55,9 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 
 ---
 
-## T02 — Formateadores compacto y de porcentaje, y `MONTH_NAMES` [P]
+## T02 — Formateadores compacto y de porcentaje, `MONTH_NAMES` y `shortMonth` [P]
 
-**Cubre:** plan §6.2; C-10, RN-09, RN-15, RN-06
+**Cubre:** plan §6.2; C-10, C-14, RN-09, RN-15, RN-06
 **Depende de:** —
 
 **Archivos**
@@ -67,12 +69,13 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 - `export const MONTH_NAMES = ['enero', …, 'diciembre']`.
 - `export function formatCompactMoney(value, currency = 'COP')` con `Intl.NumberFormat(LOCALE, { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 })` y `Number(value ?? 0)`.
 - `export function formatPercent(value)` con `Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 })` + `' %'`.
-- Agregar los tres al comentario de encabezado con ejemplos («$134 k», «$1,5 M», «73,88 %»).
+- `export function shortMonth(month)` → `MONTH_NAMES[month - 1].slice(0, 3)` («sep», «oct»), para los ejes y el tooltip de R3 y R4.
+- Agregar los cuatro al comentario de encabezado con ejemplos («$134 k», «$1,5 M», «73,88 %»).
 
 **Validación**
 
 - `npm run lint` y `npm run build` en verde.
-- Node (el paquete es `type: module`): `node --input-type=module -e "import('./src/utils/format.js').then((f) => console.log(f.formatCompactMoney(134000), f.formatCompactMoney(1500000), f.formatPercent(73.88), f.formatPercent(82.5), f.formatPercent(100), f.MONTH_NAMES[9]))"` → `$134 k $1,5 M 73,88 % 82,5 % 100 % octubre`.
+- Node (el paquete es `type: module`): `node --input-type=module -e "import('./src/utils/format.js').then((f) => console.log(f.formatCompactMoney(134000), f.formatCompactMoney(1500000), f.formatPercent(73.88), f.formatPercent(82.5), f.formatPercent(100), f.MONTH_NAMES[9], f.shortMonth(9), f.formatCompactMoney(0)))"` → `$134 k $1,5 M 73,88 % 82,5 % 100 % octubre sep $ 0`.
 - Recorrido: se ve en T05 (porcentaje) y T08 (eje compacto).
 
 **Commit:** `feat(dashboard-reports): add compact money, percent and month name formatters (dashboard-reports T02)`
@@ -108,7 +111,7 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 
 ## T04 — Inicio: encabezado, totales del mes, carga y error
 
-**Cubre:** HU-01, CA-01, CA-02, CA-03 (totales), CA-05 (indicadores), CA-06, C-02, C-11; plan §6 (`MonthTotals`, `PageHeader`), §7 (`DashboardPage`), §9 (resumen), §11 (Inicio)
+**Cubre:** HU-01, CA-01, CA-02, CA-03 (totales), CA-04, CA-05 (indicadores), CA-06, RN-03, RN-12, C-01, C-02, C-11, C-14, C-15; plan §6 (`MonthTotals`, `PageHeader`), §7 (`DashboardPage`), §9 (resumen), §11 (Inicio)
 **Depende de:** T01, T02
 
 **Archivos**
@@ -118,8 +121,8 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 
 **Cambios**
 
-- `DashboardPage`: reemplazar el stub y su `TODO`; `useFetch(() => reportService.getMonthlySummary(), [])`; `PageHeader` «Inicio» con subtítulo `Resumen de ${MONTH_NAMES[summary.month - 1]} de ${summary.year}` (solo si hay `summary`) y botón `outlined` «Ver reportes» (`component={Link} to="/reports"`, `AssessmentIcon`). Con `error` → `ErrorAlert error={error} onRetry={reload}` en lugar del contenido. Comentario de encabezado actualizado.
-- `MonthTotals` (`summary`, `loading`): grid de tres `StatCard` — «Ingresos del mes» (`TrendingUpIcon`, `success`, `MoneyText type="I"`), «Gastos del mes» (`TrendingDownIcon`, `error`, `type="G"`), «Balance del mes» (`AccountBalanceIcon`, estilo de `getBalanceStyle(balance)`: `{ type: 'I', color: 'success' }` si > 0, `{ type: 'G', color: 'error' }` si < 0, `{ type: undefined, color: 'primary' }` si 0; función pura con `if`).
+- `DashboardPage`: reemplazar el stub y su `TODO`; `useFetch(() => reportService.getMonthlySummary(), [])`; `PageHeader` «Inicio» con subtítulo `Resumen de ${MONTH_NAMES[summary.month - 1]} de ${summary.year}` (solo si hay `summary`) y botón `outlined` «Ver reportes» (`component={Link} to="/reports"`, `AssessmentIcon`). Con `error` → `ErrorAlert error={error} onRetry={reload}` en lugar del contenido (el `PageHeader` sigue visible). `useFetch` (y en T06 `useNavigate`) en el nivel superior, antes del condicional. Comentario de encabezado actualizado (se quita «Accesos rápidos»: C-02).
+- `MonthTotals` (`summary`, `loading`): grid de tres `StatCard` (el icono se pasa como componente: `icon={TrendingUpIcon}`) — «Ingresos del mes» (`TrendingUpIcon`, `success`, `MoneyText type="I"`), «Gastos del mes» (`TrendingDownIcon`, `error`, `type="G"`), «Balance del mes» (`AccountBalanceIcon`, estilo de `getBalanceStyle(balance)`: `{ type: 'I', color: 'success' }` si > 0, `{ type: 'G', color: 'error' }` si < 0, `{ type: undefined, color: 'primary' }` si 0; función pura con `if`).
 - Concepto de clase en el JSDoc o en la explicación: S15 custom hook (`useFetch`), S16 tres estados, S15 dato derivado (estilo del balance).
 
 **Validación**
@@ -135,7 +138,7 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 
 ## T05 — Inicio: tarjeta «Presupuestos del mes»
 
-**Cubre:** HU-02, CA-05 (tarjeta), CA-07 a CA-10, RN-02, RN-15, C-13, C-16, C-17; plan §6 (`SummaryListCard`, `BudgetStatusList`), §9, §11 (fila de presupuesto)
+**Cubre:** HU-02, CA-05 (tarjeta), CA-07 a CA-10, RN-02, RN-08, RN-15, C-13, C-16, C-17; plan §6 (`SummaryListCard`, `BudgetStatusList`), §9, §11 (fila de presupuesto)
 **Depende de:** T03, T04
 
 **Archivos**
@@ -146,7 +149,7 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 
 **Cambios**
 
-- `SummaryListCard` (`title`, `linkLabel`, `linkTo`, `loading`, `empty`, `emptyMessage`, `children`): `Card` con título `h6` y `Button size="small" component={Link}`; cuerpo en `SummaryListBody` (función componente del mismo archivo, fuera del padre): `loading` → tres `Skeleton` con `key` de una constante (`SKELETON_KEYS = ['a', 'b', 'c']`, nunca el índice); `empty` → `Typography color="text.secondary"`; si no, `children`.
+- `SummaryListCard` (`title`, `linkLabel`, `linkTo`, `loading`, `empty`, `emptyMessage`, `children`): `Card` con título `h6` y `Button size="small" component={Link}`; cuerpo en `SummaryListBody` (función componente del mismo archivo, fuera del padre): `loading` → tres `Skeleton` con `key` de una constante (`SKELETON_KEYS = ['a', 'b', 'c']`, nunca el índice); `empty` → `<EmptyState message={emptyMessage} />` (de `components/`); si no, `children`.
 - `BudgetStatusList` (`budgets`): `BudgetStatusRow` por presupuesto (`key={budget.budgetId}`): nombre + `Chip` de `getCodeInfo(BUDGET_ALERT_LEVELS, alertLevel)`; `LinearProgress variant="determinate" value={Math.min(Number(percentage), 100)} color={info.color}`; «{consumido} de {tope} · {formatPercent(percentage)}»; «Excedido por $ X» (`error.main`) si `EXCEEDED`, si no «Disponible: $ X».
 - `DashboardPage`: grid de dos columnas con `<SummaryListCard title="Presupuestos del mes" linkLabel="Ver presupuestos" linkTo="/budgets" loading={loading} empty={budgets.length === 0} emptyMessage="No tienes presupuestos para este mes.">`; `budgets = summary?.budgets ?? EMPTY_LIST` (constante de módulo).
 
@@ -155,7 +158,7 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 - `npm run lint` y `npm run build` en verde.
 - ⏳ Recorrido §12-2 (parte de presupuestos): «No tienes presupuestos para este mes.» y «Ver presupuestos» → `/budgets` (CA-09).
 - ⏳ §12-4: título y tres filas `Skeleton` (CA-05).
-- `curl` + ⏳ §12-6 (escritura propia, **se borra al terminar**): `POST /transactions` `{ financialAccountId: 1, categoryId: 1, amount: 20000, date: <hoy en Bogotá>, description: "Demo" }` y `POST /budgets` `{ categoryId: 1, month: <mes en curso>, year: 2026, capAmount: 25000 }` con Laura → R1 trae Alimentación `NEAR`, `percentage` 80.00, `availableAmount` 5000.00; en pantalla «$ 20.000 de $ 25.000 · 80 %», «Cerca del tope», «Disponible: $ 5.000» (CA-07, CA-08, CA-10). Luego `DELETE /transactions/{id}` y `DELETE /budgets/{id}`, y comprobar que R1 vuelve a `budgets: []`. Anotar los ids en el informe.
+- `curl` + ⏳ §12-6 (escritura propia, **se borra al terminar**): `POST /transactions` `{ financialAccountId: 1, categoryId: 1, amount: 20000, date: <hoy en Bogotá>, description: "Demo" }` y `POST /budgets` `{ categoryId: 1, month: <mes en curso>, year: 2026, capAmount: 25000 }` con Laura → R1 trae Alimentación `NEAR`, `percentage` 80.00, `availableAmount` 5000.00; en pantalla «$ 20.000 de $ 25.000 · 80 %», «Cerca del tope», «Disponible: $ 5.000» (CA-07, CA-08, CA-10). **Limpieza obligatoria** (plan §12, «Limpieza del paso 6»): guardar los ids de las respuestas; `DELETE /transactions/{id}` y `DELETE /budgets/{id}` (204), **también si un paso intermedio falla** (borrar lo que sí se haya creado); comprobar que R1 vuelve a `totalExpense` 0.00, `balance` 0.00 y `budgets: []`. Anotar los ids creados y borrados en el informe.
 
 **Commit:** `feat(dashboard-reports): show monthly budget status on the home page (dashboard-reports T05)`
 
@@ -163,7 +166,7 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 
 ## T06 — Inicio: tarjeta «Deudas por vencer»
 
-**Cubre:** HU-03, CA-11 a CA-15, RN-04, RN-08, C-12, C-17; plan §6 (`DueDebtList`), §7, §11 (fila de deuda), §13 (no reutilizar `UpcomingDebtList`)
+**Cubre:** HU-03, CA-05 (tarjeta de deudas), CA-11 a CA-15, RN-02, RN-04, RN-08, C-12, C-16, C-17; plan §6 (`DueDebtList`), §7, §11 (fila de deuda), §13 (no reutilizar `UpcomingDebtList`)
 **Depende de:** T05 (usa `SummaryListCard`)
 
 **Archivos**
@@ -218,19 +221,17 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 
 ## T08 — Reportes: ingresos vs. gastos (`BarChart`)
 
-**Cubre:** HU-06, CA-18, CA-27 a CA-30, RN-06, RN-09, RN-11, C-07, C-09, C-10; plan §6 (`IncomeExpenseChart`, `reportFormat.js`), §6.1 (barras), §9
-**Depende de:** T07
+**Cubre:** HU-06, CA-18, CA-27 a CA-30, RN-02, RN-06, RN-09, RN-10, RN-11, RN-12, C-07, C-09, C-10; plan §6 (`IncomeExpenseChart`), §6.1 (barras), §9
+**Depende de:** T02, T07
 
 **Archivos**
 
-- `[nuevo]` `src/pages/reports/components/reportFormat.js`
 - `[nuevo]` `src/pages/reports/components/IncomeExpenseChart.jsx`
 - `[modificar]` `src/pages/reports/ReportsPage.jsx`
 
 **Cambios**
 
-- `reportFormat.js`: `export function shortMonth(month)` → `MONTH_NAMES[month - 1].slice(0, 3)`; JSDoc con responsable.
-- `IncomeExpenseChart` (`report`, `year`, `loading`, `error`, `onRetry`): `isEmpty(months)` = los 12 con `totalIncome` y `totalExpense` en 0 (función pura del archivo); `ChartCard` «Ingresos vs. gastos {año}», `emptyMessage={\`No hay movimientos en ${year}.\`}`; `BarChart` del plan §6.1: eje x `band` con los números de mes y `valueFormatter` que en `context.location === 'tooltip'` devuelve `tooltipTitle(months, month)` («oct · Balance: -$ 134.000»), eje y `width: 64` con `formatCompactMoney`, series «Ingresos» (`theme.palette.success.main`) y «Gastos» (`theme.palette.error.main`) con `valueFormatter` `formatMoney`.
+- `IncomeExpenseChart` (`report`, `year`, `loading`, `error`, `onRetry`): `isEmpty(months)` = los 12 con `totalIncome` y `totalExpense` en 0 (función pura del archivo); `ChartCard` «Ingresos vs. gastos {año}», `emptyMessage={\`No hay movimientos en ${year}.\`}`; `BarChart` del plan §6.1: eje x `band` con los números de mes y `valueFormatter` que en `context.location === 'tooltip'` devuelve `tooltipTitle(months, month)` (función pura de módulo que busca el mes con `months.find((m) => m.month === month)`; «oct · Balance: -$ 134.000») y si no `shortMonth(month)` de `utils/format`; `const theme = useTheme()` en la primera línea, antes del `if (error)`; eje y `width: 64` con `formatCompactMoney`, series «Ingresos» (`theme.palette.success.main`) y «Gastos» (`theme.palette.error.main`) con `valueFormatter` `formatMoney`.
 - `ReportsPage`: `useFetch(() => reportService.getIncomeVsExpenses(year), [year])` y la tarjeta en el grid.
 
 **Validación**
@@ -246,8 +247,8 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 
 ## T09 — Reportes: evolución del ahorro (`LineChart`) [P]
 
-**Cubre:** HU-07, CA-31 a CA-36, RN-06, RN-07, RN-11, C-08, C-09, C-10; plan §6 (`SavingsEvolutionChart`), §6.1 (líneas), §9
-**Depende de:** T07 y `reportFormat.js` de T08 (si se hace antes que T08, crear aquí `reportFormat.js` y quitarlo de T08)
+**Cubre:** HU-07, CA-18, CA-31 a CA-36, RN-02, RN-06, RN-07, RN-10, RN-11, RN-12, C-08, C-09, C-10; plan §6 (`SavingsEvolutionChart`), §6.1 (líneas), §9
+**Depende de:** T02, T07
 
 **Archivos**
 
@@ -256,7 +257,7 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 
 **Cambios**
 
-- `SavingsEvolutionChart` (`report`, `year`, `loading`, `error`, `onRetry`): `isEmpty(months)` = los 12 `accumulated` en 0; `ChartCard` «Evolución del ahorro {año}», `emptyMessage={\`Aún no tienes aportes a planes de ahorro en ${year}.\`}`; `LineChart` del plan §6.1 (`hideLegend`, eje x `point` con `shortMonth`, eje y compacto, serie `area: true` con `theme.palette.primary.main` y `valueFormatter: (v, { dataIndex }) => \`${formatMoney(v)} (aporte del mes: ${formatMoney(months[dataIndex].contributed)})\``, `sx` con `lineClasses.area` → `fillOpacity: 0.2`).
+- `SavingsEvolutionChart` (`report`, `year`, `loading`, `error`, `onRetry`): `isEmpty(months)` = los 12 `accumulated` en 0; `ChartCard` «Evolución del ahorro {año}», `emptyMessage={\`Aún no tienes aportes a planes de ahorro en ${year}.\`}`; `const theme = useTheme()` en la primera línea, antes del `if (error)`; `LineChart` del plan §6.1 (`hideLegend`, eje x `point` con `shortMonth` de `utils/format`, eje y compacto, serie `area: true` con `theme.palette.primary.main` y `valueFormatter: (v, { dataIndex }) => \`${formatMoney(v)} (aporte del mes: ${formatMoney(months[dataIndex].contributed)})\``, `sx` con `lineClasses.area` → `fillOpacity: 0.2`).
 - `ReportsPage`: `useFetch(() => reportService.getSavingsEvolution(year), [year])`; la tarjeta ocupa las dos columnas (`gridColumn: { lg: '1 / -1' }`).
 - Revisar que `ReportsPage` siga bajo 120 líneas por función y 250 por archivo.
 
@@ -273,7 +274,8 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 
 ## T10 — Verificación final y explicación de estudio
 
-**Cubre:** todo el feature
+**Cubre:** todo el feature; en particular HU-08, CA-37 a CA-39, RN-01, RN-13 (no hay botones de escritura) y el guion de demo de C-15
+**Depende de:** T01–T09
 
 **Archivos**
 
