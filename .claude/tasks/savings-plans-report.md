@@ -1,0 +1,67 @@
+# Informe de implementación: Planes de ahorro (savings-plans)
+
+| Campo | Valor |
+|-------|-------|
+| Slug | `savings-plans` |
+| Rama | `feature/front-savings-plans` (worktree `finanzas-front-savings`) |
+| Fecha de inicio | 2026-11-29 |
+
+## 1. Análisis de reutilización
+
+### Se reutiliza tal cual
+
+| Elemento | Ubicación | Para qué |
+|----------|-----------|----------|
+| `useFetch` | `hooks/` | Listado, contador de invitaciones, plan, progreso, participantes, aportes, mis aportes, invitaciones y cuentas |
+| `useForm` (ui-kit, Juan José) | `hooks/` | Formularios de plan, aporte, invitación y meta (`values`, `errors`, `handleChange`, `setFieldErrors`, `handleSubmit`) |
+| `DataTable` (ui-kit) | `components/` | Listado de planes (`onRowClick`), participantes, aportes e invitaciones (`getRowId`). Su `emptyMessage` no admite botón: donde el vacío lleva acción se usa `EmptyState` |
+| `FormDialog` (ui-kit) | `components/` | Los cuatro diálogos; `submitLabel` («Invitar») y `error`. **Sin cambios** (C-18) |
+| `ConfirmDialog` (ui-kit) | `components/` | Cerrar, archivar, salir, eliminar, rechazar, retirar participante y aporte (`confirmLabel`, `confirmColor`, `loading`) |
+| `PageHeader` (`backTo`), `StatCard`, `MoneyText` | `components/` | Encabezados, cuatro indicadores del progreso, montos |
+| `EmptyState`, `ErrorAlert` | `components/` | Vacíos con acción; errores de carga (403 en `warning` sin «Reintentar») |
+| `formatDate`, `formatMoney`, `todayInBogota`, `formatPercent` | `utils/format.js` | Fechas, montos, `min`/`max` de fechas; porcentaje (llegó con la fusión de `dashboard-reports`, T02) |
+| `SAVINGS_PLAN_SHARED`, `SAVINGS_PLAN_STATUSES`, `PARTICIPANT_STATUSES`, `CONTRIBUTION_STATUSES`, `getCodeInfo` | `constants/domainCodes.js` | Chips y selector de modalidad |
+| `getErrorMessage`, `getFieldErrors` | `utils/apiError.js` | Mensajes de acciones y errores por campo |
+| `useAuth` (`user.name` = claim `name` del JWT, `utils/session.js`), `useNotification` | `hooks/` | `isOwner` (C-01) y notificaciones |
+| Rutas y menú | `router/router.jsx`, `layouts/navItems.js` | Ya registran `/savings-plans`, `/savings-plans/invitations` (antes de `:planId`) y `/savings-plans/:planId` con `SAVINGS_MANAGE` |
+| Patrones de `debts` | `pages/debts/**` | Diálogos montados solo abiertos, `NotFound`/`DetailContent` en el mismo archivo, secciones con `onChanged`, `errorSeverity` |
+
+### Se extiende
+
+| Elemento | Ubicación | Cambio necesario |
+|----------|-----------|------------------|
+| `savingsPlanService` | `services/` | Stub → 19 funciones (T01) |
+| `accountService` (de B) | `services/` | Solo `getAll()` (C-12); B debe conservarlo |
+| `SavingsPlansPage`, `SavingsPlanDetailPage`, `InvitationsPage` | `pages/savings-plans/` | Stubs → páginas completas |
+
+### Se crea nuevo (y por qué no existía nada reutilizable)
+
+| Elemento | Motivo |
+|----------|--------|
+| Componentes en `pages/savings-plans/components/` (plan §6) | Propios del feature; dividen las páginas para cumplir los límites de ESLint (`complexity`, `max-lines`). |
+
+### Contradicciones entre el código, la memoria y el backend
+
+- `AGENTS.md` y `architecture.md` ubican el backend en `../finanzas-personales`; en esta máquina está en `Semana 14/proyecto-curso-backend-compu2-262-g3-codewizards` (ya registrado en la spec).
+- ESLint usa `eqeqeq: always`: la expresión del plan §8 `participant.individualGoal == null` se escribe con `=== null` (el backend siempre manda la clave, con `null` cuando no hay meta). Sin impacto en el plan.
+- Contrato real (`curl`, 2026-11-29) igual al del plan §3: `monthlyRequired` llega con decimales (`358333.34`), `formatMoney` lo muestra como «$ 358.333».
+
+### Impacto en el plan
+
+- Ninguno.
+
+### Línea base de datos (antes de cualquier escritura, 2026-11-29)
+
+```
+GET savings-plans/1/progress     (Laura) 200 accumulatedAmount 350000.00, percentage 14.00, participantes 1 (200000.00) y 2 (150000.00)
+GET savings-plans/1/participants (Laura) 200 ids 1 y 2 «accepted», individualGoal null
+GET savings-plans/1/contributions(Laura) 200 ids 1 (Laura, 200000.00, 2026-10-03, A) y 2 (Mateo, 150000.00, 2026-10-04, A)
+GET accounts/balance             (Laura) 200 totalBalance 316000.00; cuenta 1 activeContributions 0.00, cuenta 2 200000.00
+GET accounts/balance             (Mateo) 200 totalBalance 1050000.00; cuenta 3 activeContributions 150000.00
+```
+
+## 2. Bitácora
+
+| Tarea | Commit | Archivos | Verificación | Desviaciones |
+|-------|--------|----------|--------------|--------------|
+| T02 | `97b7180` (fusión del orquestador) | merge | `git log --merges -1` muestra la fusión de `feature/front-dashboard-reports`; `grep -c "export function formatPercent"` → 1; `BUDGET_ALERT_LEVELS` presente una vez; `git ls-files -u` vacío; `AGENTS.md` con las dos filas; lint y build en verde | La hizo el orquestador antes de empezar; aquí solo se comprobó. |
