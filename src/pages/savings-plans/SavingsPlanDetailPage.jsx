@@ -9,6 +9,7 @@ import ErrorAlert from '../../components/ErrorAlert';
 import PageHeader from '../../components/PageHeader';
 import ContributionsSection from './components/ContributionsSection';
 import ParticipantsSection from './components/ParticipantsSection';
+import PlanActions from './components/PlanActions';
 import PlanInfoCard from './components/PlanInfoCard';
 import PlanProgressCard from './components/PlanProgressCard';
 
@@ -45,7 +46,7 @@ function PlanDetailContent({ planFetch, progressFetch, isOwner, onChanged }) {
 }
 
 /**
- * Detalle de un plan de ahorro: datos, progreso, participantes y aportes.
+ * Detalle de un plan de ahorro: datos, progreso, participantes, aportes y acciones del plan.
  * Responsable: Persona C
  */
 export default function SavingsPlanDetailPage() {
@@ -68,9 +69,14 @@ export default function SavingsPlanDetailPage() {
     return <PlanNotFound />;
   }
 
+  // Las acciones de administración solo viven en el detalle (RN-18) y aparecen cuando el plan cargó.
+  const actions = plan ? (
+    <PlanActions plan={plan} progress={progressFetch.data} isOwner={isOwner} onChanged={reloadAll} />
+  ) : null;
+
   return (
     <>
-      <PageHeader title={plan?.name ?? 'Detalle del plan'} backTo="/savings-plans" />
+      <PageHeader title={plan?.name ?? 'Detalle del plan'} backTo="/savings-plans" actions={actions} />
       <PlanDetailContent
         planFetch={planFetch} progressFetch={progressFetch} isOwner={isOwner} onChanged={reloadAll}
       />
