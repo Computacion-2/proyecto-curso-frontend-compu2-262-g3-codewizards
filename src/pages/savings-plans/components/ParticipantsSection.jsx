@@ -9,6 +9,7 @@ import ConfirmDialog from '../../../components/ConfirmDialog';
 import ErrorAlert from '../../../components/ErrorAlert';
 import { getErrorMessage } from '../../../utils/apiError';
 import InviteParticipantDialog from './InviteParticipantDialog';
+import ParticipantGoalDialog from './ParticipantGoalDialog';
 import ParticipantsTable from './ParticipantsTable';
 
 /**
@@ -22,6 +23,7 @@ export default function ParticipantsSection({ plan, progress, isOwner, onChanged
   const [inviteOpen, setInviteOpen] = useState(false);
   const [toWithdraw, setToWithdraw] = useState(null);
   const [withdrawing, setWithdrawing] = useState(false);
+  const [goalParticipant, setGoalParticipant] = useState(null);
   const { data: participants, loading, error, reload } = useFetch(
     () => savingsPlanService.getParticipants(plan.id),
     [plan.id],
@@ -31,8 +33,15 @@ export default function ParticipantsSection({ plan, progress, isOwner, onChanged
   // Retirar participantes: solo el propietario y con el plan activo (RN-05, RN-07).
   const canManage = isOwner && plan.status === 'A';
 
+  // Invitar o cambiar una meta: cerrar el diálogo, recargar la tabla y avisar a la página (C-16).
   const handleInvited = () => {
     setInviteOpen(false);
+    reload();
+    onChanged();
+  };
+
+  const handleGoalSaved = () => {
+    setGoalParticipant(null);
     reload();
     onChanged();
   };
@@ -68,11 +77,17 @@ export default function ParticipantsSection({ plan, progress, isOwner, onChanged
       ) : (
         <ParticipantsTable
           participants={participants} progress={progress} ownerName={plan.ownerName} loading={loading}
-          canManage={canManage} onWithdraw={setToWithdraw}
+          canManage={canManage} onEditGoal={setGoalParticipant} onWithdraw={setToWithdraw}
         />
       )}
       {inviteOpen ? (
         <InviteParticipantDialog planId={plan.id} onClose={() => setInviteOpen(false)} onSaved={handleInvited} />
+      ) : null}
+      {goalParticipant ? (
+        <ParticipantGoalDialog
+          planId={plan.id} participant={goalParticipant}
+          onClose={() => setGoalParticipant(null)} onSaved={handleGoalSaved}
+        />
       ) : null}
       <ConfirmDialog
         open={Boolean(toWithdraw)}

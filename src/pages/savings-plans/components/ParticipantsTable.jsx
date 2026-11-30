@@ -1,4 +1,5 @@
 import { Chip, IconButton, LinearProgress, Stack, Tooltip, Typography } from '@mui/material';
+import FlagIcon from '@mui/icons-material/Flag';
 import PersonRemoveIcon from '@mui/icons-material/PersonRemove';
 
 import DataTable from '../../../components/DataTable';
@@ -47,17 +48,29 @@ function ParticipantProgressCell({ percentage }) {
 
 const MANAGEABLE_STATUSES = ['invited', 'accepted'];
 
-/** «Retirar» solo en filas invitadas o aceptadas que no son del propietario (RN-06, CA-49). */
-function ParticipantRowActions({ participant, isOwnerRow, onWithdraw }) {
-  if (isOwnerRow || !MANAGEABLE_STATUSES.includes(participant.status)) {
+/**
+ * Acciones de una fila invitada o aceptada: «Meta» (también la del propietario, CA-66) y «Retirar» (no al
+ * propietario, RN-06, CA-49).
+ */
+function ParticipantRowActions({ participant, isOwnerRow, onEditGoal, onWithdraw }) {
+  if (!MANAGEABLE_STATUSES.includes(participant.status)) {
     return null;
   }
   return (
-    <Tooltip title="Retirar">
-      <IconButton size="small" color="error" aria-label="Retirar participante" onClick={() => onWithdraw(participant)}>
-        <PersonRemoveIcon fontSize="small" />
-      </IconButton>
-    </Tooltip>
+    <Stack direction="row" spacing={0.5}>
+      <Tooltip title="Meta">
+        <IconButton size="small" aria-label="Meta individual" onClick={() => onEditGoal(participant)}>
+          <FlagIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+      {isOwnerRow ? null : (
+        <Tooltip title="Retirar">
+          <IconButton size="small" color="error" aria-label="Retirar participante" onClick={() => onWithdraw(participant)}>
+            <PersonRemoveIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      )}
+    </Stack>
   );
 }
 
@@ -89,9 +102,17 @@ function buildColumns(progressById, ownerName) {
  * acciones suben al padre con callbacks.
  * Responsable: Persona C
  * Props: participants (PlanParticipantResponse[]), progress (progreso del plan | null), ownerName, loading,
- *        canManage (propietario y plan activo), onWithdraw(participant)
+ *        canManage (propietario y plan activo), onEditGoal(participant), onWithdraw(participant)
  */
-export default function ParticipantsTable({ participants, progress, ownerName, loading, canManage, onWithdraw }) {
+export default function ParticipantsTable({
+  participants,
+  progress,
+  ownerName,
+  loading,
+  canManage,
+  onEditGoal,
+  onWithdraw,
+}) {
   // Mapa participantId → avance, calculado en el render (S15: sin efecto para datos derivados).
   const progressById = new Map((progress?.participants ?? []).map((p) => [p.participantId, p]));
   const baseColumns = buildColumns(progressById, ownerName);
@@ -99,7 +120,9 @@ export default function ParticipantsTable({ participants, progress, ownerName, l
     field: 'actions',
     header: 'Acciones',
     render: (row) => (
-      <ParticipantRowActions participant={row} isOwnerRow={row.participantName === ownerName} onWithdraw={onWithdraw} />
+      <ParticipantRowActions
+        participant={row} isOwnerRow={row.participantName === ownerName} onEditGoal={onEditGoal} onWithdraw={onWithdraw}
+      />
     ),
   };
   // Copia con la columna extra: no se muta el arreglo base.

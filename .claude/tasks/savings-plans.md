@@ -29,7 +29,7 @@
 - [x] T12 — Retirar participante [P] *(administración)*
 - [x] T13 — Retirar aporte [P] *(administración)*
 - [x] T14 — Editar y eliminar plan *(secundaria)*
-- [ ] T15 — Meta individual (`ParticipantGoalDialog`) [P] *(secundaria)*
+- [x] T15 — Meta individual (`ParticipantGoalDialog`) [P] *(secundaria)*
 - [ ] T16 — Verificación final y explicación de estudio
 
 Paralelas: T06 y T07 después de T05; T09 después de T06 (independiente de T08); T12 y T13 entre sí; T15 independiente de T14. T02 (fusión) ya está hecha cuando empieza el implementador: se comprueba primero. Orden recomendado: T02 (comprobar) → T01 → T03 → T04 → T05 → T06 → T07 → T08 → T09 → T10 → T11 → T12 → T13 → T14 → T15 → T16.
