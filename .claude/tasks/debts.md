@@ -21,7 +21,7 @@
 - [x] T05 — Crear deuda (`DebtFormDialog`)
 - [x] T06 — Detalle: datos, saldo y 404
 - [x] T07 — Editar y eliminar la deuda desde el detalle [P]
-- [ ] T08 — Sección de abonos (listado) [P]
+- [x] T08 — Sección de abonos (listado) [P]
 - [ ] T09 — Registrar y corregir abonos (`DebtPaymentFormDialog`)
 - [ ] T10 — Eliminar abonos
 - [ ] T11 — Verificación final y explicación de estudio

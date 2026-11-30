@@ -17,6 +17,7 @@ import { hasPermission, PERMISSIONS } from '../../utils/authorities';
 import DebtBalanceCards from './components/DebtBalanceCards';
 import DebtFormDialog from './components/DebtFormDialog';
 import DebtInfoCard from './components/DebtInfoCard';
+import DebtPaymentsSection from './components/DebtPaymentsSection';
 
 /** Severidad de la notificación de una acción fallida (architecture.md → Manejo de errores). */
 function errorSeverity(error) {
@@ -43,6 +44,22 @@ function DebtHeaderActions({ onEdit, onDelete }) {
       <Button variant="outlined" startIcon={<EditIcon />} onClick={onEdit}>Editar</Button>
       <Button variant="outlined" color="error" startIcon={<DeleteIcon />} onClick={onDelete}>Eliminar</Button>
     </Stack>
+  );
+}
+
+/** Saldo, datos y abonos de la deuda; si alguna carga falla, ErrorAlert con «Reintentar». */
+function DebtDetailContent({ debtFetch, balanceFetch, canWrite, onChanged }) {
+  const loadError = debtFetch.error ?? balanceFetch.error;
+  if (loadError) {
+    return <Box sx={{ mb: 3 }}><ErrorAlert error={loadError} onRetry={onChanged} /></Box>;
+  }
+  const debt = debtFetch.data;
+  return (
+    <>
+      <DebtBalanceCards balance={balanceFetch.data} loading={balanceFetch.loading} />
+      <DebtInfoCard debt={debt} loading={debtFetch.loading} />
+      {debt ? <DebtPaymentsSection debt={debt} canWrite={canWrite} onChanged={onChanged} /> : null}
+    </>
   );
 }
 
@@ -97,7 +114,6 @@ export default function DebtDetailPage() {
     return <DebtNotFound />;
   }
 
-  const loadError = debtFetch.error ?? balanceFetch.error;
   // Botones de escritura solo con FINANCE_WRITE (RN-11) y cuando la deuda ya cargó.
   const actions = canWrite && debt ? (
     <DebtHeaderActions onEdit={() => setEditOpen(true)} onDelete={() => setDeleteOpen(true)} />
@@ -107,14 +123,12 @@ export default function DebtDetailPage() {
   return (
     <>
       <PageHeader title={title} backTo="/debts" actions={actions} />
-      {loadError ? (
-        <Box sx={{ mb: 3 }}><ErrorAlert error={loadError} onRetry={reloadAll} /></Box>
-      ) : (
-        <>
-          <DebtBalanceCards balance={balanceFetch.data} loading={balanceFetch.loading} />
-          <DebtInfoCard debt={debt} loading={debtFetch.loading} />
-        </>
-      )}
+      <DebtDetailContent
+        debtFetch={debtFetch}
+        balanceFetch={balanceFetch}
+        canWrite={canWrite}
+        onChanged={reloadAll}
+      />
       {editOpen ? <DebtFormDialog debt={debt} onClose={() => setEditOpen(false)} onSaved={handleEdited} /> : null}
       <ConfirmDialog
         open={deleteOpen}
