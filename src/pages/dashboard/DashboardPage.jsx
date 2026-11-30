@@ -1,14 +1,41 @@
+import { Link } from 'react-router';
+import { Button } from '@mui/material';
+import AssessmentIcon from '@mui/icons-material/Assessment';
+
+import ErrorAlert from '../../components/ErrorAlert';
 import PageHeader from '../../components/PageHeader';
+import useFetch from '../../hooks/useFetch';
+import * as reportService from '../../services/reportService';
+import { MONTH_NAMES } from '../../utils/format';
+import MonthTotals from './components/MonthTotals';
+
+const REPORTS_BUTTON = (
+  <Button variant="outlined" component={Link} to="/reports" startIcon={<AssessmentIcon />}>
+    Ver reportes
+  </Button>
+);
 
 /**
- * Inicio
+ * Inicio: resumen del mes en curso (GET /reports/monthly-summary, una sola petición).
+ * El mes lo decide el backend (RN-03): el subtítulo sale de la respuesta, no del reloj.
  * Responsable: Persona C
  *
- * TODO:
- *  - Resumen del mes (GET /reports/monthly-summary): ingresos, gastos y balance en StatCard.
- *  - Presupuestos del mes y deudas próximas a vencer.
- *  - Accesos rápidos (nuevo movimiento, nueva cuenta).
+ * Conceptos de clase: S15 custom hook (useFetch) y dato derivado en el render; S16 tres estados.
  */
 export default function DashboardPage() {
-  return <PageHeader title="Inicio" />;
+  // Hooks en el nivel superior, antes de cualquier return (reglas de los hooks, S15).
+  const { data: summary, loading, error, reload } = useFetch(() => reportService.getMonthlySummary(), []);
+
+  const subtitle = summary ? `Resumen de ${MONTH_NAMES[summary.month - 1]} de ${summary.year}` : undefined;
+
+  return (
+    <>
+      <PageHeader title="Inicio" subtitle={subtitle} actions={REPORTS_BUTTON} />
+      {error ? (
+        <ErrorAlert error={error} onRetry={reload} />
+      ) : (
+        <MonthTotals summary={summary} loading={loading} />
+      )}
+    </>
+  );
 }

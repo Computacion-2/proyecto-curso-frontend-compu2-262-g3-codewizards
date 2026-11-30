@@ -57,3 +57,4 @@
 |-------|--------|----------|--------------|--------------|
 | T01 | `5825ba9` | 3 (`reportService.js`; tareas e informe con el Paso 0) | lint (0/0) + build. `curl` (Laura): R1 noviembre en 0.00 con Carlos Ruiz; R2 `month=10` 134000.00 (73.88 / 26.12); R3 2026 sep -10000.00 / oct -134000.00; R4 2026 200000.00 desde oct | Ninguna. El análisis de reutilización va en el mismo commit. |
 | T02 | `aea92ba` | 1 (`utils/format.js`) | lint (0/0) + build. Node: `$134 k $1,5 M 73,88 % 82,5 % 100 % octubre sep $ 0` (lo esperado) | Ninguna. |
+| T03 | `5e0bdb8` | 2 (`domainCodes.js`, `conventions.md`) + tareas/informe | lint (0/0) + build. `git show --stat HEAD` lista los dos archivos. `curl` (Laura) `GET /budgets/execution?month=10&year=2026` → `alertLevel` `OK` y `NEAR` (los dos están en la tabla) | El criterio de color en `conventions.md` se agregó al final del párrafo de colores del `Chip` (no hay un párrafo aparte de colores de presupuesto). |
