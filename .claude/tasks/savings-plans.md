@@ -27,7 +27,7 @@
 - [x] T10 — Invitaciones: aceptar y rechazar (demo completa) *(núcleo)*
 - [x] T11 — Acciones del plan: cerrar, archivar y salir (`PlanActions`) *(administración)*
 - [x] T12 — Retirar participante [P] *(administración)*
-- [ ] T13 — Retirar aporte [P] *(administración)*
+- [x] T13 — Retirar aporte [P] *(administración)*
 - [ ] T14 — Editar y eliminar plan *(secundaria)*
 - [ ] T15 — Meta individual (`ParticipantGoalDialog`) [P] *(secundaria)*
 - [ ] T16 — Verificación final y explicación de estudio
