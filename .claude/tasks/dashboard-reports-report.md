@@ -1,0 +1,57 @@
+# Informe de implementación: Inicio y reportes (dashboard-reports)
+
+| Campo | Valor |
+|-------|-------|
+| Slug | `dashboard-reports` |
+| Rama | `feature/front-dashboard-reports` |
+| Fecha de inicio | 2026-11-29 |
+
+## 1. Análisis de reutilización
+
+### Se reutiliza tal cual
+
+| Elemento | Ubicación | Para qué |
+|----------|-----------|----------|
+| `useFetch` | `hooks/` | R1 en Inicio; R2 (`[month, year]`), R3 y R4 (`[year]`) en Reportes. Compara `deps` por contenido y conserva `data` durante la recarga |
+| `PageHeader` | `components/` | Encabezados («Inicio» con subtítulo y «Ver reportes»; «Reportes» con `PeriodSelector` en `actions`) |
+| `StatCard` | `components/` | Tres indicadores; recibe `icon` como **componente** (`icon: Icon`) y `loading` → `Skeleton` |
+| `MoneyText` | `components/` | Montos con color por `type` (`I`/`G`/`D`/`A`; sin `type` = color heredado, para balance en 0) |
+| `ChartCard` + `CHART_HEIGHT` (300) | `components/` | Contenedor de las tres gráficas (`loading` → `CircularProgress`, `empty` → `EmptyState`) |
+| `EmptyState` | `components/` | Vacío de las dos tarjetas de Inicio |
+| `ErrorAlert` | `components/` | Error de carga (403 en `warning` sin «Reintentar») |
+| `formatMoney`, `formatDate`, `todayInBogota`, `currentMonthInBogota` | `utils/format.js` | Montos, fechas, «Vencida» y periodo inicial |
+| `DEBT_TYPES`, `getCodeInfo` | `constants/domainCodes.js` | Chip de tipo de deuda y de nivel de presupuesto |
+| Patrón `display: grid` y `EMPTY_LIST` de módulo | `pages/debts/components/DebtSummary.jsx` | Grids de indicadores y tarjetas; listas vacías estables |
+| Patrón «cuerpo en función componente del mismo archivo» | `components/ChartCard.jsx` (`ChartCardBody`) | `SummaryListBody` sin ternarios anidados |
+| Rutas y menú | `router/router.jsx`, `layouts/navItems.js` | Ya registran `/` y `/reports` con `FINANCE_READ` (no se tocan) |
+| `@mui/x-charts` 9.18.1 | `node_modules/` | `PieChart`, `BarChart`, `LineChart` + `lineClasses` |
+
+### Se extiende
+
+| Elemento | Ubicación | Cambio necesario |
+|----------|-----------|------------------|
+| `reportService` | `services/` | Stub → cuatro funciones R1–R4 (T01) |
+| `utils/format.js` | `utils/` | `formatCompactMoney`, `formatPercent`, `MONTH_NAMES`, `shortMonth` (T02) |
+| `constants/domainCodes.js` | `constants/` | `BUDGET_ALERT_LEVELS` (T03) |
+| `DashboardPage`, `ReportsPage` | `pages/` | Stubs → páginas completas |
+
+### Se crea nuevo (y por qué no existía nada reutilizable)
+
+| Elemento | Motivo |
+|----------|--------|
+| `MonthTotals`, `SummaryListCard`, `BudgetStatusList`, `DueDebtList` (`pages/dashboard/components/`) | Propios de Inicio. `UpcomingDebtList` de `debts` no tiene el chip «Vencida/Por vencer» ni la forma de tarjeta con enlace, y está en otra carpeta de páginas (plan §13). |
+| `PeriodSelector`, `ExpensesByCategoryChart`, `IncomeExpenseChart`, `SavingsEvolutionChart` (`pages/reports/components/`) | Propios de Reportes; no había gráficas reales en el proyecto (solo la demo de `data-display`). |
+
+### Contradicciones entre el código, la memoria y el backend
+
+- Ninguna. Contrato comprobado con `curl` como `laura.perez` el 2026-11-29: R1 (`month` 11, totales 0.00, `budgets: []`, Carlos Ruiz `2026-10-15`), R2 octubre (134000.00; 73.88 / 26.12), septiembre (Transporte 100.00), noviembre (vacío), R3 2026 (sep -10000.00, oct -134000.00), R4 2026 (200000.00 desde oct) y `GET /budgets/execution?month=10&year=2026` (`alertLevel` `OK` y `NEAR`, con `exceededAmount`). Coincide con el plan §3 y §12.
+- Ruta del backend: como en `debts`, `AGENTS.md`/`architecture.md` citan `../finanzas-personales`; en esta máquina está en `Semana 14/proyecto-curso-backend-compu2-262-g3-codewizards`.
+
+### Impacto en el plan
+
+- Ninguno.
+
+## 2. Bitácora
+
+| Tarea | Commit | Archivos | Verificación | Desviaciones |
+|-------|--------|----------|--------------|--------------|
