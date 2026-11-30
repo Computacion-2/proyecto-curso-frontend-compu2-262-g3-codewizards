@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button, Stack } from '@mui/material';
 import ArchiveIcon from '@mui/icons-material/Archive';
+import DeleteIcon from '@mui/icons-material/Delete';
+import EditIcon from '@mui/icons-material/Edit';
 import LogoutIcon from '@mui/icons-material/Logout';
 import TaskAltIcon from '@mui/icons-material/TaskAlt';
 
@@ -9,6 +11,7 @@ import * as savingsPlanService from '../../../services/savingsPlanService';
 import useNotification from '../../../hooks/useNotification';
 import ConfirmDialog from '../../../components/ConfirmDialog';
 import { getErrorMessage } from '../../../utils/apiError';
+import SavingsPlanFormDialog from './SavingsPlanFormDialog';
 
 // Una entrada por acción con confirmación: así un solo ConfirmDialog sirve para todas (complexity ≤ 10).
 const ACTIONS = {
@@ -48,23 +51,47 @@ const ACTIONS = {
     success: 'Saliste del plan.',
     navigates: true,
   },
+  // 409 si el plan tiene historial o participantes adicionales (CA-62): lo decide el backend.
+  remove: {
+    label: 'Eliminar',
+    icon: DeleteIcon,
+    color: 'error',
+    title: 'Eliminar plan',
+    message: (plan) => `¿Eliminar el plan ${plan.name}?`,
+    confirmLabel: 'Eliminar',
+    confirmColor: 'error',
+    run: (plan) => savingsPlanService.remove(plan.id),
+    success: 'Plan eliminado.',
+    navigates: true,
+  },
 };
+
+// «Editar» no pide confirmación: abre el formulario del plan (HU-13).
+const EDIT_BUTTON = { label: 'Editar', icon: EditIcon, color: 'primary' };
 
 /** Severidad de la notificación de una acción fallida (architecture.md → Manejo de errores). */
 function errorSeverity(error) {
   return error.response?.status === 403 ? 'warning' : 'error';
 }
 
-/** Acciones del propietario (RN-07, RN-08): cerrar solo activo y con la meta alcanzada (C-09); archivar si no lo está. */
+/**
+ * Acciones del propietario (RN-07, RN-08): cerrar solo activo y con la meta alcanzada (C-09); archivar si no lo
+ * está; editar solo activo (CA-58); eliminar siempre (CA-61).
+ */
 function ownerActions(plan, progress) {
+  const active = plan.status === 'A';
   const goalReached = Number(progress?.accumulatedAmount) >= Number(plan.targetAmount);
   const keys = [];
-  if (plan.status === 'A' && goalReached) {
+  if (active && goalReached) {
     keys.push('close');
   }
   if (plan.status !== 'R') {
     keys.push('archive');
   }
+  if (active) {
+    keys.push('edit');
+  }
+  keys.push('remove');
   return keys;
 }
 
@@ -79,7 +106,7 @@ function visibleActions({ plan, progress, isOwner }) {
 }
 
 /**
- * Botones del encabezado del detalle: cerrar, archivar y salir, cada uno con confirmación.
+ * Botones del encabezado del detalle: cerrar, archivar, salir y eliminar (con confirmación) y editar (formulario).
  * Responsable: Persona C
  * Props: plan (SavingsPlanResponse), progress (progreso del plan | null), isOwner, onChanged()
  */
@@ -88,7 +115,16 @@ export default function PlanActions({ plan, progress, isOwner, onChanged }) {
   const { notify } = useNotification();
   const [pending, setPending] = useState(null);
   const [running, setRunning] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   const action = pending ? ACTIONS[pending] : null;
+
+  const openAction = (key) => (key === 'edit' ? setEditOpen(true) : setPending(key));
+
+  // El diálogo ya notifica «Plan actualizado.»; aquí se cierra y se recarga el detalle.
+  const handleEdited = () => {
+    setEditOpen(false);
+    onChanged();
+  };
 
   const handleConfirm = async () => {
     setRunning(true);
@@ -113,9 +149,9 @@ export default function PlanActions({ plan, progress, isOwner, onChanged }) {
     <>
       <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1 }}>
         {visibleActions({ plan, progress, isOwner }).map((key) => {
-          const { label, icon: Icon, color } = ACTIONS[key];
+          const { label, icon: Icon, color } = key === 'edit' ? EDIT_BUTTON : ACTIONS[key];
           return (
-            <Button key={key} variant="outlined" color={color} startIcon={<Icon />} onClick={() => setPending(key)}>
+            <Button key={key} variant="outlined" color={color} startIcon={<Icon />} onClick={() => openAction(key)}>
               {label}
             </Button>
           );
@@ -131,6 +167,7 @@ export default function PlanActions({ plan, progress, isOwner, onChanged }) {
         onConfirm={handleConfirm}
         onCancel={() => setPending(null)}
       />
+      {editOpen ? <SavingsPlanFormDialog plan={plan} onClose={() => setEditOpen(false)} onSaved={handleEdited} /> : null}
     </>
   );
 }
