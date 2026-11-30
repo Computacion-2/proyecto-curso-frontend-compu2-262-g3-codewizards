@@ -1,15 +1,66 @@
+import { Link, useParams } from 'react-router';
+import { Box, Button } from '@mui/material';
+
+import * as savingsPlanService from '../../services/savingsPlanService';
+import useFetch from '../../hooks/useFetch';
+import EmptyState from '../../components/EmptyState';
+import ErrorAlert from '../../components/ErrorAlert';
 import PageHeader from '../../components/PageHeader';
+import PlanInfoCard from './components/PlanInfoCard';
+import PlanProgressCard from './components/PlanProgressCard';
+
+/** Plan inexistente o donde no soy participante aceptado: el backend responde 404 (RN-01, CA-16). */
+function PlanNotFound() {
+  return (
+    <>
+      <PageHeader title="Detalle del plan" backTo="/savings-plans" />
+      <EmptyState
+        message="No encontramos este recurso"
+        action={<Button component={Link} to="/savings-plans" variant="outlined">Volver a planes</Button>}
+      />
+    </>
+  );
+}
+
+/** Datos y progreso del plan; si alguna carga falla, ErrorAlert con «Reintentar» (CA-17). */
+function PlanDetailContent({ planFetch, progressFetch, onChanged }) {
+  const loadError = planFetch.error ?? progressFetch.error;
+  if (loadError) {
+    return <Box sx={{ mb: 3 }}><ErrorAlert error={loadError} onRetry={onChanged} /></Box>;
+  }
+  return (
+    <>
+      <PlanInfoCard plan={planFetch.data} loading={planFetch.loading} />
+      <PlanProgressCard progress={progressFetch.data} loading={progressFetch.loading} />
+    </>
+  );
+}
 
 /**
- * Detalle del plan
+ * Detalle de un plan de ahorro: datos y progreso.
  * Responsable: Persona C
- *
- * TODO:
- *  - useParams() para planId; progreso (GET /savings-plans/{planId}/progress).
- *  - Participantes: invitar, editar, retirar y eliminar.
- *  - Aportes: registrar, editar, retirar (PATCH withdraw) y eliminar.
- *  - Cerrar y archivar el plan (solo el propietario) con ConfirmDialog.
  */
 export default function SavingsPlanDetailPage() {
-  return <PageHeader title="Detalle del plan" />;
+  // Todos los hooks antes del return del 404 (reglas de los hooks, S15). planId llega como texto.
+  const { planId } = useParams();
+  const planFetch = useFetch(() => savingsPlanService.getById(planId), [planId]);
+  const progressFetch = useFetch(() => savingsPlanService.getProgress(planId), [planId]);
+  const plan = planFetch.data;
+
+  // Tras cualquier cambio el estado del plan y su progreso pueden cambiar (RN-03).
+  const reloadAll = () => {
+    planFetch.reload();
+    progressFetch.reload();
+  };
+
+  if (planFetch.error?.response?.status === 404) {
+    return <PlanNotFound />;
+  }
+
+  return (
+    <>
+      <PageHeader title={plan?.name ?? 'Detalle del plan'} backTo="/savings-plans" />
+      <PlanDetailContent planFetch={planFetch} progressFetch={progressFetch} onChanged={reloadAll} />
+    </>
+  );
 }

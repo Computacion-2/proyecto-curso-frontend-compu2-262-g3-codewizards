@@ -19,7 +19,7 @@
 - [x] T02 — Fusionar `feature/front-dashboard-reports` (la hace el orquestador; aquí solo se comprueba) *(núcleo)*
 - [x] T03 — Listado de planes y botón «Invitaciones (n)» *(núcleo)*
 - [x] T04 — Crear plan (`SavingsPlanFormDialog`) *(núcleo)*
-- [ ] T05 — Detalle: datos, progreso y 404 *(núcleo)*
+- [x] T05 — Detalle: datos, progreso y 404 *(núcleo)*
 - [ ] T06 — Tabla de participantes (solo lectura) [P] *(núcleo)*
 - [ ] T07 — Tabla de aportes (solo lectura) [P] *(núcleo)*
 - [ ] T08 — Aportar (`ContributionFormDialog`) *(núcleo)*
