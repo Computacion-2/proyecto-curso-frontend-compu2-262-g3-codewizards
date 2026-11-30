@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Button, Chip, Stack } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 import MailIcon from '@mui/icons-material/Mail';
 
 import * as savingsPlanService from '../../services/savingsPlanService';
@@ -11,6 +13,7 @@ import MoneyText from '../../components/MoneyText';
 import PageHeader from '../../components/PageHeader';
 import { getCodeInfo, SAVINGS_PLAN_SHARED, SAVINGS_PLAN_STATUSES } from '../../constants/domainCodes';
 import { formatDate } from '../../utils/format';
+import SavingsPlanFormDialog from './components/SavingsPlanFormDialog';
 
 function renderCodeChip(table, code) {
   const info = getCodeInfo(table, code);
@@ -33,45 +36,58 @@ function countInvitations({ data, error }) {
 }
 
 /** Botón «Invitaciones (n)» (C-05): el número solo si hay pendientes y la carga no falló (CA-06). */
-function ListHeaderActions({ invitationCount }) {
+function ListHeaderActions({ invitationCount, createButton }) {
   const label = invitationCount > 0 ? `Invitaciones (${invitationCount})` : 'Invitaciones';
   return (
     <Stack direction="row" spacing={1}>
       <Button variant="outlined" startIcon={<MailIcon />} component={Link} to="/savings-plans/invitations">
         {label}
       </Button>
+      {createButton}
     </Stack>
   );
 }
 
 /**
- * Planes de ahorro: listado de planes donde participo y acceso a mis invitaciones.
+ * Planes de ahorro: listado de planes donde participo, creación y acceso a mis invitaciones.
  * Responsable: Persona C
  */
 export default function SavingsPlansPage() {
   const navigate = useNavigate();
+  const [createOpen, setCreateOpen] = useState(false);
   const { data: plans, loading, error, reload } = useFetch(() => savingsPlanService.getAll(), []);
   const invitations = useFetch(() => savingsPlanService.getInvitations(), []);
 
   const invitationCount = countInvitations(invitations);
   const hasNoPlans = !loading && !error && plans?.length === 0;
   const showTable = !error && !hasNoPlans;
+  const createButton = (
+    <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreateOpen(true)}>
+      Nuevo plan
+    </Button>
+  );
 
   return (
     <>
       <PageHeader
         title="Planes de ahorro"
         subtitle="Metas de ahorro individuales y compartidas"
-        actions={<ListHeaderActions invitationCount={invitationCount} />}
+        actions={<ListHeaderActions invitationCount={invitationCount} createButton={createButton} />}
       />
       {error ? <ErrorAlert error={error} onRetry={reload} /> : null}
-      {hasNoPlans ? <EmptyState message="Aún no tienes planes de ahorro" /> : null}
+      {hasNoPlans ? <EmptyState message="Aún no tienes planes de ahorro" action={createButton} /> : null}
       {showTable ? (
         <DataTable
           columns={COLUMNS}
           rows={plans ?? []}
           loading={loading}
           onRowClick={(row) => navigate(`/savings-plans/${row.id}`)}
+        />
+      ) : null}
+      {createOpen ? (
+        <SavingsPlanFormDialog
+          onClose={() => setCreateOpen(false)}
+          onSaved={(saved) => navigate(`/savings-plans/${saved.id}`)}
         />
       ) : null}
     </>
