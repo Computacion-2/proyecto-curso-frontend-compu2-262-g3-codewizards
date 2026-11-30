@@ -36,7 +36,7 @@ function PlanDetailContent({ planFetch, progressFetch, onChanged }) {
       <PlanInfoCard plan={plan} loading={planFetch.loading} />
       <PlanProgressCard progress={progressFetch.data} loading={progressFetch.loading} />
       {plan ? <ParticipantsSection plan={plan} progress={progressFetch.data} /> : null}
-      {plan ? <ContributionsSection plan={plan} /> : null}
+      {plan ? <ContributionsSection plan={plan} onChanged={onChanged} /> : null}
     </>
   );
 }
