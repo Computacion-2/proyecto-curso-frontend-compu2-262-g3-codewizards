@@ -6,23 +6,23 @@
 | Plan | [`plan/dashboard-reports.md`](../plan/dashboard-reports.md) (Aprobado — Aprobado por el agente controlador (2026-11-29) — la persona puede revisarlo) |
 | Responsable | C |
 | Rama | `feature/front-dashboard-reports` |
-| Estado | Pendiente |
+| Estado | Pendiente — T01–T09 hechas; T10: código verificado, falta el recorrido en navegador (⏳ para la persona) |
 | Bloqueos externos | Ninguno para el código. Los recorridos necesitan el backend en `dev` con la base recién iniciada. CA-04 y CA-10 se preparan con `curl`/Swagger mientras `transactions` y `budgets` (B) sean stubs. |
 
 **Nota de verificación:** los recorridos usan `laura.perez@icesi.edu.co` / `password123` salvo que se indique otro usuario. Datos de `data.sql` en plan §12; «§12-n» es el paso n de esa tabla. Sin navegador en el pipeline: el agente verifica lint, build y el contrato con `curl` (solo `GET`, salvo T05, que crea y **borra** sus propios recursos); los recorridos en el navegador quedan ⏳ **pendientes para la persona**. Para `curl`, la función `login` y la variable `B` del plan §12.
 
 ## Progreso
 
-- [ ] T01 — `reportService` con R1–R4
-- [ ] T02 — Formateadores compacto y de porcentaje, `MONTH_NAMES` y `shortMonth` [P]
-- [ ] T03 — `BUDGET_ALERT_LEVELS` + fila en `conventions.md` (mismo commit) [P]
-- [ ] T04 — Inicio: encabezado, totales del mes, carga y error
-- [ ] T05 — Inicio: tarjeta «Presupuestos del mes»
-- [ ] T06 — Inicio: tarjeta «Deudas por vencer»
-- [ ] T07 — Reportes: selector de periodo y gastos por categoría [P]
-- [ ] T08 — Reportes: ingresos vs. gastos (`BarChart`)
-- [ ] T09 — Reportes: evolución del ahorro (`LineChart`) [P]
-- [ ] T10 — Verificación final y explicación de estudio
+- [x] T01 — `reportService` con R1–R4
+- [x] T02 — Formateadores compacto y de porcentaje, `MONTH_NAMES` y `shortMonth` [P]
+- [x] T03 — `BUDGET_ALERT_LEVELS` + fila en `conventions.md` (mismo commit) [P]
+- [x] T04 — Inicio: encabezado, totales del mes, carga y error
+- [x] T05 — Inicio: tarjeta «Presupuestos del mes»
+- [x] T06 — Inicio: tarjeta «Deudas por vencer»
+- [x] T07 — Reportes: selector de periodo y gastos por categoría [P]
+- [x] T08 — Reportes: ingresos vs. gastos (`BarChart`)
+- [x] T09 — Reportes: evolución del ahorro (`LineChart`) [P]
+- [ ] T10 — Verificación final y explicación de estudio: código verificado (lint, build, `curl`, revisión y explicación); falta recorrido en navegador
 
 Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Reportes (T07–T09) es independiente de la de Inicio (T04–T06); T08 y T09 solo dependen de T07 (y de T02), así que pueden ir en cualquier orden. Orden recomendado: T01 → T02 → T03 → T04 → T05 → T06 → T07 → T08 → T09 → T10.
 
@@ -285,15 +285,15 @@ Paralelas: T02 y T03 entre sí (después de T01 o junto a él); la rama de Repor
 
 **Validación**
 
-- [ ] `npm run lint` (0 errores, 0 warnings) y `npm run build` en verde.
-- [ ] Contrato completo con `curl` (plan §12, bloque previo): R1–R4 para Laura, Mateo y ADMIN; 400 de R2/R3/R4; 403 de `sin.permisos`. Ningún dato semilla cambiado (los recursos de T05 borrados).
+- [x] `npm run lint` (0 errores, 0 warnings) y `npm run build` en verde.
+- [x] Contrato completo con `curl` (plan §12, bloque previo): R1–R4 para Laura, Mateo y ADMIN; 400 de R2/R3/R4; 403 de `sin.permisos`. Ningún dato semilla cambiado (los recursos de T05 borrados).
 - [ ] ⏳ Recorrido completo del plan (§12-1 a §12-20) sobre una base recién iniciada, con `laura.perez`, `mateo.rios`, `admin.sistema` (todo vacío, CA-39) y `sin.permisos` (`/forbidden`, sin ítems en el menú, CA-37).
 - [ ] ⏳ Sesión vencida: borrar el token y cambiar de año en `/reports` → `/login?expired=1` (CA-38).
 - [ ] ⏳ Requisito 8 en `/` y `/reports`: colores semánticos (ingresos verde, gastos rojo, niveles, vencidas), todo botón o enlace con acción, `Skeleton`/indicadores de carga, estados vacíos, responsive a 375 px.
-- [ ] Revisión de código: ningún total, porcentaje ni nivel calculado en el cliente (RN-02); ningún código crudo en pantalla (RN-08); sin colores hex fuera de `theme.js`.
-- [ ] Toda HU, CA y RN de la spec cubierta (tabla de trazabilidad del plan §1).
-- [ ] `.claude/explanations/dashboard-reports.md`: qué se hizo, cómo, por qué (decisiones C-01 a C-18 y las del plan §13, incluida la limitación de R1 y el guion de demo de C-15), el código de cada pieza ligado a los conceptos de clase (S14 props/callbacks y listas; S15 `useState` con inicial perezoso, `useFetch` con dependencias, dato derivado, `useNavigate`/`Link`; S16 Axios, tres estados y guardas) y preguntas probables de sustentación.
-- [ ] Avisar a B (Juan José) que `budgets` reutilice `BUDGET_ALERT_LEVELS` (anotarlo en el informe).
-- [ ] Estados actualizados: spec, plan y tasks → `Implementado` (o lo que falte, si quedan recorridos ⏳); fila de `dashboard-reports` en `AGENTS.md`.
+- [x] Revisión de código: ningún total, porcentaje ni nivel calculado en el cliente (RN-02); ningún código crudo en pantalla (RN-08); sin colores hex fuera de `theme.js`.
+- [x] Toda HU, CA y RN de la spec cubierta (tabla de trazabilidad del plan §1).
+- [x] `.claude/explanations/dashboard-reports.md`: qué se hizo, cómo, por qué (decisiones C-01 a C-18 y las del plan §13, incluida la limitación de R1 y el guion de demo de C-15), el código de cada pieza ligado a los conceptos de clase (S14 props/callbacks y listas; S15 `useState` con inicial perezoso, `useFetch` con dependencias, dato derivado, `useNavigate`/`Link`; S16 Axios, tres estados y guardas) y preguntas probables de sustentación.
+- [x] Avisar a B (Juan José) que `budgets` reutilice `BUDGET_ALERT_LEVELS` (anotarlo en el informe).
+- [x] Estados actualizados: quedan recorridos ⏳, así que spec (`Clarificada`), plan (`Aprobado`) y tareas (`Pendiente`) **no** pasan a `Implementado`; fila de `dashboard-reports` en `AGENTS.md` actualizada.
 
 **Commit:** `docs(dashboard-reports): verify feature and add study explanation (dashboard-reports T10)`

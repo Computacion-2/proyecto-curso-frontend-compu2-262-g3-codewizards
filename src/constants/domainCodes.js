@@ -5,6 +5,7 @@
  *
  * Criterio de color: activo/aceptado/ingreso/me deben → success; gasto/yo debo/rechazado → error;
  * pendiente/invitado/suspendido → warning; cerrado/archivado/retirado → default.
+ * Niveles de presupuesto: en rango → success; cerca del tope → warning; excedido → error.
  *
  * Uso: const info = getCodeInfo(DEBT_STATUSES, debt.status);
  *      <Chip label={info.label} color={info.color} size="small" />
@@ -65,6 +66,12 @@ export const PARTICIPANT_STATUSES = {
 export const CONTRIBUTION_STATUSES = {
   A: { label: 'Activo', color: 'success' },
   R: { label: 'Retirado', color: 'default' },
+};
+
+export const BUDGET_ALERT_LEVELS = {
+  OK: { label: 'En rango', color: 'success' },
+  NEAR: { label: 'Cerca del tope', color: 'warning' },
+  EXCEEDED: { label: 'Excedido', color: 'error' },
 };
 
 /** Etiqueta y color de un código; si no está en la tabla, el código tal cual y color neutro. */

@@ -122,8 +122,9 @@ try {
 | `SavingsPlan.status` | `A` Activo · `C` Cerrado · `R` Archivado |
 | `PlanParticipant.status` | `invited` Invitado · `accepted` Aceptado · `rejected` Rechazado · `withdrawn` Retirado |
 | `PlanContribution.status` | `A` Activo · `R` Retirado |
+| `BudgetExecution.alertLevel` | `OK` En rango · `NEAR` Cerca del tope · `EXCEEDED` Excedido |
 
-En `domainCodes.js` cada tabla es `{ código: { label, color } }` y se lee con `getCodeInfo(TABLA, código)` (un código desconocido se muestra tal cual, en gris). Color del `Chip`: activo, aceptado, ingreso y «me deben» → `success`; gasto, «yo debo» y rechazado → `error`; pendiente, invitado y suspendido → `warning`; compartido → `primary`; cerrado, archivado, retirado, individual y las frecuencias → `default`.
+En `domainCodes.js` cada tabla es `{ código: { label, color } }` y se lee con `getCodeInfo(TABLA, código)` (un código desconocido se muestra tal cual, en gris). Color del `Chip`: activo, aceptado, ingreso y «me deben» → `success`; gasto, «yo debo» y rechazado → `error`; pendiente, invitado y suspendido → `warning`; compartido → `primary`; cerrado, archivado, retirado, individual y las frecuencias → `default`. Niveles de presupuesto: en rango → `success`; cerca del tope → `warning`; excedido → `error`.
 
 Si el backend agrega un código, se actualiza esta tabla y `domainCodes.js` en el mismo commit.
 

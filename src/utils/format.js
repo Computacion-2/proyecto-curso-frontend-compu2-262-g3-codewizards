@@ -5,16 +5,57 @@
  * - formatMoney(1234567.5) → «$ 1.234.568» (COP sin decimales); formatMoney(1234.5, 'USD') → «US$ 1.234,50».
  * - formatDate('2026-11-28') → «28 de nov de 2026» (el día nunca se corre por la zona horaria).
  * - todayInBogota() → '2026-11-28' y currentMonthInBogota() → { month: 11, year: 2026 }, en hora de Colombia.
+ * - formatCompactMoney(134000) → «$134 k», formatCompactMoney(1500000) → «$1,5 M» (ejes de las gráficas).
+ * - formatPercent(73.88) → «73,88 %», formatPercent(100) → «100 %» (el porcentaje ya viene del backend).
+ * - MONTH_NAMES[9] → «octubre» y shortMonth(9) → «sep» (meses 1–12).
  */
 const LOCALE = 'es-CO';
 const BUSINESS_TIME_ZONE = 'America/Bogota';
 const NO_DECIMALS = { minimumFractionDigits: 0, maximumFractionDigits: 0 };
+
+/** Nombres de los meses en minúscula; el índice 0 es enero (mes 1). */
+export const MONTH_NAMES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
 
 /** Monto con el formato de su moneda; COP sin decimales y `null` como 0. */
 export function formatMoney(value, currency = 'COP') {
   const digits = currency === 'COP' ? NO_DECIMALS : {};
   const formatter = new Intl.NumberFormat(LOCALE, { style: 'currency', currency, ...digits });
   return formatter.format(Number(value ?? 0));
+}
+
+/** Monto abreviado para ejes de gráficas («$134 k», «$1,5 M»); `null` como 0. */
+export function formatCompactMoney(value, currency = 'COP') {
+  const formatter = new Intl.NumberFormat(LOCALE, {
+    style: 'currency',
+    currency,
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  });
+  return formatter.format(Number(value ?? 0));
+}
+
+/** Porcentaje del backend (0–100 o más) como «73,88 %»; hasta dos decimales. */
+export function formatPercent(value) {
+  const formatter = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+  return `${formatter.format(Number(value ?? 0))} %`;
+}
+
+/** Mes 1–12 abreviado a tres letras: 9 → «sep», 10 → «oct». */
+export function shortMonth(month) {
+  return MONTH_NAMES[month - 1].slice(0, 3);
 }
 
 /** Fecha 'yyyy-MM-dd' del backend como «28 de nov de 2026»; vacío si no hay fecha. */
