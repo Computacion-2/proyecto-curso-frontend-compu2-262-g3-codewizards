@@ -241,6 +241,7 @@ function DueDebtRow({ debt, today, onSelect }) {
 - `'2026-10-15' < '2026-11-29'` funciona como texto porque el formato `yyyy-MM-dd` ordena igual que la fecha.
 - El orden es el del backend (por vencimiento); no se reordena (RN-04).
 - `DUE_STATUS` no está en `domainCodes` porque no es un código del API: lo inventa la pantalla.
+- Los chips y el monto van en un `Stack` con `flexWrap: 'wrap'` y `useFlexGap`: si en el celular (375 px) no caben en una línea, bajan a la siguiente y la separación se hace con `gap` (sin `useFlexGap`, MUI separa con márgenes y las filas quedan desalineadas).
 
 ### 3.9 `ReportsPage` (T07–T09) — S15 `useState` perezoso y `useFetch` con dependencias
 
@@ -289,6 +290,18 @@ Idea general: a cada gráfica se le pasan **arreglos de datos** en `series` (y e
 ### 4.1 Dona: `ExpensesByCategoryChart` (R2, C-06)
 
 ```jsx
+// Fuera del componente: 18 colores del tema (main, luego dark, luego light).
+const PALETTE_KEYS = ['primary', 'secondary', 'info', 'warning', 'success', 'error'];
+const SHADES = ['main', 'dark', 'light'];
+function themeChartColors(palette) {
+  return SHADES.flatMap((shade) => PALETTE_KEYS.map((key) => palette[key][shade]));
+}
+
+// Dentro del componente:
+const theme = useTheme();            // antes del return temprano
+if (error) {
+  return <ErrorAlert error={error} onRetry={onRetry} />;
+}
 const series = [
   {
     innerRadius: '50%',          // agujero en el centro → dona
@@ -300,13 +313,13 @@ const series = [
       `${formatMoney(item.value)} (${formatPercent(categories[dataIndex].percentage)})`,
   },
 ];
-<PieChart height={PIE_HEIGHT} series={series} />
+<PieChart height={PIE_HEIGHT} series={series} colors={themeChartColors(theme.palette)} />
 ```
 
 - Una porción por categoría: `id` (estable), `value` (el monto, `Number` porque llega `99000.00`) y `label` (sale en la leyenda y el tooltip).
 - **Tooltip:** el de la dona es por **ítem** (`trigger: 'item'`). MUI X llama `valueFormatter(item, { dataIndex })`; con `dataIndex` se busca la categoría original y se toma **el porcentaje del backend** («$ 99.000 (73,88 %)»). No se calcula `amount / total` (RN-02) y si no suman 100 por redondeo, se muestran tal cual (CA-26).
 - El orden es el del backend (mayor gasto primero).
-- Colores de las porciones: la paleta por defecto de MUI X (las categorías no tienen un color con significado; usar verde/rojo confundiría con ingreso/gasto). Decisión del plan §13, por revisar.
+- **Colores de las porciones, del tema:** `colors` es una prop del `PieChart` (un arreglo de colores; MUI X le da a la porción `i` el color `colors[i % colors.length]`). `themeChartColors` arma 18 colores con `theme.palette`: primero los `main`, luego los `dark` y luego los `light`. Los colores sin significado (`primary`, `secondary`, `info`) van primero y `success`/`error` al final, para que con pocas categorías una porción no parezca «ingreso» o «gasto». Así no hay ningún color suelto: todo sale del tema (`theme.js` o, para `info`, el valor por defecto del tema de MUI).
 
 ### 4.2 Barras: `IncomeExpenseChart` (R3, C-07)
 
@@ -359,7 +372,7 @@ const AREA_SX = { [`& .${lineClasses.area}`]: { fillOpacity: 0.2 } };
 
 ### 4.4 Por qué `useTheme()` va **antes** del `if (error)`
 
-Las **reglas de los hooks** (S15): un hook debe llamarse siempre, en el mismo orden, en todos los renders. Si `useTheme()` estuviera después de `if (error) return …`, en un render con error no se llamaría y React se desordenaría. `ExpensesByCategoryChart` no usa hooks, por eso puede devolver el error de primero.
+Las **reglas de los hooks** (S15): un hook debe llamarse siempre, en el mismo orden, en todos los renders. Si `useTheme()` estuviera después de `if (error) return …`, en un render con error no se llamaría y React se desordenaría. Por eso, en las **tres** gráficas, `useTheme()` es la primera línea del componente y el `if (error)` viene después.
 
 ### 4.5 `ChartCard` (de `data-display`)
 
@@ -406,7 +419,7 @@ Todas las tomó el agente con la opción recomendada («Decidido por el agente (
 | C-17 | Sin paginación en las listas de Inicio | Pocos elementos; «Ver deudas» lleva al listado completo |
 | C-18 | Periodo en `useState`, no en la URL | Más simple; en la URL habría que validar valores escritos a mano |
 
-Otras del plan §13: no se reutiliza `UpcomingDebtList` de `debts` (le falta el chip de vencimiento y está en otra carpeta de páginas); `MONTH_NAMES` y `shortMonth` en `utils/format.js`; el periodo va en el título de la dona; la paleta de la dona es la de MUI X; `Math.min(percentage, 100)` solo para la barra.
+Otras del plan §13: no se reutiliza `UpcomingDebtList` de `debts` (le falta el chip de vencimiento y está en otra carpeta de páginas); `MONTH_NAMES` y `shortMonth` en `utils/format.js`; el periodo va en el título de la dona; la dona usa colores del tema con `colors` (al principio era la paleta de MUI X; se cambió en el control final para cumplir «solo colores del tema»); `Math.min(percentage, 100)` solo para la barra.
 
 ---
 
@@ -451,6 +464,9 @@ Es el valor inicial perezoso (S15): la función corre solo en el primer render. 
 
 **¿Por qué no usaste `useEffect` para calcular `budgets`, el subtítulo o si una serie está vacía?**
 Porque son datos derivados: se calculan con lo que ya hay en el render. Un efecto haría un render de más y es justo lo que el profesor dice que no se haga («no todo necesita un efecto»).
+
+**¿De dónde salen los colores de la dona?**
+Del tema. Le paso al `PieChart` la prop `colors` con un arreglo armado desde `theme.palette` (`main`, `dark` y `light` de seis colores). No escribo ningún hex. Puse primero los colores que no significan nada (`primary`, `secondary`, `info`) para que una categoría no parezca un ingreso (verde) o un gasto (rojo).
 
 **¿Por qué `useTheme()` va antes del `if (error)`?**
 Por las reglas de los hooks: siempre en el nivel superior y en el mismo orden. Si estuviera después de un `return` temprano, en algunos renders no se llamaría.
@@ -498,5 +514,6 @@ Si la lista cambia, con el índice React confunde qué fila es cuál. El id es e
 | T08 Barras | ✅ | ✅ | ✅ + 400 | ⏳ |
 | T09 Línea | ✅ | ✅ | ✅ + 400 | ⏳ |
 | T10 Verificación final | ✅ revisión de código, sin hallazgos bloqueantes ni importantes | ✅ | ✅ cuatro usuarios, 400/401/403 | ⏳ |
+| Control final | ✅ dona con colores del tema y `useFlexGap` en los chips de deudas | ✅ | — | ⏳ |
 
 Para cerrar: con el backend recién iniciado y `npm run dev`, seguir los pasos 1–20 del plan §12 con `laura.perez`, `mateo.rios`, `admin.sistema` y `sin.permisos` (incluye sesión vencida y 375 px). Luego se marca T10 y spec, plan y tareas pasan a `Implementado`. Pendiente aparte: avisar a Juan José (B) que `budgets` reutilice `BUDGET_ALERT_LEVELS`.

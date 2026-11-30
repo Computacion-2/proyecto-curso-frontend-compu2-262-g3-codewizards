@@ -38,7 +38,7 @@ function DueDebtRow({ debt, today, onSelect }) {
   return (
     <ListItemButton onClick={() => onSelect(debt.debtId)} sx={{ borderRadius: 1 }}>
       <ListItemText primary={debt.counterparty} secondary={`Vence el ${formatDate(debt.dueDate)}`} />
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', ml: 2 }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', ml: 2 }}>
         <Chip label={typeInfo.label} color={typeInfo.color} size="small" />
         <Chip label={dueInfo.label} color={dueInfo.color} size="small" />
         <MoneyText value={debt.pendingAmount} type={debt.type} />
