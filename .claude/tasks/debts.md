@@ -23,7 +23,7 @@
 - [x] T07 — Editar y eliminar la deuda desde el detalle [P]
 - [x] T08 — Sección de abonos (listado) [P]
 - [x] T09 — Registrar y corregir abonos (`DebtPaymentFormDialog`)
-- [ ] T10 — Eliminar abonos
+- [x] T10 — Eliminar abonos
 - [ ] T11 — Verificación final y explicación de estudio
 
 ---

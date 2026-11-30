@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { Box, Button, IconButton, Paper, Stack, Tooltip, Typography } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 
 import * as debtService from '../../../services/debtService';
 import useFetch from '../../../hooks/useFetch';
+import useNotification from '../../../hooks/useNotification';
+import ConfirmDialog from '../../../components/ConfirmDialog';
 import DataTable from '../../../components/DataTable';
 import EmptyState from '../../../components/EmptyState';
 import ErrorAlert from '../../../components/ErrorAlert';
 import MoneyText from '../../../components/MoneyText';
-import { formatDate } from '../../../utils/format';
+import { getErrorMessage } from '../../../utils/apiError';
+import { formatDate, formatMoney } from '../../../utils/format';
 import DebtPaymentFormDialog from './DebtPaymentFormDialog';
 
 const BASE_COLUMNS = [
@@ -18,7 +22,7 @@ const BASE_COLUMNS = [
 ];
 
 /** Columnas de la tabla; la de acciones solo con FINANCE_WRITE (RN-11). */
-function buildColumns(canWrite, onEdit) {
+function buildColumns(canWrite, onEdit, onDelete) {
   if (!canWrite) {
     return BASE_COLUMNS;
   }
@@ -26,11 +30,18 @@ function buildColumns(canWrite, onEdit) {
     field: 'actions',
     header: 'Acciones',
     render: (row) => (
-      <Tooltip title="Editar">
-        <IconButton size="small" aria-label="Editar abono" onClick={() => onEdit(row)}>
-          <EditIcon fontSize="small" />
-        </IconButton>
-      </Tooltip>
+      <Stack direction="row" spacing={0.5}>
+        <Tooltip title="Editar">
+          <IconButton size="small" aria-label="Editar abono" onClick={() => onEdit(row)}>
+            <EditIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Eliminar">
+          <IconButton size="small" color="error" aria-label="Eliminar abono" onClick={() => onDelete(row)}>
+            <DeleteIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      </Stack>
     ),
   };
   return [...BASE_COLUMNS, actions];
@@ -57,6 +68,9 @@ function PaymentsBody({ paymentsFetch, columns, emptyAction }) {
 export default function DebtPaymentsSection({ debt, canWrite, onChanged }) {
   // formPayment: undefined = diálogo cerrado; null = registrar; abono = editar.
   const [formPayment, setFormPayment] = useState(undefined);
+  const [toDelete, setToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const { notify } = useNotification();
   const paymentsFetch = useFetch(() => debtService.getPayments(debt.id), [debt.id]);
   // Una deuda cerrada no tiene saldo que abonar (CA-35).
   const registerButton = canWrite && debt.status === 'P' ? (
@@ -71,6 +85,25 @@ export default function DebtPaymentsSection({ debt, canWrite, onChanged }) {
     onChanged();
   };
 
+  // Al eliminar, el backend recalcula el estado: una deuda cerrada vuelve a «Pendiente».
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await debtService.removePayment(debt.id, toDelete.id);
+      notify('Abono eliminado.', 'success');
+    } catch (error) {
+      notify(getErrorMessage(error), error.response?.status === 403 ? 'warning' : 'error');
+    } finally {
+      setDeleting(false);
+      setToDelete(null);
+      paymentsFetch.reload();
+      onChanged();
+    }
+  };
+  const deleteMessage = toDelete
+    ? `¿Eliminar el abono de ${formatMoney(toDelete.amount)} del ${formatDate(toDelete.date)}? El saldo se recalculará.`
+    : '';
+
   return (
     <Box>
       <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
@@ -79,7 +112,7 @@ export default function DebtPaymentsSection({ debt, canWrite, onChanged }) {
       </Stack>
       <PaymentsBody
         paymentsFetch={paymentsFetch}
-        columns={buildColumns(canWrite, setFormPayment)}
+        columns={buildColumns(canWrite, setFormPayment, setToDelete)}
         emptyAction={registerButton}
       />
       {formPayment === undefined ? null : (
@@ -90,6 +123,15 @@ export default function DebtPaymentsSection({ debt, canWrite, onChanged }) {
           onSaved={handleSaved}
         />
       )}
+      <ConfirmDialog
+        open={Boolean(toDelete)}
+        title="Eliminar abono"
+        message={deleteMessage}
+        confirmLabel="Eliminar"
+        loading={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setToDelete(null)}
+      />
     </Box>
   );
 }
