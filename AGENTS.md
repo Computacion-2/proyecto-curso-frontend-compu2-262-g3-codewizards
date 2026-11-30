@@ -17,7 +17,7 @@ Backend: repositorio hermano `../finanzas-personales` (API en `http://localhost:
 | [`.claude/specs/`](.claude/specs/) | Especificaciones de pantallas y flujos, escritas como historias de usuario. | Para saber *qué* se debe construir. |
 | [`.claude/plan/`](.claude/plan/) | Planes de implementación derivados de una spec. | Para saber *cómo* se construirá. |
 | [`.claude/tasks/`](.claude/tasks/) | Tareas concretas y ejecutables derivadas de un plan. | Para saber *qué hacer ahora*. |
-| [`.claude/explanations/`](.claude/explanations/) | Explicaciones de estudio por feature (`<feature>.md`): qué se hizo, cómo, por qué y qué hace el código, para la sustentación. | Al terminar trabajo en un feature, y para repasar. |
+| [`.claude/explanations/`](.claude/explanations/) | Explicaciones de estudio por feature (`<feature>.md`): qué se hizo, cómo, por qué y qué hace el código, para la sustentación. Guía unificada de la Persona C (los cuatro features, mapa S14–S16, guion de demo, checklist y banco de preguntas): [`guia-sustentacion-persona-c.md`](.claude/explanations/guia-sustentacion-persona-c.md). | Al terminar trabajo en un feature, y para repasar. |
 
 ## Memory
 
