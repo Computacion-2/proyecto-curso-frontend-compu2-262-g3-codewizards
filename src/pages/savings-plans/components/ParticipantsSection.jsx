@@ -4,7 +4,10 @@ import PersonAddIcon from '@mui/icons-material/PersonAdd';
 
 import * as savingsPlanService from '../../../services/savingsPlanService';
 import useFetch from '../../../hooks/useFetch';
+import useNotification from '../../../hooks/useNotification';
+import ConfirmDialog from '../../../components/ConfirmDialog';
 import ErrorAlert from '../../../components/ErrorAlert';
+import { getErrorMessage } from '../../../utils/apiError';
 import InviteParticipantDialog from './InviteParticipantDialog';
 import ParticipantsTable from './ParticipantsTable';
 
@@ -15,18 +18,39 @@ import ParticipantsTable from './ParticipantsTable';
  * Props: plan (SavingsPlanResponse), progress (progreso del plan | null), isOwner, onChanged()
  */
 export default function ParticipantsSection({ plan, progress, isOwner, onChanged }) {
+  const { notify } = useNotification();
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [toWithdraw, setToWithdraw] = useState(null);
+  const [withdrawing, setWithdrawing] = useState(false);
   const { data: participants, loading, error, reload } = useFetch(
     () => savingsPlanService.getParticipants(plan.id),
     [plan.id],
   );
   // Solo el propietario invita, y solo en planes compartidos y activos (RN-05, RN-07, RN-09).
   const canInvite = isOwner && plan.status === 'A' && plan.shared === 'S';
+  // Retirar participantes: solo el propietario y con el plan activo (RN-05, RN-07).
+  const canManage = isOwner && plan.status === 'A';
 
   const handleInvited = () => {
     setInviteOpen(false);
     reload();
     onChanged();
+  };
+
+  // Retirar no borra: el participante queda «Retirado» y sus aportes se conservan (RN-04).
+  const handleWithdraw = async () => {
+    setWithdrawing(true);
+    try {
+      await savingsPlanService.withdrawParticipant(plan.id, toWithdraw.id);
+      notify('Participante retirado.', 'success');
+    } catch (error) {
+      notify(getErrorMessage(error), error.response?.status === 403 ? 'warning' : 'error');
+    } finally {
+      setWithdrawing(false);
+      setToWithdraw(null);
+      reload();
+      onChanged();
+    }
   };
 
   return (
@@ -42,11 +66,23 @@ export default function ParticipantsSection({ plan, progress, isOwner, onChanged
       {error ? (
         <ErrorAlert error={error} onRetry={reload} />
       ) : (
-        <ParticipantsTable participants={participants} progress={progress} ownerName={plan.ownerName} loading={loading} />
+        <ParticipantsTable
+          participants={participants} progress={progress} ownerName={plan.ownerName} loading={loading}
+          canManage={canManage} onWithdraw={setToWithdraw}
+        />
       )}
       {inviteOpen ? (
         <InviteParticipantDialog planId={plan.id} onClose={() => setInviteOpen(false)} onSaved={handleInvited} />
       ) : null}
+      <ConfirmDialog
+        open={Boolean(toWithdraw)}
+        title="Retirar participante"
+        message={toWithdraw ? `¿Retirar a ${toWithdraw.participantName} del plan? Sus aportes se conservan.` : ''}
+        confirmLabel="Retirar"
+        loading={withdrawing}
+        onConfirm={handleWithdraw}
+        onCancel={() => setToWithdraw(null)}
+      />
     </Box>
   );
 }
