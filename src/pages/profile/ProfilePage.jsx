@@ -6,6 +6,7 @@ import ErrorAlert from '../../components/ErrorAlert';
 import PageHeader from '../../components/PageHeader';
 import * as profileService from '../../services/profileService';
 import { hasPermission, PERMISSIONS } from '../../utils/authorities';
+import PreferencesForm from './components/PreferencesForm';
 import ProfileDataForm from './components/ProfileDataForm';
 import ProfileSummary from './components/ProfileSummary';
 
@@ -37,6 +38,7 @@ export default function ProfilePage() {
         ) : null}
         {profile ? <ProfileSummary profile={profile} /> : null}
         {profile ? <ProfileDataForm profile={profile} onSaved={reload} /> : null}
+        {profile ? <PreferencesForm profile={profile} onSaved={reload} /> : null}
       </Stack>
     </>
   );
