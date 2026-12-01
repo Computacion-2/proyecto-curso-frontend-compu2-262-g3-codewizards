@@ -4,7 +4,7 @@
 |-------|-------|
 | Slug | `admin-catalogs` |
 | Responsable | A — Jhostin |
-| Estado | Clarificada |
+| Estado | Implementado |
 | Última actualización | 2026-11-30 |
 | Fuentes | `.claude/memory/prd.md`; `.claude/memory/architecture.md`; backend: `specs/review-accounts.md` y `plan/review-accounts.md` (monedas y programas, E3–E9), `specs/accounts-categories.md` y `plan/accounts-categories.md` (tipos de cuenta, E1–E5) |
 

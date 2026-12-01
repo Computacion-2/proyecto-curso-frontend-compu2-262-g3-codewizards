@@ -62,10 +62,10 @@
 | `npm run build` | OK (solo el aviso de tamaño del bundle, anterior a este feature) |
 | Recorrido con USER (`laura.perez`) | `/admin/currencies` redirige a `/forbidden` (T02, confirmado por la persona) |
 | Recorrido con ADMIN | Listado, crear, editar y eliminar confirmados en navegador por la persona (T02 a T05) |
-| Recorrido con `sin.permisos` | **Pendiente** (plan §12, paso 20) |
-| Errores del API en pantalla (400/403/404/409) | 400 y 409 por `curl` (contrato) y en navegador por la persona; 403 y 404 **pendientes** (pasos 18 y 21) |
-| Requisito 8 (diseño) | **Pendiente**: vista a 375 px (paso 22) |
-| Sesión vencida a mitad de una acción | **Pendiente** (paso 21) |
+| Recorrido con `sin.permisos` | OK: `/admin/account-types` redirige a `/forbidden` (paso 20, confirmado por la persona) |
+| Errores del API en pantalla (400/403/404/409) | OK: 400 y 409 en el diálogo, 409 al eliminar en uso, 404 con dos pestañas (pasos 4 a 18), todo confirmado por la persona |
+| Requisito 8 (diseño) | OK: vista a 375 px (paso 22, confirmado por la persona) |
+| Sesión vencida a mitad de una acción | OK: lleva a `/login?expired=1` (paso 21, confirmado por la persona) |
 
 ## 4. Trazabilidad final
 
@@ -81,7 +81,7 @@
 
 ## 5. Hallazgos y pendientes
 
-- Falta el recorrido manual de los pasos 18 (dos pestañas), 20 (`sin.permisos`), 21 (token vencido) y 22 (375 px) para pasar spec, plan y tareas a `Implementado`.
+- Ninguno pendiente: los pasos 18, 20, 21 y 22 se confirmaron el 2026-11-30 y los tres documentos pasaron a `Implementado`.
 - Al probar con `curl` el backend se levantó con `mvnw spring-boot:run` (H2 en memoria): la base se reinicia con el backend, no quedaron datos de prueba.
 - Tras un cambio de `CONFIG` en una página, Vite puede dejar la configuración anterior en memoria hasta una recarga completa (pasó con `getName`); no es un fallo del código.
 

@@ -6,7 +6,7 @@
 | Plan | [`plan/admin-catalogs.md`](../plan/admin-catalogs.md) |
 | Responsable | A — Jhostin |
 | Rama | `feature/front-admin-catalogs` (desde `dev`) |
-| Estado | Pendiente |
+| Estado | Implementado |
 | Bloqueos externos | Ninguno (`ui-kit`, `auth` y `data-display` ya están implementados) |
 
 ## Progreso
@@ -16,7 +16,7 @@
 - [x] T03 — Crear (`CatalogFormDialog`)
 - [x] T04 — Editar
 - [x] T05 — Eliminar
-- [ ] T06 — Verificación final y cierre documental
+- [x] T06 — Verificación final y cierre documental
 
 Todas dependen de la anterior; no hay tareas paralelas. Antes de empezar: `git switch dev && git switch -c feature/front-admin-catalogs`.
 
