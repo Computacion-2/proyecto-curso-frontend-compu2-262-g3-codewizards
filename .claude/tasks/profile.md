@@ -6,17 +6,17 @@
 | Plan | [`plan/profile.md`](../plan/profile.md) |
 | Responsable | A — Jhostin |
 | Rama | `feature/front-profile` (desde `dev`) |
-| Estado | Pendiente |
+| Estado | Implementado |
 | Bloqueos externos | Ninguno (`auth`, `ui-kit` y `front-foundation` ya están implementados; el `catalogService` público y `CatalogSelect`/`PasswordField` ya existen en `dev`) |
 
 ## Progreso
 
 - [x] T01 — Servicio del perfil
-- [ ] T02 — `ProfilePage` y `ProfileSummary`: carga, resumen y aviso de «sin permisos» (código y commit listos; falta el recorrido en navegador)
-- [ ] T03 — Editar nombre y foto (`ProfileDataForm`) (idem)
-- [ ] T04 — Preferencias: moneda y programa (`PreferencesForm`) (idem)
-- [ ] T05 — Cambiar contraseña (`PasswordForm`) (idem)
-- [ ] T06 — Verificación final y cierre documental
+- [x] T02 — `ProfilePage` y `ProfileSummary`: carga, resumen y aviso de «sin permisos»
+- [x] T03 — Editar nombre y foto (`ProfileDataForm`)
+- [x] T04 — Preferencias: moneda y programa (`PreferencesForm`)
+- [x] T05 — Cambiar contraseña (`PasswordForm`)
+- [x] T06 — Verificación final y cierre documental
 
 Todas dependen de la anterior; no hay tareas paralelas. Antes de empezar: `git switch dev && git pull && git switch -c feature/front-profile`. Para los recorridos, registrar una cuenta de prueba en `/register` (`prueba.<hora>@u.icesi.edu.co`) y usarla para todo lo que modifica datos.
 

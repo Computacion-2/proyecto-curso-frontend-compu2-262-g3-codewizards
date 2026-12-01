@@ -4,7 +4,7 @@
 |-------|-------|
 | Slug | `profile` |
 | Responsable | A — Jhostin |
-| Estado | Clarificada |
+| Estado | Implementado |
 | Última actualización | 2026-11-30 |
 | Fuentes | `.claude/memory/prd.md`; `.claude/specs/auth.md` (RN-09, RN-17, C-03); backend: `specs/user-profile.md` y `plan/user-profile.md` (E2–E7) |
 

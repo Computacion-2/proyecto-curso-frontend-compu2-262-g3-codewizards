@@ -6,7 +6,7 @@
 | Spec | [`specs/profile.md`](../specs/profile.md) |
 | Responsable | A — Jhostin |
 | Rama | `feature/front-profile` (desde `dev`) |
-| Estado | Aprobado |
+| Estado | Implementado |
 | Última actualización | 2026-11-30 |
 
 ## 1. Resumen y trazabilidad
