@@ -89,7 +89,7 @@ try {
 ## Autorización en la UI
 
 - Rutas protegidas como en el router (`architecture.md#rutas`); el menú (`navItems.js`) declara el mismo `role` o `permission` que su ruta.
-- Botones de escritura (crear, editar, eliminar) solo si `hasPermission(user, FINANCE_WRITE)`; en categorías globales y catálogos, solo si `hasRole(user, ADMIN)`. Se ocultan, no se dejan visibles sin acción.
+- Botones de escritura (crear, editar, eliminar) solo si `hasPermission(user, FINANCE_WRITE)`; las categorías globales y los catálogos los gestiona el ADMIN: `hasRole(user, ADMIN)` y, en categorías, el permiso `CATALOG_ADMIN` (un ADMIN sin `FINANCE_WRITE` solo crea globales). Se ocultan, no se dejan visibles sin acción.
 - Las constantes vienen de `utils/authorities.js` (`ROLES`, `PERMISSIONS`); no se escriben strings como `'ROLE_ADMIN'` en las páginas.
 
 ## Diseño
@@ -100,11 +100,13 @@ try {
 - Espaciado con la escala del tema (múltiplos de 8 px). Títulos de página con `PageHeader` (`variant="h4"`), tarjetas con `Card`.
 - **Todo botón o enlace tiene una acción** (navegar, abrir diálogo, enviar). Nada decorativo con apariencia clicable.
 - Feedback en todo elemento interactivo: hover y foco (los da MUI, no se quitan), `disabled` cuando la acción no aplica, `loading` mientras espera al API. Las cargas de página muestran `Skeleton` o `CircularProgress`, y los listados vacíos, `EmptyState` con una acción.
+- Identidad: sin logo de imagen; icono de `@mui/icons-material` + «Finanzas Personales». `ErrorAlert` muestra el 403 como `warning` y sin «Reintentar».
 - Navegación: menú lateral con el ítem activo resaltado (`NavLink`), título de página visible, botón de volver en las páginas de detalle.
 
 ## Dinero, fechas y códigos del dominio
 
-- Montos con `MoneyText` o `formatMoney(value, currency)` (`Intl.NumberFormat('es-CO')`, moneda de las preferencias del usuario, COP por defecto). Fechas con `formatDate` (`es-CO`, zona `America/Bogota`).
+- Montos con `MoneyText` o `formatMoney(value, currency)` (`Intl.NumberFormat('es-CO')`). Los montos se muestran siempre en `COP` («$ 1.234.568»): el backend guarda solo números y no convierte entre monedas, así que la moneda elegida en el perfil es informativa y no cambia cómo se ven los montos. La función admite otras monedas por si algún día se convierte («US$ 1.234,50»).
+- Fechas `yyyy-MM-dd` del backend con `formatDate` → «28 de nov de 2026» (formato medio de `es-CO`; el día no se corre por la zona horaria).
 - «Hoy» y el mes en curso con `todayInBogota()` / `currentMonthInBogota()` de `utils/format`; nunca `new Date().toISOString().slice(0, 10)`.
 - Los códigos que devuelve la API se traducen con `constants/domainCodes.js`; nunca se pintan crudos (`'G'`, `'accepted'`):
 
@@ -120,13 +122,16 @@ try {
 | `SavingsPlan.status` | `A` Activo · `C` Cerrado · `R` Archivado |
 | `PlanParticipant.status` | `invited` Invitado · `accepted` Aceptado · `rejected` Rechazado · `withdrawn` Retirado |
 | `PlanContribution.status` | `A` Activo · `R` Retirado |
+| `BudgetExecution.alertLevel` | `OK` En rango · `NEAR` Cerca del tope · `EXCEEDED` Excedido |
+
+En `domainCodes.js` cada tabla es `{ código: { label, color } }` y se lee con `getCodeInfo(TABLA, código)` (un código desconocido se muestra tal cual, en gris). Color del `Chip`: activo, aceptado, ingreso y «me deben» → `success`; gasto, «yo debo» y rechazado → `error`; pendiente, invitado y suspendido → `warning`; compartido → `primary`; cerrado, archivado, retirado, individual y las frecuencias → `default`. Niveles de presupuesto: en rango → `success`; cerca del tope → `warning`; excedido → `error`.
 
 Si el backend agrega un código, se actualiza esta tabla y `domainCodes.js` en el mismo commit.
 
 ## Calidad (ESLint)
 
 - `npm run lint` (`eslint . --max-warnings 0`) termina sin errores ni warnings antes de cada commit.
-- No se bajan reglas ni se agregan `eslint-disable`. Única excepción vigente: la línea `no-unused-vars` de los stubs de `services/`, que se borra al implementar el primer método del archivo.
+- No se bajan reglas ni se agregan `eslint-disable`. Ya no hay excepciones: los servicios que eran stubs están implementados y `src/` no tiene ningún `eslint-disable`.
 - Reglas propias (además de los presets): `eqeqeq`, `curly`, `prefer-const`, `no-var`, `no-console` (salvo `error`), `no-alert`, `no-nested-ternary`, `no-param-reassign`, `prefer-template`, `complexity ≤ 10`, `max-depth ≤ 3`, `max-params ≤ 4`, `max-lines ≤ 250`, `max-lines-per-function ≤ 120`, `react-hooks/exhaustive-deps` como error y `react-refresh/only-export-components`.
 
 ## Verificación
@@ -139,7 +144,7 @@ No hay pruebas automatizadas en el alcance (ver `prd.md`). Cada tarea se verific
 
 ## Git
 
-- Ramas `feature/front-<slug>` desde `develop`. PR hacia `develop`, revisado por otro integrante; se fusiona con *merge commit* o *rebase* (no *squash*). Nunca directo a `main`.
+- Ramas `feature/front-<slug>` desde `dev` (si el slug ya empieza por `front-`, no se repite: `feature/front-foundation`). PR hacia `dev`, revisado por otro integrante; se fusiona con *merge commit* o *rebase* (no *squash*). Nunca directo a `main`.
 - Conventional Commits en inglés, un commit por tarea, con su id: `feat(debts): add payments table to debt detail (debts T04)`.
 - `.env` no se versiona; `.env.example` sí.
 - Los agentes no hacen `git push`, no abren PR y no fusionan: eso lo hace la persona.

@@ -23,7 +23,7 @@
 
 ## Reglas para que la contribución quede equilibrada y visible
 
-- Una rama por feature del backlog (`.claude/memory/prd.md`): `feature/front-<slug>` desde `develop` (`feature/front-auth`, `feature/front-ui-kit`…). Nunca commits directos a `main`.
+- Una rama por feature del backlog (`.claude/memory/prd.md`): `feature/front-<slug>` desde `dev` (`feature/front-auth`, `feature/front-ui-kit`…; si el slug ya empieza por `front-`, no se repite: `feature/front-foundation`). Nunca commits directos a `main`.
 - Cada feature sigue el flujo SDD de `AGENTS.md`: spec → clarify → plan → tasks → implement, un commit por tarea.
 - Commits pequeños con Conventional Commits en inglés y el id de la tarea: `feat(accounts-categories): list accounts with balance (accounts-categories T03)`.
 - Todo entra por Pull Request **revisado por otro integrante** (las revisiones también cuentan).

@@ -11,7 +11,7 @@ El dominio, los usuarios y las reglas de negocio son los del backend: [`../finan
 | Rol | Qué ve en el frontend |
 |-----|-----------------------|
 | `USER` | Inicio, cuentas, categorías, movimientos, recurrentes, presupuestos, deudas, planes de ahorro, reportes y su perfil. Permisos `FINANCE_READ`, `FINANCE_WRITE`, `SAVINGS_MANAGE`. |
-| `ADMIN` | Todo lo anterior (tiene todos los permisos) más **Administración**: monedas, programas académicos y tipos de cuenta, y crear o editar categorías globales. La gestión de usuarios, roles y permisos sigue en el MVC (`/mvc/admin/**`) y **no** se construye en React. |
+| `ADMIN` | **Administración**: monedas, programas académicos y tipos de cuenta, y las categorías globales (permiso `CATALOG_ADMIN`), más su perfil. Ya no tiene `FINANCE_*` ni `SAVINGS_MANAGE`: no ve cuentas, movimientos, presupuestos, deudas, ahorro ni reportes (salvo que además tenga el rol `USER`). La gestión de usuarios, roles y permisos sigue en el MVC (`/mvc/admin/**`) y **no** se construye en React. |
 | Anónimo | Login y registro. |
 
 Cuentas semilla del backend en `dev` (contraseña `password123`):
@@ -21,7 +21,7 @@ Cuentas semilla del backend en `dev` (contraseña `password123`):
 | `admin.sistema@icesi.edu.co` | ADMIN |
 | `laura.perez@icesi.edu.co`, `mateo.rios@icesi.edu.co` | USER (datos propios y de otro usuario, planes compartidos) |
 | `camilo.inactivo@icesi.edu.co` | Login rechazado (cuenta inactiva) |
-| `sin.permisos@icesi.edu.co` | Sesión válida sin permisos: rutas → `/forbidden`, API → 403 |
+| `sin.permisos@icesi.edu.co` | Sesión válida sin permisos: tras el login va a `/profile` con el aviso «Tu cuenta aún no tiene permisos asignados.»; rutas de finanzas → `/forbidden`, API → 403 |
 
 ## Alcance del taller (rúbrica)
 

@@ -1,6 +1,6 @@
 # Arquitectura (Frontend)
 
-> Las secciones marcadas **(objetivo)** describen cómo debe quedar el sistema y todavía existen solo como stub (`TODO` en el archivo). Las completa el feature indicado. Al implementarlas, quita la marca.
+> Todo lo descrito aquí ya está implementado en `dev`. Si una sección futura describe algo que aún no existe, márcala con **(objetivo)** y quita la marca al implementarla.
 
 ## Vista general
 
@@ -43,51 +43,53 @@ No se agregan dependencias sin que un plan aprobado lo pida y lo justifique.
 
 | Carpeta | Contenido | Regla | Feature |
 |---------|-----------|-------|---------|
-| `api/` | `axiosClient.js`: instancia con `baseURL = VITE_API_URL` e interceptor de request que agrega el token. | Nadie más importa `axios`. | `front-foundation` **(objetivo: interceptor)** |
+| `api/` | `axiosClient.js`: instancia con `baseURL = VITE_API_URL`, interceptor de request que agrega el token e interceptor de response de 401 (borra el token y recarga en `/login?expired=1`). | Nadie más importa `axios`. | `front-foundation` |
 | `services/` | Un archivo por recurso del backend (`<recurso>Service.js`), una función `async` por endpoint que devuelve `res.data`. | Sin estado, sin `try/catch`, sin UI. Los errores suben a quien llama. | cada feature |
 | `context/` | `AuthContext.js` + `AuthProvider.jsx`; `NotificationContext.js` + `NotificationProvider.jsx`. El objeto de contexto va en `.js` aparte por `react-refresh/only-export-components`. | Solo estado realmente global. | `auth`, `front-foundation` |
 | `hooks/` | `useAuth`, `useNotification`, `useFetch`, `useForm`, `useDebounce` y los que agregue un plan. | Un hook = una responsabilidad; empieza por `use` y llama a otros hooks. | varios |
-| `router/` | `router.jsx` (árbol de rutas) y `ProtectedRoute.jsx` (wrapper). | Toda ruta nueva se registra aquí. | `auth` **(objetivo: ProtectedRoute)** |
-| `layouts/` | `AppLayout` (AppBar + Drawer + `<Outlet />`), `AuthLayout`, `navItems.js` (menú con el rol o permiso de cada ítem). | El menú muestra solo lo que el usuario puede abrir. | `front-foundation` |
+| `router/` | `router.jsx` (árbol de rutas) y `ProtectedRoute.jsx` (wrapper). | Toda ruta nueva se registra aquí. | `auth` |
+| `layouts/` | `AppLayout` (AppBar + Drawer + `<Outlet />`) con `NavList` (menú filtrado) y `UserMenu` (nombre, Perfil, Cerrar sesión), `AuthLayout` (pantalla dividida) con `AuthBrand`, `navItems.js` (menú con el rol o permiso de cada ítem y el ítem fijo `PROFILE_ITEM`). | El menú oculta lo que el usuario no puede abrir; el ítem fijo «Perfil» (sin rol ni permiso) es visible para toda sesión. | `front-foundation` |
 | `components/` | Componentes reutilizables de presentación (`DataTable`, `FormDialog`, `ConfirmDialog`, `StatCard`, `MoneyText`, …). | No llaman servicios ni leen contextos de dominio; todo entra por props. Solo se suben aquí si los usan ≥ 2 features. | `ui-kit`, `data-display`, `front-foundation` |
 | `pages/<feature>/` | `<Nombre>Page.jsx` (una por ruta) y, si hace falta, `components/` propios de esa página (`AccountForm.jsx`). | La página orquesta: datos, acciones, permisos y navegación. | cada feature |
 | `theme/theme.js` | `createTheme`: paleta, tipografía, `shape` y overrides. | Única fuente de colores. | `front-foundation` |
-| `utils/` | `session` (token), `authorities` (`hasRole`, `hasPermission`), `apiError` (lectura de `ProblemDetail`), `format` (dinero y fechas). | Funciones puras, sin React. | varios **(objetivo)** |
-| `constants/` | `domainCodes.js`: códigos del dominio → etiqueta en español y color. | Los códigos no se escriben sueltos en las páginas. | `data-display` **(objetivo: solo `CATEGORY_TYPES`)** |
+| `utils/` | `session` (token), `authorities` (`hasRole`, `hasPermission`), `homeRoute` (`getHomeRoute`: ruta de inicio de una sesión, regla única que reutiliza el login), `apiError` (lectura de `ProblemDetail`), `format` (dinero y fechas). | Funciones puras, sin React. | varios |
+| `constants/` | `domainCodes.js`: códigos del dominio → etiqueta en español y color. | Los códigos no se escriben sueltos en las páginas. | `data-display` |
 
 ## Rutas
 
 | Ruta | Página | Protección |
 |------|--------|------------|
-| `/login`, `/register` | `LoginPage`, `RegisterPage` | Públicas (`AuthLayout`; con sesión activa redirige a `/`). |
+| `/login`, `/register` | `LoginPage`, `RegisterPage` | Públicas (`AuthLayout`; con sesión activa redirige a `location.state?.from` si existe y, si no, a la ruta de inicio). |
 | `/profile` | `ProfilePage` | Autenticado. |
-| `/`, `/accounts`, `/categories`, `/transactions`, `/recurring`, `/budgets`, `/debts`, `/debts/:debtId`, `/reports` | Finanzas | `FINANCE_READ`. |
+| `/`, `/accounts`, `/transactions`, `/recurring`, `/budgets`, `/debts`, `/debts/:debtId`, `/reports` | Finanzas | `FINANCE_READ`. |
+| `/categories` | Categorías | `FINANCE_READ` o `CATALOG_ADMIN` (el ADMIN gestiona solo las globales). |
 | `/savings-plans`, `/savings-plans/invitations`, `/savings-plans/:planId` | Ahorro | `SAVINGS_MANAGE`. |
 | `/admin/currencies`, `/admin/academic-programs`, `/admin/account-types` | Administración | Rol `ADMIN`. |
-| `/forbidden`, `*` | 403, 404 | Públicas. |
+| `/forbidden`, `*` | 403, 404 | Públicas. Botones según la sesión: sin sesión «Iniciar sesión»; con `FINANCE_READ` «Volver al inicio»; sin `FINANCE_READ` «Ir a mi perfil» y «Cerrar sesión». |
 
-`ProtectedRoute` **(objetivo, `auth`)**, como `element` de una ruta sin `path` o con `path` padre:
+**Ruta de inicio** de una sesión: `/` si tiene `FINANCE_READ`; si es ADMIN sin finanzas, `/admin/currencies`; si no, `/profile`. La usan la redirección de `AuthLayout` tras el login o con sesión activa (así el login no navega por su cuenta) y los botones de 403/404. `sin.permisos` ve en `/profile` el aviso «Tu cuenta aún no tiene permisos asignados.». No se recuerda la ruta de origen (`state.from`): tras iniciar sesión siempre se llega a la ruta de inicio (decisión `session-simplify`, 2026-11-27).
 
-- Sin sesión válida → `<Navigate to="/login" replace state={{ from: location }} />`; tras el login se vuelve a `from`.
-- Con sesión pero sin el rol (`roles`, basta uno) o sin los permisos (`permissions`, todos) → `<Navigate to="/forbidden" replace />`.
+`ProtectedRoute`, como `element` de una ruta sin `path` o con `path` padre:
+
+- Sin sesión válida → `<Navigate to="/login" replace />`.
+- Con sesión pero sin el rol (`roles`, basta uno), sin los permisos (`permissions`, todos) o sin ninguno de los de `anyPermissions` (basta uno) → `<Navigate to="/forbidden" replace />`.
 - Con acceso → `<Outlet />`.
 
 Los wrappers se anidan: el exterior exige sesión y los interiores, rol o permiso.
 
 ## Sesión y token
 
-**(objetivo, `auth` y `front-foundation`)**
 
 | Aspecto | Decisión |
 |---------|----------|
 | Obtención | `POST /public/auth/login` `{ email, password }` → `{ accessToken }`. |
-| Almacenamiento | `localStorage['token']`. Solo `utils/session.js` lo lee o escribe (`readSession`, `saveToken`, `clearToken`). |
+| Almacenamiento | `localStorage['token']`. Solo `utils/session.js` lo lee o escribe (`readSession`, `getToken`, `saveToken`, `clearToken`). `getToken()` devuelve el texto crudo o `null`. |
 | Claims | `sub` (email), `accountId`, `name`, `authorities` (`ROLE_ADMIN`/`ROLE_USER` y permisos), `iat`, `exp`. `readSession()` decodifica con `jwt-decode` y devuelve `null` si falta, no se puede decodificar o `exp * 1000 <= Date.now()`. |
-| Estado | `AuthProvider` guarda `user` (claims decodificados) con `useState(readSession)`. Expone `{ user, isAuthenticated, login, logout }` con `useMemo`. |
-| Envío | Interceptor de **request** en `axiosClient`: lee el token en cada petición (así login y logout aplican sin recargar) y pone `Authorization: Bearer <token>`. Ningún servicio arma ese header. |
-| 401 | Interceptor de **response** registrado en un `useEffect` de `AuthProvider` (necesita `logout`), con `eject` en la limpieza. Ante 401 de cualquier endpoint **excepto** `/public/auth/login` (ahí 401 significa credenciales inválidas): `logout()` y aviso «Tu sesión expiró. Inicia sesión de nuevo.». `AuthProvider` está fuera de `RouterProvider` (ver `main.jsx`) y no puede usar `useNavigate`: la redirección a `/login` la hace `ProtectedRoute` al quedar `user` en `null`. |
-| Vencimiento | Además del 401, `AuthProvider` programa un `setTimeout` hasta `exp` que hace `logout()`; se limpia al desmontar o al cambiar el token. |
-| Logout | `clearToken()` + `setUser(null)`; `ProtectedRoute` redirige a `/login`. El botón «Cerrar sesión» de `AppLayout` además navega a `/login` sin `state.from`. No hay endpoint de logout (API stateless). |
+| Estado | `AuthProvider` guarda `user` (claims decodificados) con `useState(readSession)`. Expone `{ user, isAuthenticated, login, logout }`; `login` y `logout` con `useCallback` y el objeto con `useMemo`. |
+| Envío | Interceptor de **request** en `axiosClient`: lee el token en cada petición (así login y logout aplican sin recargar) y pone `Authorization: Bearer <token>` solo si `readSession()` no es `null` (un token vencido no se envía). Ningún servicio arma ese header. |
+| 401 | Interceptor de **response** en `api/axiosClient.js`, como en el proyecto de clase: ante 401 de cualquier endpoint **excepto** `/public/auth/login` (ahí 401 significa credenciales inválidas), `clearToken()` y `window.location.href = BASE_URL + 'login?expired=1'` (recarga completa; `BASE_URL` sirve para el despliegue bajo una subruta). `LoginPage` lee `expired` con `useSearchParams` y muestra el aviso `warning` «Tu sesión expiró. Inicia sesión de nuevo.». `AuthProvider` no participa: al recargar, `readSession()` ya no encuentra token. |
+| Vencimiento | Sin temporizador. Un token vencido no se envía (interceptor de request), así que la siguiente petición responde 401 y aplica la regla de arriba. Al abrir o recargar la app, `readSession()` descarta el token vencido. |
+| Logout | `logout()`: `clearToken()` + `setUser(null)`; `ProtectedRoute` redirige a `/login`. El botón «Cerrar sesión» de `AppLayout` además navega a `/login`. No hay endpoint de logout (API stateless). |
 | Autorización en la UI | `hasRole(user, 'ADMIN')` y `hasPermission(user, 'FINANCE_WRITE')` sobre `user.authorities`. Solo ocultan o deshabilitan; **el backend decide** (403 siempre se maneja). |
 | Cuenta desactivada | El backend recarga el usuario en cada petición: el siguiente request responde 401 y aplica la regla de arriba. |
 
@@ -109,7 +111,7 @@ El backend responde `ProblemDetail` (RFC 9457, `application/problem+json`):
   "errors": { "amount": "El monto debe ser mayor que cero." } }
 ```
 
-`utils/apiError.js` **(objetivo, `front-foundation`)** es la única lectura de ese formato:
+`utils/apiError.js` es la única lectura de ese formato:
 
 - `getErrorMessage(error)` → `detail` si existe; si no, un mensaje por estado (tabla de abajo); sin `error.response` (backend caído, CORS, red) → «No se pudo conectar con el servidor.».
 - `getFieldErrors(error)` → `errors` (objeto `campo → mensaje`) o `{}`.
@@ -119,8 +121,8 @@ El backend responde `ProblemDetail` (RFC 9457, `application/problem+json`):
 | 400 con `errors` | Bean Validation | Cada mensaje en el `helperText` de su campo (`useForm.setFieldErrors`) y `detail` en un `Alert` arriba del formulario. El diálogo sigue abierto. |
 | 400 sin `errors` | Regla de negocio, JSON o parámetro inválido | `Alert` en el formulario si viene de un formulario; si no, notificación `error` con `detail`. |
 | 401 | Login | Mensaje en el formulario («Credenciales inválidas.», del `detail`). |
-| 401 | Cualquier otro endpoint (sin cuerpo) | Interceptor de `AuthProvider`: logout + aviso; `ProtectedRoute` lleva a `/login`. Las páginas no lo manejan. |
-| 403 | Sin el permiso | Notificación `warning` con `detail` o «No tienes permiso para realizar esta acción.». No cierra sesión. |
+| 401 | Cualquier otro endpoint (sin cuerpo) | Interceptor de `axiosClient`: borra el token y recarga en `/login?expired=1`, donde se ve el aviso. Las páginas no lo manejan. |
+| 403 | Sin el permiso | En una acción: notificación `warning` con `detail` o «No tienes permiso para realizar esta acción.». Al cargar una página: `ErrorAlert` con severidad `warning` y sin «Reintentar». No cierra sesión. |
 | 404 | Recurso inexistente o ajeno | En una página de detalle (`/debts/:debtId`, `/savings-plans/:planId`): `EmptyState` «No encontramos este recurso» con botón para volver al listado. En una acción: notificación `error` y `reload()`. |
 | 409 | Duplicado o con dependientes | Notificación `error` (o `Alert` en el formulario) con `detail` tal cual: el backend ya redacta el motivo. |
 | 500 / sin respuesta | Error no controlado o red | Notificación `error` con mensaje genérico. En la carga de una página: `ErrorAlert` con «Reintentar» (`reload`). |

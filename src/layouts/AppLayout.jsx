@@ -1,8 +1,11 @@
-import { NavLink, Outlet } from 'react-router';
-import {
-  AppBar, Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText, ListSubheader, Toolbar, Typography,
-} from '@mui/material';
-import { NAV_SECTIONS } from './navItems';
+import { useState } from 'react';
+import { Outlet, useNavigate } from 'react-router';
+import { AppBar, Box, Drawer, IconButton, Toolbar, Typography } from '@mui/material';
+import MenuIcon from '@mui/icons-material/Menu';
+
+import useAuth from '../hooks/useAuth';
+import NavList from './NavList';
+import UserMenu from './UserMenu';
 
 const DRAWER_WIDTH = 248;
 
@@ -10,38 +13,70 @@ const DRAWER_WIDTH = 248;
  * Layout de la zona privada: barra superior + menú lateral + <Outlet />.
  * Responsable: Jhostin (Persona A)
  *
- * TODO:
- *  - Filtrar NAV_SECTIONS con hasRole/hasPermission del usuario.
- *  - Menú de usuario en la AppBar (nombre del JWT, Perfil, Cerrar sesión).
- *  - Drawer temporal en móvil.
+ * - El menú se filtra con los roles y permisos del JWT (`NavList`).
+ * - Desde `md` el Drawer es permanente; en pantallas menores es temporal: se abre con el botón de la barra
+ *   y se cierra al elegir un ítem.
+ * - La barra muestra el nombre del JWT con el menú de usuario («Perfil» y «Cerrar sesión»).
+ * - No llama al API: barra y menú siguen visibles aunque la página hija cargue o falle.
  */
 export default function AppLayout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const closeMobile = () => setMobileOpen(false);
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
+  const drawerContent = (
+    <>
+      <Toolbar />
+      <NavList user={user} onNavigate={closeMobile} />
+    </>
+  );
+
   return (
     <Box sx={{ display: 'flex' }}>
-      <AppBar position="fixed" sx={{ zIndex: (t) => t.zIndex.drawer + 1 }}>
+      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
         <Toolbar>
-          <Typography variant="h6">Finanzas Personales</Typography>
+          <IconButton
+            color="inherit"
+            edge="start"
+            aria-label="Abrir menú"
+            onClick={() => setMobileOpen(true)}
+            sx={{ mr: 1, display: { md: 'none' } }}
+          >
+            <MenuIcon />
+          </IconButton>
+          <Typography variant="h6" noWrap sx={{ flexGrow: 1 }}>Finanzas Personales</Typography>
+          <UserMenu name={user?.name} onProfile={() => navigate('/profile')} onLogout={handleLogout} />
         </Toolbar>
       </AppBar>
 
       <Drawer
-        variant="permanent"
-        sx={{ width: DRAWER_WIDTH, '& .MuiDrawer-paper': { width: DRAWER_WIDTH } }}
+        variant="temporary"
+        open={mobileOpen}
+        onClose={closeMobile}
+        ModalProps={{ keepMounted: true }}
+        sx={{ display: { xs: 'block', md: 'none' }, '& .MuiDrawer-paper': { width: DRAWER_WIDTH } }}
       >
-        <Toolbar />
-        {NAV_SECTIONS.map((section) => (
-          <List key={section.title} subheader={<ListSubheader>{section.title}</ListSubheader>}>
-            {section.items.map(({ to, label, icon: Icon }) => (
-              <ListItemButton key={to} component={NavLink} to={to} end={to === '/'}>
-                <ListItemIcon><Icon /></ListItemIcon>
-                <ListItemText primary={label} />
-              </ListItemButton>
-            ))}
-          </List>
-        ))}
+        {drawerContent}
+      </Drawer>
+      <Drawer
+        variant="permanent"
+        open
+        sx={{
+          display: { xs: 'none', md: 'block' },
+          width: DRAWER_WIDTH,
+          flexShrink: 0,
+          '& .MuiDrawer-paper': { width: DRAWER_WIDTH },
+        }}
+      >
+        {drawerContent}
       </Drawer>
 
-      <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
+      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, md: 3 } }}>
         <Toolbar />
         <Outlet />
       </Box>

@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 /**
- * Retrasa un valor (búsquedas y filtros de movimientos).
- * Responsable: Persona B
- *
- * TODO: useEffect con setTimeout(delay) que actualice el valor y limpie el timer.
+ * Retrasa un valor (búsquedas y filtros de movimientos) para evitar peticiones repetidas.
+ * Responsable: Juan José (Persona B)
  */
-export default function useDebounce(value, _delay = 400) {
-  const [debounced] = useState(value);
+export default function useDebounce(value, delay = 400) {
+  const [debounced, setDebounced] = useState(value);
+
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(id);
+  }, [value, delay]);
+
   return debounced;
 }
