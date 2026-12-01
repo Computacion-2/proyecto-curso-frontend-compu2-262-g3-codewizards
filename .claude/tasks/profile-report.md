@@ -47,6 +47,11 @@
 
 | Tarea | Commit | Archivos | Verificación | Desviaciones |
 |-------|--------|----------|--------------|--------------|
+| T01 | `aec26de` | 1 | lint + build; contrato probado con `curl` como `laura.perez` (`GET /me` 200, `PUT /me` 200 y 400 con `errors`, `PUT /me/settings` 200, `PUT /me/password` con actual incorrecta 400); datos restaurados | Ninguna |
+| T02 | `7cc504f` | 2 | lint + build. Recorrido en navegador **pendiente** (el agente no tiene navegador) | Ninguna |
+| T03 | `a87f1f4` | 2 | lint + build. Recorrido en navegador **pendiente** | Ninguna |
+| T04 | `8313303` | 2 | lint + build; contrato con `curl` en una cuenta registrada para la prueba (`PUT /me/settings`: 404 con programa inexistente, 200 sin programa y moneda `EUR`). Recorrido en navegador **pendiente** | `PreferencesForm` pide los catálogos solo si hay preferencias (el `fetcher` devuelve `[]` sin ellas) |
+| T05 | `42115d2` | 2 | lint + build; contrato con `curl` en la misma cuenta (nueva igual a la actual 400, débil 400, válida 204, login con la anterior 401 y con la nueva 200). Recorrido en navegador **pendiente** | Ninguna |
 
 ## 3. Resultado
 
@@ -58,7 +63,8 @@ Pendiente (se completa en T06).
 
 ## 5. Hallazgos y pendientes
 
--
+- Al probar con `curl` en Windows, un nombre con tilde en el cuerpo del comando llega mal codificado y el backend responde 400 («JSON parse error»); se resolvió enviando el cuerpo desde un archivo UTF-8. No es un fallo del API ni del frontend.
+- Cuenta de prueba registrada en la base en memoria: `prueba.060527@u.icesi.edu.co` (contraseña actual `Nueva12345`). Se pierde al reiniciar el backend.
 
 ## 6. Cambios en la memoria
 
