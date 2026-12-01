@@ -89,7 +89,7 @@ try {
 ## Autorización en la UI
 
 - Rutas protegidas como en el router (`architecture.md#rutas`); el menú (`navItems.js`) declara el mismo `role` o `permission` que su ruta.
-- Botones de escritura (crear, editar, eliminar) solo si `hasPermission(user, FINANCE_WRITE)`; en categorías globales y catálogos, solo si `hasRole(user, ADMIN)`. Se ocultan, no se dejan visibles sin acción.
+- Botones de escritura (crear, editar, eliminar) solo si `hasPermission(user, FINANCE_WRITE)`; las categorías globales y los catálogos los gestiona el ADMIN: `hasRole(user, ADMIN)` y, en categorías, el permiso `CATALOG_ADMIN` (un ADMIN sin `FINANCE_WRITE` solo crea globales). Se ocultan, no se dejan visibles sin acción.
 - Las constantes vienen de `utils/authorities.js` (`ROLES`, `PERMISSIONS`); no se escriben strings como `'ROLE_ADMIN'` en las páginas.
 
 ## Diseño

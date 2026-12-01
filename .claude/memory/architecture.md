@@ -61,17 +61,18 @@ No se agregan dependencias sin que un plan aprobado lo pida y lo justifique.
 |------|--------|------------|
 | `/login`, `/register` | `LoginPage`, `RegisterPage` | Públicas (`AuthLayout`; con sesión activa redirige a `location.state?.from` si existe y, si no, a la ruta de inicio). |
 | `/profile` | `ProfilePage` | Autenticado. |
-| `/`, `/accounts`, `/categories`, `/transactions`, `/recurring`, `/budgets`, `/debts`, `/debts/:debtId`, `/reports` | Finanzas | `FINANCE_READ`. |
+| `/`, `/accounts`, `/transactions`, `/recurring`, `/budgets`, `/debts`, `/debts/:debtId`, `/reports` | Finanzas | `FINANCE_READ`. |
+| `/categories` | Categorías | `FINANCE_READ` o `CATALOG_ADMIN` (el ADMIN gestiona solo las globales). |
 | `/savings-plans`, `/savings-plans/invitations`, `/savings-plans/:planId` | Ahorro | `SAVINGS_MANAGE`. |
 | `/admin/currencies`, `/admin/academic-programs`, `/admin/account-types` | Administración | Rol `ADMIN`. |
 | `/forbidden`, `*` | 403, 404 | Públicas. Botones según la sesión: sin sesión «Iniciar sesión»; con `FINANCE_READ` «Volver al inicio»; sin `FINANCE_READ` «Ir a mi perfil» y «Cerrar sesión». |
 
-**Ruta de inicio** de una sesión: `/` si tiene `FINANCE_READ`; si no, `/profile`. La usan la redirección de `AuthLayout` tras el login o con sesión activa (así el login no navega por su cuenta) y los botones de 403/404. `sin.permisos` ve en `/profile` el aviso «Tu cuenta aún no tiene permisos asignados.». No se recuerda la ruta de origen (`state.from`): tras iniciar sesión siempre se llega a la ruta de inicio (decisión `session-simplify`, 2026-11-27).
+**Ruta de inicio** de una sesión: `/` si tiene `FINANCE_READ`; si es ADMIN sin finanzas, `/admin/currencies`; si no, `/profile`. La usan la redirección de `AuthLayout` tras el login o con sesión activa (así el login no navega por su cuenta) y los botones de 403/404. `sin.permisos` ve en `/profile` el aviso «Tu cuenta aún no tiene permisos asignados.». No se recuerda la ruta de origen (`state.from`): tras iniciar sesión siempre se llega a la ruta de inicio (decisión `session-simplify`, 2026-11-27).
 
 `ProtectedRoute`, como `element` de una ruta sin `path` o con `path` padre:
 
 - Sin sesión válida → `<Navigate to="/login" replace />`.
-- Con sesión pero sin el rol (`roles`, basta uno) o sin los permisos (`permissions`, todos) → `<Navigate to="/forbidden" replace />`.
+- Con sesión pero sin el rol (`roles`, basta uno), sin los permisos (`permissions`, todos) o sin ninguno de los de `anyPermissions` (basta uno) → `<Navigate to="/forbidden" replace />`.
 - Con acceso → `<Outlet />`.
 
 Los wrappers se anidan: el exterior exige sesión y los interiores, rol o permiso.

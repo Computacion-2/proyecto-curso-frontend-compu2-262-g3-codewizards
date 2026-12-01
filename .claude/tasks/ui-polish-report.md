@@ -39,10 +39,10 @@ Nada en código. Este informe y la explicación de estudio.
 
 | Tarea | Commit | Archivos | Verificación | Desviaciones |
 |-------|--------|----------|--------------|--------------|
-| T01 | `2d48b54` | 6 | lint + build; `grep` sin imports de la ruta antigua. Recorrido en navegador **pendiente** (ojo del login, selects del registro y del perfil) | Ninguna |
+| T01 | `2d48b54` | 6 | lint + build; `grep` sin imports de la ruta antigua. Recorrido en navegador: ojo del login y selects del registro **OK** (pasos 3.1 y 3.2, confirmado por la persona); falta el de los selects y la contraseña del perfil (paso 3.5) | Ninguna |
 | T02 | `17b4cb7` | 1 | lint + build. Recorrido en navegador **pendiente** (§12-H) | Ninguna |
-| T03 a T06 | — | — | **Pendientes**: son recorridos manuales en el navegador (§3) | — |
-| T07 | — | — | Depende de los hallazgos | — |
+| T03 a T06 | — | — | T03 parcial (pasos 3.1, 3.2, 3.5 a 3.7, perfil, confirmados); T04, T05 y T06 **omitidos por tiempo** (decisión de la persona, 2026-12-01) | Recorridos no hechos |
+| T07 | ver `git log` | 14 | Hallazgo #1 corregido (ver «Corrección del hallazgo #1»); lint + build; contrato con `curl` como ADMIN | Hecho sin SDD (decisión de la persona) |
 | T08 | — | — | Parte estática hecha (§4); falta la parte que depende del recorrido | — |
 
 ## 3. Tabla de pasos del recorrido
@@ -53,17 +53,17 @@ Una sola persona recorre (C-05). Antes de empezar: reiniciar el backend (base re
 
 | Paso | Usuario | Pantalla y acción | Resultado esperado | Cubre | Estado |
 |------|---------|-------------------|--------------------|-------|--------|
-| 3.1 | visitante | `/login`: ojo de la contraseña; credenciales inválidas | muestra y oculta el texto; error «Credenciales inválidas.» | CA-07, T01 | pendiente |
-| 3.2 | visitante | `/register`: selects de programa y moneda; registrar una cuenta | opciones cargadas; «Cuenta creada. Ya puedes iniciar sesión.» | T01 | pendiente |
+| 3.1 | visitante | `/login`: ojo de la contraseña; credenciales inválidas | muestra y oculta el texto; error «Credenciales inválidas.» | CA-07, T01 | OK |
+| 3.2 | visitante | `/register`: selects de programa y moneda; registrar una cuenta | opciones cargadas; «Cuenta creada. Ya puedes iniciar sesión.» | T01 | OK |
 | 3.3 | visitante | abrir `/profile` y `/accounts` | `/login` | CA-26 | pendiente |
 | 3.4 | `laura.perez` | `session-simplify`: login, logout, volver a una ruta privada | entra, sale, `/login` | CA-24, CA-29 | pendiente |
 | 3.5 | `laura.perez` | `/profile`: resumen, editar nombre (restaurar), preferencias con la nota de COP, contraseña con la cuenta de prueba | plan de `profile` §12, pasos 1 a 19 | CA-28, T02 | pendiente |
-| 3.6 | `sin.permisos` | iniciar sesión | `/profile` con «Tu cuenta aún no tiene permisos asignados.»; menú solo «Perfil» | CA-16 | pendiente |
-| 3.7 | `sin.permisos` | URLs `/`, `/accounts`, `/savings-plans`, `/admin/currencies` | 403 con «Ir a mi perfil» y «Cerrar sesión» | CA-17 | pendiente |
+| 3.6 | `sin.permisos` | iniciar sesión | `/profile` con «Tu cuenta aún no tiene permisos asignados.»; menú solo «Perfil» | CA-16 | OK |
+| 3.7 | `sin.permisos` | URLs `/`, `/accounts`, `/savings-plans`, `/admin/currencies` | 403 con «Ir a mi perfil» y «Cerrar sesión» | CA-17 | OK |
 | 3.8 | cualquiera | URL inexistente | 404 con los botones de la sesión | CA-18 | pendiente |
-| 3.9 | `admin.sistema` | menú y `/profile` | «Administración» y «Perfil»; «Sin definir» y tarjeta sin formulario ni nota | CA-19, CA-20 | pendiente |
+| 3.9 | `admin.sistema` | menú y `/profile` | «Administración» y «Perfil»; «Sin definir» y tarjeta sin formulario ni nota | CA-19, CA-20 | Hallazgo #1 (el aviso de «sin permisos» aparece para el ADMIN) |
 | 3.10 | `admin.sistema` | `/admin/currencies`, `/admin/academic-programs`, `/admin/account-types` | `admin-catalogs` §12: listar, crear, editar y eliminar | CA-28 | pendiente |
-| 3.11 | `admin.sistema` | anotar qué pantallas de finanzas ve hoy | lista en «Hallazgos» (se espera al backend, C-01) | CA-22 | pendiente |
+| 3.11 | `admin.sistema` | anotar qué pantallas de finanzas ve hoy | lista en «Hallazgos» (se espera al backend, C-01) | CA-22 | Ver hallazgo #1: el backend ya quitó `FINANCE_*` y `SAVINGS_MANAGE` al ADMIN (token con `CATALOG_ADMIN`) |
 | 3.12 | `laura.perez` | URL `/admin/currencies` | `/forbidden`; el menú no muestra «Administración» | CA-21 | pendiente |
 | 3.13 | `laura.perez` | borrar el token y pulsar una acción | `/login?expired=1` con el aviso | CA-23 | pendiente |
 | 3.14 | `laura.perez` | apagar el backend, recargar una pantalla con datos, encenderlo y «Reintentar» | «No se pudo conectar con el servidor.»; el reintento carga | CA-25 | pendiente |
@@ -136,6 +136,21 @@ Ninguno todavía. Se anotan aquí durante el recorrido con: pantalla, usuario, p
 
 | # | Pantalla | Usuario | Paso | Gravedad | Descripción | Feature de origen | Estado |
 |---|----------|---------|------|----------|-------------|-------------------|--------|
+| 1 | `/profile` | `admin.sistema` | 3.9 | importante | El ADMIN ve «Tu cuenta aún no tiene permisos asignados.». Causa: el backend (otro agente, 2026-12-01) ya le quitó `FINANCE_*` y `SAVINGS_MANAGE` y le dio `CATALOG_ADMIN` (comprobado en su token: `CATALOG_ADMIN`, `PERMISSIONS_WRITE`, `ROLES_*`, `USER_*`, `ROLE_ADMIN`). El aviso se decide con «no tiene `FINANCE_READ`», así que lo muestra por error. Efectos relacionados que habría que revisar: `getHomeRoute` lo manda a `/profile` en vez de a administración; «Categorías» no aparece en el menú ni la ruta lo deja pasar aunque tiene `CATALOG_ADMIN`. | `profile`, `front-foundation` (`homeRoute`, `navItems`, `router`) | corregido (2026-12-01, sin SDD por decisión de la persona; ver abajo) |
+
+### Corrección del hallazgo #1
+
+Cambios hechos tras confirmar con `curl` que el backend ya acepta `CATALOG_ADMIN` (`GET /categories` 200, `GET /account-types` 200, `POST /categories` global 201, `POST` propia 403, `GET /accounts` y `/debts` 403 para el ADMIN):
+
+- `utils/authorities.js`: permiso `CATALOG_ADMIN`.
+- `utils/homeRoute.js`: un ADMIN sin `FINANCE_READ` entra por `/admin/currencies`.
+- `pages/profile/ProfilePage.jsx`: el aviso «Tu cuenta aún no tiene permisos asignados.» no sale para un ADMIN.
+- `pages/errors/components/ErrorPageContent.jsx`: el ADMIN ve «Volver al inicio» (su ruta de inicio) y no «Ir a mi perfil».
+- `router/ProtectedRoute.jsx` (nueva prop `anyPermissions`), `router/router.jsx` y `layouts/navItems.js` + `NavList.jsx`: «Categorías» se abre y se ve con `FINANCE_READ` o `CATALOG_ADMIN`.
+- `pages/categories/CategoriesPage.jsx` y `CategoryFormDialog.jsx`: un ADMIN sin `FINANCE_WRITE` solo ve y crea categorías globales (sin casilla «global», porque toda categoría nueva lo es).
+- `memory/architecture.md`, `prd.md` y `conventions.md` actualizados.
+
+Verificación: lint 0/0 y build OK. **Sin recorrido en navegador**: la persona decidió omitir los recorridos por tiempo (2026-12-01).
 
 ## 6. Resultado
 
