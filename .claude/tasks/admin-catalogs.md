@@ -11,11 +11,11 @@
 
 ## Progreso
 
-- [ ] T01 — Servicio de catálogos (escritura)
-- [ ] T02 — `CatalogManager` y las tres páginas: listado
-- [ ] T03 — Crear (`CatalogFormDialog`)
-- [ ] T04 — Editar
-- [ ] T05 — Eliminar
+- [x] T01 — Servicio de catálogos (escritura)
+- [x] T02 — `CatalogManager` y las tres páginas: listado
+- [x] T03 — Crear (`CatalogFormDialog`)
+- [x] T04 — Editar
+- [x] T05 — Eliminar
 - [ ] T06 — Verificación final y cierre documental
 
 Todas dependen de la anterior; no hay tareas paralelas. Antes de empezar: `git switch dev && git switch -c feature/front-admin-catalogs`.

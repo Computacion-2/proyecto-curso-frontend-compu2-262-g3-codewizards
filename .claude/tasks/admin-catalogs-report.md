@@ -48,19 +48,43 @@
 
 | Tarea | Commit | Archivos | Verificación | Desviaciones |
 |-------|--------|----------|--------------|--------------|
+| T01 | `9ad536c` | 1 | lint + build; contrato probado con `curl` como `admin.sistema` contra el backend `dev` (H2 en memoria): `GET /account-types` 200; `POST /currencies` 201 con `code` en mayúsculas; duplicado 409; cuerpo inválido 400 con `errors` por `code`, `name` y `symbol`; `PUT` 200; `DELETE COP` 409 («moneda por defecto»); `DELETE XYZ` 204 (limpieza) | Ninguna |
+| T02 | `0160f4a` | 4 | lint + build; recorrido en navegador confirmado por la persona (CA-01 a CA-03, CA-21) | Ninguna |
+| T03 | `adab9dc` | 5 | lint + build. recorrido en navegador confirmado por la persona | Ninguna |
+| T04 | `3538e02` | 5 | lint + build. recorrido en navegador confirmado por la persona | Ninguna |
+| T05 | `8d644d3` | 4 | lint + build; contrato de programas y tipos probado con `curl` (crear 201, duplicado 409, `PUT` 200, borrar en uso 409, borrar 204, borrar de nuevo 404). recorrido en navegador confirmado por la persona | `complexity` de `CatalogManager` pasó de 10: se extrajeron `getNewLabel` y `getDeleteMessage` |
 
 ## 3. Resultado
 
-Pendiente (se completa en T06).
+| Verificación | Resultado |
+|--------------|-----------|
+| `npm run lint` | 0 errores, 0 warnings (2026-11-30, tras T05) |
+| `npm run build` | OK (solo el aviso de tamaño del bundle, anterior a este feature) |
+| Recorrido con USER (`laura.perez`) | `/admin/currencies` redirige a `/forbidden` (T02, confirmado por la persona) |
+| Recorrido con ADMIN | Listado, crear, editar y eliminar confirmados en navegador por la persona (T02 a T05) |
+| Recorrido con `sin.permisos` | **Pendiente** (plan §12, paso 20) |
+| Errores del API en pantalla (400/403/404/409) | 400 y 409 por `curl` (contrato) y en navegador por la persona; 403 y 404 **pendientes** (pasos 18 y 21) |
+| Requisito 8 (diseño) | **Pendiente**: vista a 375 px (paso 22) |
+| Sesión vencida a mitad de una acción | **Pendiente** (paso 21) |
 
 ## 4. Trazabilidad final
 
-Pendiente (se completa en T06).
+| HU / RN | Página / componente | Endpoint(s) | Paso de verificación |
+|---------|---------------------|-------------|----------------------|
+| HU-01 Ver | `CatalogManager` + tres páginas | `GET /public/currencies`, `GET /public/academic-programs`, `GET /account-types` | §12 pasos 1 a 3 |
+| HU-02 Crear | `CatalogFormDialog` | `POST /currencies`, `/academic-programs`, `/account-types` | pasos 4 a 7, 9, 10 |
+| HU-03 Editar | `CatalogFormDialog` (`readOnlyOnEdit`) | `PUT /currencies/{code}`, `/academic-programs/{id}`, `/account-types/{id}` | pasos 8 a 10 |
+| HU-04 Eliminar | `CatalogManager` + `ConfirmDialog` | `DELETE` de los tres | pasos 11 a 18 |
+| HU-05 Solo ADMIN | `ProtectedRoute` (ya existente) | — | pasos 19 y 20 |
+| RN-01 a RN-03 | validación y conflictos del backend, mostrados con `detail` | — | pasos 5 a 7, 11 a 13 |
+| RN-05 | `ConfirmDialog` | — | pasos 11, 14 |
 
 ## 5. Hallazgos y pendientes
 
-- 
+- Falta el recorrido manual de los pasos 18 (dos pestañas), 20 (`sin.permisos`), 21 (token vencido) y 22 (375 px) para pasar spec, plan y tareas a `Implementado`.
+- Al probar con `curl` el backend se levantó con `mvnw spring-boot:run` (H2 en memoria): la base se reinicia con el backend, no quedaron datos de prueba.
+- Tras un cambio de `CONFIG` en una página, Vite puede dejar la configuración anterior en memoria hasta una recarga completa (pasó con `getName`); no es un fallo del código.
 
 ## 6. Cambios en la memoria
 
-- 
+- Ninguno. `AGENTS.md` actualizado: fila `admin-catalogs` separada de `profile`.
