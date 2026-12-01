@@ -1,13 +1,27 @@
-// eslint-disable-next-line no-unused-vars -- se elimina al implementar el primer método
 import { api } from '../api/axiosClient';
 
-/**
- * Movimientos
- * Responsable: Persona B
- *
- * Endpoints (base: VITE_API_URL = .../finanzas-personales/rest):
- *   GET|POST /transactions   (filtros: accountId, categoryId, type, from, to + page, size)
- *   GET|PUT|DELETE /transactions/{id}
- *
- * TODO: una función async por endpoint que devuelva res.data.
- */
+// Responsable: Persona B.
+export async function getAll(params) {
+  const res = await api.get('/transactions', { params });
+  return res.data;
+}
+
+export async function getById(id) {
+  const res = await api.get(`/transactions/${id}`);
+  return res.data;
+}
+
+export async function create(body) {
+  const res = await api.post('/transactions', body);
+  return res.data;
+}
+
+export async function update(id, body) {
+  const res = await api.put(`/transactions/${id}`, body);
+  return res.data;
+}
+
+export async function remove(id) {
+  const res = await api.delete(`/transactions/${id}`);
+  return res.data;
+}

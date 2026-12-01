@@ -1,0 +1,10 @@
+# Plan de movimientos y recurrentes
+
+Estado: Aprobado. Responsable: Persona B. Base: feature/front-accounts-categories.
+
+1. Completar transactionService.js y recurringService.js sobre la instancia Axios existente. Usar GET/POST en /transactions y /recurring-transactions, GET/PUT/DELETE por ID y POST /recurring-transactions/{id}/confirm.
+2. En /transactions, consultar con accountId, categoryId, type (I/G), from, to, page, size y sort. Aplicar useDebounce al filtro de fechas, volver a la primera página al cambiar filtros y leer content y page.totalElements de la respuesta. Reusar DataTable, MoneyText y los catálogos de cuenta y categoría. Leer el tipo desde la categoría porque TransactionResponse no trae type.
+3. En el diálogo de movimiento usar financialAccountId, categoryId, amount, date, description y receiptImage. Fecha inicial de Bogotá. Mantener el diálogo abierto al recibir errores. Usar FormDialog y useForm para ProblemDetail y ConfirmDialog para borrar. Recargar tras cambios y retroceder una página si se elimina su última fila.
+4. En /recurring, consultar por status (A/S/B), mostrar frequency y nextDate y reusar los códigos del dominio. Formulario con financialAccountId, categoryId, name, description, amount, frequency, cutoffDate y nextDate, más status solo en edición. Fecha de corte y próxima fecha obligatorias, prellenadas con hoy en Bogotá al crear. Confirmación para recurrentes activos con amount, date, occurrence, description y receiptImage. Proponer la próxima fecha del recurrente como occurrence y dejar al servidor validarla.
+5. Mantener las rutas y el guard FINANCE_READ existentes. Ocultar mutaciones sin FINANCE_WRITE. Manejar 400 por campo o aviso, 403 como permiso, 404 recargando la lista y 409 con el detalle del servidor.
+6. Verificar con lint y build. En navegador con datos dev, crear, editar, filtrar y borrar un movimiento; comprobar paginación y rangos inválidos; crear, editar y confirmar un recurrente, comprobar el movimiento generado y el conflicto de confirmación repetida. Comprobar acceso con usuario sin permisos y vista móvil.
