@@ -19,6 +19,9 @@ import FinanceActions from '../transactions/components/FinanceActions';
 import BudgetDialogs from './components/BudgetDialogs';
 import BudgetPeriod from './components/BudgetPeriod';
 
+const EMPTY = [];
+const MIN_YEAR = 1000;
+const MAX_YEAR = 9999;
 const budgetId = (row) => row.budgetId;
 
 function Progress({ row }) {
@@ -53,12 +56,12 @@ function columnsFor(open) {
 }
 
 function allowedYear(value) {
-  return Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 9999;
+  return Number.isInteger(Number(value)) && Number(value) >= MIN_YEAR && Number(value) <= MAX_YEAR;
 }
 
 function Results({ valid, list, columns }) {
   if (!valid) {
-    return <Alert severity="warning">Ingresa un año válido.</Alert>;
+    return <Alert severity="warning">Ingresa un año válido (4 dígitos).</Alert>;
   }
   if (list.error) {
     return <ErrorAlert error={list.error} onRetry={list.reload} />;
@@ -109,7 +112,7 @@ export default function BudgetsPage() {
       <BudgetPeriod month={month} year={year} onMonthChange={setMonth} onYearChange={setYear} />
       <ErrorAlert error={catalog.error} onRetry={catalog.reload} />
       <Results valid={allowedYear(year)} list={list} columns={columnsFor(canWrite && !periodPending ? open : null)} />
-      {dialog ? <BudgetDialogs dialog={dialog} period={period} categories={catalog.data ?? []}
+      {dialog ? <BudgetDialogs dialog={dialog} period={period} categories={catalog.data ?? EMPTY}
         onClose={close} onChanged={changed} /> : null}
     </Stack>
   );

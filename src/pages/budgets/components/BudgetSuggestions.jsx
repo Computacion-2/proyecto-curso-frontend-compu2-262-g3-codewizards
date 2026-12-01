@@ -19,7 +19,7 @@ function SuggestionForm({ rows, period, onClose, onSaved }) {
   function save(edited) {
     const items = rows.map((row, index) => ({
       categoryId: row.categoryId,
-      capAmount: Number(edited[fieldName(index)]) || null,
+      capAmount: edited[fieldName(index)] === '' ? null : Number(edited[fieldName(index)]),
     }));
     return budgets.confirmSuggestions({ ...period, items });
   }

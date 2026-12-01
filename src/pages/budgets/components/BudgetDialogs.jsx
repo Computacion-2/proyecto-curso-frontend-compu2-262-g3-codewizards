@@ -7,7 +7,7 @@ import BudgetSuggestions from './BudgetSuggestions';
 const CAP_FIELD = { name: 'capAmount', label: 'Tope', type: 'number', required: true };
 
 function saveBudget(row, values, period) {
-  const capAmount = Number(values.capAmount) || null;
+  const capAmount = values.capAmount === '' ? null : Number(values.capAmount);
   if (row) {
     return budgets.update(row.budgetId, { capAmount });
   }

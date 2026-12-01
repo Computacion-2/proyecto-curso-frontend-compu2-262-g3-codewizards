@@ -14,7 +14,7 @@ export default function BudgetPeriod({ month, year, onMonthChange, onYearChange 
       </TextField>
       <TextField label="Año" type="number" size="small" value={year}
         onChange={(event) => onYearChange(event.target.value)}
-        slotProps={{ htmlInput: { min: 1, max: 9999, step: 1 } }} />
+        slotProps={{ htmlInput: { min: 1000, max: 9999, step: 1 } }} />
     </Stack>
   );
 }
