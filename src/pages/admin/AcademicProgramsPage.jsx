@@ -1,12 +1,16 @@
-import { getPublicAcademicPrograms } from '../../services/catalogService';
+import { createAcademicProgram, getPublicAcademicPrograms } from '../../services/catalogService';
 import CatalogManager from './components/CatalogManager';
 
 const CONFIG = {
   title: 'Programas académicos',
   subtitle: 'Programas que las personas pueden elegir al registrarse y en su perfil',
+  noun: 'Programa',
   nounLower: 'programa',
+  feminine: false,
+  fields: [{ name: 'name', label: 'Nombre', maxLength: 100 }],
   columns: [{ field: 'name', header: 'Nombre' }],
   getAll: getPublicAcademicPrograms,
+  create: createAcademicProgram,
   getKey: (row) => row.id,
 };
 
