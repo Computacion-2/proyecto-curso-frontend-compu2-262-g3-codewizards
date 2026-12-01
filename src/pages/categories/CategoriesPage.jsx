@@ -81,7 +81,7 @@ function applyCategoryFilters(categories, scope, typeFilter) {
 }
 
 function renderCategoriesBody({
-  categories, loading, error, reload, scope, typeFilter, onScopeChange, onTypeChange, columns, createButton,
+  categories, loading, error, reload, scope, typeFilter, onScopeChange, onTypeChange, columns, createButton, globalOnly,
 }) {
   if (error) {
     return <ErrorAlert error={error} onRetry={reload} />;
@@ -96,6 +96,7 @@ function renderCategoriesBody({
         type={typeFilter}
         onScopeChange={onScopeChange}
         onTypeChange={onTypeChange}
+        globalOnly={globalOnly}
       />
       <DataTable
         columns={columns}
@@ -114,8 +115,11 @@ function renderCategoriesBody({
 export default function CategoriesPage() {
   const { user } = useAuth();
   const { notify } = useNotification();
-  const canWrite = hasPermission(user, PERMISSIONS.FINANCE_WRITE);
   const isAdmin = hasRole(user, ROLES.ADMIN);
+  const canWriteOwn = hasPermission(user, PERMISSIONS.FINANCE_WRITE);
+  // Un ADMIN sin FINANCE_WRITE (CATALOG_ADMIN) solo gestiona categorías globales; el backend rechaza las propias.
+  const globalOnly = isAdmin && !canWriteOwn;
+  const canWrite = canWriteOwn || hasPermission(user, PERMISSIONS.CATALOG_ADMIN);
 
   const [scope, setScope] = useState('all');
   const [typeFilter, setTypeFilter] = useState('');
@@ -158,7 +162,7 @@ export default function CategoriesPage() {
     <>
       <PageHeader
         title="Categorías"
-        subtitle="Categorías globales y propias para clasificar tus movimientos"
+        subtitle={globalOnly ? 'Categorías globales del sistema' : 'Categorías globales y propias para clasificar tus movimientos'}
         actions={createButton}
       />
 
@@ -167,7 +171,9 @@ export default function CategoriesPage() {
         loading,
         error,
         reload,
-        scope,
+        // Un ADMIN sin FINANCE_WRITE no tiene categorías propias: solo se muestran las globales.
+        scope: globalOnly ? 'global' : scope,
+        globalOnly,
         typeFilter,
         onScopeChange: setScope,
         onTypeChange: setTypeFilter,
@@ -179,6 +185,7 @@ export default function CategoriesPage() {
         <CategoryFormDialog
           category={formCategory}
           isAdmin={isAdmin}
+          globalOnly={globalOnly}
           onClose={() => setFormCategory(undefined)}
           onSaved={handleSaved}
         />

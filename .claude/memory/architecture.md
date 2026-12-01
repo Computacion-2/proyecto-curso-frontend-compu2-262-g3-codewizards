@@ -1,6 +1,6 @@
 # Arquitectura (Frontend)
 
-> Las secciones marcadas **(objetivo)** describen cómo debe quedar el sistema y todavía existen solo como stub (`TODO` en el archivo). Las completa el feature indicado. Al implementarlas, quita la marca.
+> Todo lo descrito aquí ya está implementado en `dev`. Si una sección futura describe algo que aún no existe, márcala con **(objetivo)** y quita la marca al implementarla.
 
 ## Vista general
 
@@ -52,8 +52,8 @@ No se agregan dependencias sin que un plan aprobado lo pida y lo justifique.
 | `components/` | Componentes reutilizables de presentación (`DataTable`, `FormDialog`, `ConfirmDialog`, `StatCard`, `MoneyText`, …). | No llaman servicios ni leen contextos de dominio; todo entra por props. Solo se suben aquí si los usan ≥ 2 features. | `ui-kit`, `data-display`, `front-foundation` |
 | `pages/<feature>/` | `<Nombre>Page.jsx` (una por ruta) y, si hace falta, `components/` propios de esa página (`AccountForm.jsx`). | La página orquesta: datos, acciones, permisos y navegación. | cada feature |
 | `theme/theme.js` | `createTheme`: paleta, tipografía, `shape` y overrides. | Única fuente de colores. | `front-foundation` |
-| `utils/` | `session` (token), `authorities` (`hasRole`, `hasPermission`), `homeRoute` (`getHomeRoute`: ruta de inicio de una sesión, regla única que reutiliza el login), `apiError` (lectura de `ProblemDetail`), `format` (dinero y fechas). | Funciones puras, sin React. | varios **(objetivo: solo `format`)** |
-| `constants/` | `domainCodes.js`: códigos del dominio → etiqueta en español y color. | Los códigos no se escriben sueltos en las páginas. | `data-display` **(objetivo: solo `CATEGORY_TYPES`)** |
+| `utils/` | `session` (token), `authorities` (`hasRole`, `hasPermission`), `homeRoute` (`getHomeRoute`: ruta de inicio de una sesión, regla única que reutiliza el login), `apiError` (lectura de `ProblemDetail`), `format` (dinero y fechas). | Funciones puras, sin React. | varios |
+| `constants/` | `domainCodes.js`: códigos del dominio → etiqueta en español y color. | Los códigos no se escriben sueltos en las páginas. | `data-display` |
 
 ## Rutas
 
@@ -61,17 +61,18 @@ No se agregan dependencias sin que un plan aprobado lo pida y lo justifique.
 |------|--------|------------|
 | `/login`, `/register` | `LoginPage`, `RegisterPage` | Públicas (`AuthLayout`; con sesión activa redirige a `location.state?.from` si existe y, si no, a la ruta de inicio). |
 | `/profile` | `ProfilePage` | Autenticado. |
-| `/`, `/accounts`, `/categories`, `/transactions`, `/recurring`, `/budgets`, `/debts`, `/debts/:debtId`, `/reports` | Finanzas | `FINANCE_READ`. |
+| `/`, `/accounts`, `/transactions`, `/recurring`, `/budgets`, `/debts`, `/debts/:debtId`, `/reports` | Finanzas | `FINANCE_READ`. |
+| `/categories` | Categorías | `FINANCE_READ` o `CATALOG_ADMIN` (el ADMIN gestiona solo las globales). |
 | `/savings-plans`, `/savings-plans/invitations`, `/savings-plans/:planId` | Ahorro | `SAVINGS_MANAGE`. |
 | `/admin/currencies`, `/admin/academic-programs`, `/admin/account-types` | Administración | Rol `ADMIN`. |
 | `/forbidden`, `*` | 403, 404 | Públicas. Botones según la sesión: sin sesión «Iniciar sesión»; con `FINANCE_READ` «Volver al inicio»; sin `FINANCE_READ` «Ir a mi perfil» y «Cerrar sesión». |
 
-**Ruta de inicio** de una sesión: `/` si tiene `FINANCE_READ`; si no, `/profile`. La usan la redirección de `AuthLayout` tras el login o con sesión activa (así el login no navega por su cuenta) y los botones de 403/404. `sin.permisos` ve en `/profile` el aviso «Tu cuenta aún no tiene permisos asignados.». No se recuerda la ruta de origen (`state.from`): tras iniciar sesión siempre se llega a la ruta de inicio (decisión `session-simplify`, 2026-11-27).
+**Ruta de inicio** de una sesión: `/` si tiene `FINANCE_READ`; si es ADMIN sin finanzas, `/admin/currencies`; si no, `/profile`. La usan la redirección de `AuthLayout` tras el login o con sesión activa (así el login no navega por su cuenta) y los botones de 403/404. `sin.permisos` ve en `/profile` el aviso «Tu cuenta aún no tiene permisos asignados.». No se recuerda la ruta de origen (`state.from`): tras iniciar sesión siempre se llega a la ruta de inicio (decisión `session-simplify`, 2026-11-27).
 
 `ProtectedRoute`, como `element` de una ruta sin `path` o con `path` padre:
 
 - Sin sesión válida → `<Navigate to="/login" replace />`.
-- Con sesión pero sin el rol (`roles`, basta uno) o sin los permisos (`permissions`, todos) → `<Navigate to="/forbidden" replace />`.
+- Con sesión pero sin el rol (`roles`, basta uno), sin los permisos (`permissions`, todos) o sin ninguno de los de `anyPermissions` (basta uno) → `<Navigate to="/forbidden" replace />`.
 - Con acceso → `<Outlet />`.
 
 Los wrappers se anidan: el exterior exige sesión y los interiores, rol o permiso.

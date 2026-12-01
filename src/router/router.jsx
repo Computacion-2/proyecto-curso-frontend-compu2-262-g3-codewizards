@@ -24,7 +24,7 @@ import AccountTypesPage from '../pages/admin/AccountTypesPage';
 import ForbiddenPage from '../pages/errors/ForbiddenPage';
 import NotFoundPage from '../pages/errors/NotFoundPage';
 
-const { FINANCE_READ, SAVINGS_MANAGE } = PERMISSIONS;
+const { FINANCE_READ, SAVINGS_MANAGE, CATALOG_ADMIN } = PERMISSIONS;
 
 export const router = createBrowserRouter([
   // Públicas
@@ -52,7 +52,6 @@ export const router = createBrowserRouter([
             children: [
               { index: true, Component: DashboardPage },
               { path: 'accounts', Component: AccountsPage },
-              { path: 'categories', Component: CategoriesPage },
               { path: 'transactions', Component: TransactionsPage },
               { path: 'recurring', Component: RecurringPage },
               { path: 'budgets', Component: BudgetsPage },
@@ -60,6 +59,12 @@ export const router = createBrowserRouter([
               { path: 'debts/:debtId', Component: DebtDetailPage },
               { path: 'reports', Component: ReportsPage },
             ],
+          },
+
+          // Categorías: FINANCE_READ (usuarios) o CATALOG_ADMIN (el ADMIN gestiona las globales)
+          {
+            element: <ProtectedRoute anyPermissions={[FINANCE_READ, CATALOG_ADMIN]} />,
+            children: [{ path: 'categories', Component: CategoriesPage }],
           },
 
           // Planes de ahorro (SAVINGS_MANAGE)

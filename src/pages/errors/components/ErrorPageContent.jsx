@@ -2,15 +2,15 @@ import { Link, useNavigate } from 'react-router';
 import { Box, Button, Stack, Typography } from '@mui/material';
 
 import useAuth from '../../../hooks/useAuth';
-import { PERMISSIONS, hasPermission } from '../../../utils/authorities';
+import { PERMISSIONS, ROLES, hasPermission, hasRole } from '../../../utils/authorities';
 import { getHomeRoute } from '../../../utils/homeRoute';
 
 /**
  * Contenido común de las páginas 403 y 404 (públicas, fuera de AppLayout). Los botones dependen de la sesión
  * para no crear bucles:
  *   - sin sesión → «Iniciar sesión» (/login);
- *   - con sesión y FINANCE_READ → «Volver al inicio» (/);
- *   - con sesión sin FINANCE_READ → «Ir a mi perfil» (/profile) y «Cerrar sesión».
+ *   - con sesión y FINANCE_READ, o ADMIN → «Volver al inicio» (su ruta de inicio);
+ *   - con sesión sin FINANCE_READ y sin rol ADMIN → «Ir a mi perfil» (/profile) y «Cerrar sesión».
  * Responsable: Jhostin (Persona A)
  * Props: code (p. ej. «404»), message.
  */
@@ -26,7 +26,7 @@ export default function ErrorPageContent({ code, message }) {
   let actions;
   if (!isAuthenticated) {
     actions = <Button variant="contained" component={Link} to="/login">Iniciar sesión</Button>;
-  } else if (hasPermission(user, PERMISSIONS.FINANCE_READ)) {
+  } else if (hasPermission(user, PERMISSIONS.FINANCE_READ) || hasRole(user, ROLES.ADMIN)) {
     actions = <Button variant="contained" component={Link} to={getHomeRoute(user)}>Volver al inicio</Button>;
   } else {
     actions = (

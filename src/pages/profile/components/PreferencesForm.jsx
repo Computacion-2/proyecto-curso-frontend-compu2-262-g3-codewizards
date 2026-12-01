@@ -8,11 +8,14 @@ import useNotification from '../../../hooks/useNotification';
 import * as catalogService from '../../../services/catalogService';
 import * as profileService from '../../../services/profileService';
 import { getErrorMessage, getFieldErrors } from '../../../utils/apiError';
-import CatalogSelect from '../../auth/components/CatalogSelect';
+import CatalogSelect from '../../../components/CatalogSelect';
 
 const toProgramOption = (program) => ({ value: String(program.id), label: program.name });
 const toCurrencyOption = (currency) => ({ value: currency.code, label: `${currency.name} (${currency.symbol})` });
 const NO_PREFERENCES = 'Tu cuenta no tiene preferencias de moneda ni de programa.';
+// El backend guarda solo números y no convierte entre monedas: la moneda elegida no cambia los montos.
+const CURRENCY_NOTE =
+  'Los montos de la aplicación se muestran siempre en pesos colombianos (COP); la moneda elegida es informativa.';
 
 /** Body con exactamente los campos de SettingsRequest; sin programa elegido se envía `null` (lo quita). */
 function toBody(values) {
@@ -103,6 +106,7 @@ export default function PreferencesForm({ profile, onSaved }) {
                 toOption={toProgramOption}
                 noneLabel="Sin programa"
               />
+              <Typography variant="body2" color="text.secondary">{CURRENCY_NOTE}</Typography>
               <LoadingButton
                 type="submit"
                 variant="contained"

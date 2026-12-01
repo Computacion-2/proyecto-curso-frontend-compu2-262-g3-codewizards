@@ -5,7 +5,7 @@ import { Alert, Link, Stack, TextField, Typography } from '@mui/material';
 import LoadingButton from '../../components/LoadingButton';
 import useAuth from '../../hooks/useAuth';
 import { getErrorMessage, getFieldErrors } from '../../utils/apiError';
-import PasswordField from './components/PasswordField';
+import PasswordField from '../../components/PasswordField';
 
 // Mismos mensajes que el backend (auth-jwt, LoginRequest).
 const REQUIRED_EMAIL = 'El correo es obligatorio.';

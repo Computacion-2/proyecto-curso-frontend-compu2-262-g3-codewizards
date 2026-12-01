@@ -6,7 +6,7 @@ import useForm from '../../../hooks/useForm';
 import useNotification from '../../../hooks/useNotification';
 import * as profileService from '../../../services/profileService';
 import { getErrorMessage, getFieldErrors } from '../../../utils/apiError';
-import PasswordField from '../../auth/components/PasswordField';
+import PasswordField from '../../../components/PasswordField';
 
 const INITIAL_VALUES = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
