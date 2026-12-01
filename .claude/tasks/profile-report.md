@@ -1,0 +1,65 @@
+# Informe de implementación: Perfil propio
+
+| Campo | Valor |
+|-------|-------|
+| Slug | `profile` |
+| Rama | `feature/front-profile` |
+| Fecha de inicio | 2026-12-01 |
+
+## 1. Análisis de reutilización
+
+### Se reutiliza tal cual
+
+| Elemento | Ubicación | Para qué |
+|----------|-----------|----------|
+| `useFetch`, `useForm`, `useAuth`, `useNotification` | `src/hooks/` | carga del perfil y de los catálogos, formularios, aviso de «sin permisos», notificaciones |
+| `PageHeader`, `ErrorAlert`, `LoadingButton` | `src/components/` | título, error de carga con «Reintentar», botones con carga |
+| `CatalogSelect`, `PasswordField` | `src/pages/auth/components/` | selects de moneda y programa; campos de contraseña (ya los usa el registro) |
+| `getPublicCurrencies`, `getPublicAcademicPrograms` | `src/services/catalogService.js` | opciones de los selects |
+| `getErrorMessage`, `getFieldErrors` | `src/utils/apiError.js` | errores del `ProblemDetail` |
+| `hasPermission`, `PERMISSIONS` | `src/utils/authorities.js` | saber si la sesión tiene `FINANCE_READ` |
+| `formatDate` | `src/utils/format.js` | fecha de registro |
+| Patrón de `RegisterPage` y `DebtFormDialog` | `src/pages/auth/`, `src/pages/debts/components/` | `try/catch` en el manejador, errores por campo y `Alert` |
+
+### Se extiende
+
+| Elemento | Ubicación | Cambio necesario |
+|----------|-----------|------------------|
+| `profileService` | `src/services/profileService.js` | de stub a 4 funciones (T01) |
+| `ProfilePage` | `src/pages/profile/ProfilePage.jsx` | de stub a página con resumen y tres tarjetas |
+
+### Se crea nuevo (y por qué no existía nada reutilizable)
+
+| Elemento | Motivo |
+|----------|--------|
+| `ProfileSummary`, `ProfileDataForm`, `PreferencesForm`, `PasswordForm` | Piezas propias de la pantalla; un formulario por endpoint evita una página de más de 250 líneas. |
+
+### Contradicciones entre el código, la memoria y el backend
+
+- Ninguna. Contrato comprobado con el backend `dev` al planear (`GET /me` de `laura.perez` y `admin.sistema`; `PUT /me/settings` como ADMIN → 400).
+- `conventions.md` dice que los montos usan la moneda de preferencias «cuando exista `profile`»; por C-03 sigue siendo `COP`. Se propone ajustar la frase en `ui-polish`.
+
+### Impacto en el plan
+
+- Ninguno.
+
+## 2. Bitácora
+
+| Tarea | Commit | Archivos | Verificación | Desviaciones |
+|-------|--------|----------|--------------|--------------|
+
+## 3. Resultado
+
+Pendiente (se completa en T06).
+
+## 4. Trazabilidad final
+
+Pendiente (se completa en T06).
+
+## 5. Hallazgos y pendientes
+
+-
+
+## 6. Cambios en la memoria
+
+-
