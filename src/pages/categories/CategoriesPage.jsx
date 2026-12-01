@@ -114,8 +114,11 @@ function renderCategoriesBody({
 export default function CategoriesPage() {
   const { user } = useAuth();
   const { notify } = useNotification();
-  const canWrite = hasPermission(user, PERMISSIONS.FINANCE_WRITE);
   const isAdmin = hasRole(user, ROLES.ADMIN);
+  const canWriteOwn = hasPermission(user, PERMISSIONS.FINANCE_WRITE);
+  // Un ADMIN sin FINANCE_WRITE (CATALOG_ADMIN) solo gestiona categorías globales; el backend rechaza las propias.
+  const globalOnly = isAdmin && !canWriteOwn;
+  const canWrite = canWriteOwn || hasPermission(user, PERMISSIONS.CATALOG_ADMIN);
 
   const [scope, setScope] = useState('all');
   const [typeFilter, setTypeFilter] = useState('');
@@ -158,7 +161,7 @@ export default function CategoriesPage() {
     <>
       <PageHeader
         title="Categorías"
-        subtitle="Categorías globales y propias para clasificar tus movimientos"
+        subtitle={globalOnly ? 'Categorías globales del sistema' : 'Categorías globales y propias para clasificar tus movimientos'}
         actions={createButton}
       />
 
@@ -179,6 +182,7 @@ export default function CategoriesPage() {
         <CategoryFormDialog
           category={formCategory}
           isAdmin={isAdmin}
+          globalOnly={globalOnly}
           onClose={() => setFormCategory(undefined)}
           onSaved={handleSaved}
         />

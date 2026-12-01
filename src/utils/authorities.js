@@ -12,6 +12,7 @@ export const PERMISSIONS = {
   FINANCE_READ: 'FINANCE_READ',
   FINANCE_WRITE: 'FINANCE_WRITE',
   SAVINGS_MANAGE: 'SAVINGS_MANAGE',
+  CATALOG_ADMIN: 'CATALOG_ADMIN', // el ADMIN gestiona categorías globales y lee los tipos de cuenta
 };
 
 const ROLE_PREFIX = 'ROLE_';

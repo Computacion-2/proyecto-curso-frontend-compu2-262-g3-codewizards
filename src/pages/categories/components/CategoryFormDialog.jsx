@@ -11,9 +11,9 @@ import { getErrorMessage, getFieldErrors } from '../../../utils/apiError';
 const EMPTY_VALUES = { name: '', type: 'G', global: false };
 const TYPE_OPTIONS = Object.entries(CATEGORY_TYPES);
 
-function toFormValues(category) {
+function toFormValues(category, globalOnly) {
   if (!category) {
-    return EMPTY_VALUES;
+    return { ...EMPTY_VALUES, global: globalOnly };
   }
   return {
     name: category.name ?? '',
@@ -33,12 +33,12 @@ function validate(values) {
   return errors;
 }
 
-function toBody(values, editing, isAdmin) {
+function toBody(values, editing, isAdmin, globalOnly) {
   const base = { name: values.name.trim(), type: values.type };
   if (editing) {
     return base;
   }
-  return { ...base, global: Boolean(isAdmin && values.global) };
+  return { ...base, global: Boolean(isAdmin && (globalOnly || values.global)) };
 }
 
 function handleSaveError(error, { notify, setFieldErrors, setFormError, onClose, onSaved }) {
@@ -61,12 +61,15 @@ function handleSaveError(error, { notify, setFieldErrors, setFormError, onClose,
  * Diálogo para crear o editar categorías (propias, y globales si el usuario es ADMIN).
  * Se monta solo mientras está abierto para iniciar cada apertura limpio.
  * Responsable: Juan José (Persona B)
- * Props: category (null = crear), isAdmin, onClose, onSaved(savedCategory?)
+ * Props: category (null = crear), isAdmin, globalOnly (false; ADMIN sin FINANCE_WRITE: toda categoría nueva es global),
+ *        onClose, onSaved(savedCategory?)
  */
-export default function CategoryFormDialog({ category = null, isAdmin = false, onClose, onSaved }) {
+export default function CategoryFormDialog({
+  category = null, isAdmin = false, globalOnly = false, onClose, onSaved,
+}) {
   const { notify } = useNotification();
   const editing = Boolean(category);
-  const { values, errors, handleChange, setFieldErrors, handleSubmit } = useForm(toFormValues(category));
+  const { values, errors, handleChange, setFieldErrors, handleSubmit } = useForm(toFormValues(category, globalOnly));
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
 
@@ -79,7 +82,7 @@ export default function CategoryFormDialog({ category = null, isAdmin = false, o
     setSubmitting(true);
     setFormError('');
     try {
-      const body = toBody(formValues, editing, isAdmin);
+      const body = toBody(formValues, editing, isAdmin, globalOnly);
       const saved = editing
         ? await categoryService.update(category.id, body)
         : await categoryService.create(body);
@@ -131,7 +134,7 @@ export default function CategoryFormDialog({ category = null, isAdmin = false, o
           ))}
         </TextField>
 
-        {!editing && isAdmin ? (
+        {!editing && isAdmin && !globalOnly ? (
           <FormControlLabel
             control={(
               <Checkbox

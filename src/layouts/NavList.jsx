@@ -10,6 +10,9 @@ function canSee(user, item) {
   if (item.role) {
     return hasRole(user, item.role);
   }
+  if (item.anyPermission) {
+    return item.anyPermission.some((permission) => hasPermission(user, permission));
+  }
   if (item.permission) {
     return hasPermission(user, item.permission);
   }
