@@ -1,6 +1,7 @@
 import {
   createAcademicProgram,
   getPublicAcademicPrograms,
+  removeAcademicProgram,
   updateAcademicProgram,
 } from '../../services/catalogService';
 import CatalogManager from './components/CatalogManager';
@@ -16,7 +17,9 @@ const CONFIG = {
   getAll: getPublicAcademicPrograms,
   create: createAcademicProgram,
   update: updateAcademicProgram,
+  remove: removeAcademicProgram,
   getKey: (row) => row.id,
+  getName: (row) => row.name,
 };
 
 /**

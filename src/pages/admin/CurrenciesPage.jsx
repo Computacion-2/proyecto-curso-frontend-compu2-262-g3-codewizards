@@ -1,4 +1,9 @@
-import { createCurrency, getPublicCurrencies, updateCurrency } from '../../services/catalogService';
+import {
+  createCurrency,
+  getPublicCurrencies,
+  removeCurrency,
+  updateCurrency,
+} from '../../services/catalogService';
 import CatalogManager from './components/CatalogManager';
 
 const CONFIG = {
@@ -20,7 +25,9 @@ const CONFIG = {
   getAll: getPublicCurrencies,
   create: createCurrency,
   update: updateCurrency,
+  remove: removeCurrency,
   getKey: (row) => row.code,
+  getName: (row) => `${row.name} (${row.code})`,
 };
 
 /**

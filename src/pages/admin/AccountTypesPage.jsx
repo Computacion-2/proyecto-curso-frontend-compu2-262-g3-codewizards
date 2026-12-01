@@ -1,4 +1,4 @@
-import { createAccountType, getAccountTypes, updateAccountType } from '../../services/catalogService';
+import { createAccountType, getAccountTypes, removeAccountType, updateAccountType } from '../../services/catalogService';
 import CatalogManager from './components/CatalogManager';
 
 const CONFIG = {
@@ -12,7 +12,9 @@ const CONFIG = {
   getAll: getAccountTypes,
   create: createAccountType,
   update: updateAccountType,
+  remove: removeAccountType,
   getKey: (row) => row.id,
+  getName: (row) => row.name,
 };
 
 /**
