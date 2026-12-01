@@ -49,7 +49,7 @@ export function recurringBody(values) {
     categoryId: Number(values.categoryId) || null,
     name: values.name.trim(),
     description: values.description.trim() || null,
-    amount: Number(values.amount) || null,
+    amount: values.amount === '' ? null : Number(values.amount),
     cutoffDate: values.cutoffDate || null,
     nextDate: values.nextDate || null,
   };
@@ -62,7 +62,7 @@ export function confirmValues(row) {
 export function confirmBody(values) {
   return {
     ...values,
-    amount: Number(values.amount) || null,
+    amount: values.amount === '' ? null : Number(values.amount),
     date: values.date || null,
     occurrence: values.occurrence || null,
     description: values.description.trim() || null,

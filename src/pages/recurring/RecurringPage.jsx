@@ -31,7 +31,7 @@ function columnsFor(open) {
     { field: 'name', header: 'Nombre' },
     { field: 'financialAccountName', header: 'Cuenta' },
     { field: 'categoryName', header: 'Categoría' },
-    { field: 'amount', header: 'Monto', render: (row) => <MoneyText value={row.amount} /> },
+    { field: 'amount', header: 'Monto', render: (row) => <MoneyText value={row.amount} type={row.categoryType} /> },
     { field: 'frequency', header: 'Frecuencia', render: (row) => getCodeInfo(RECURRING_FREQUENCIES, row.frequency).label },
     { field: 'nextDate', header: 'Próxima fecha', render: (row) => formatDate(row.nextDate) || '—' },
     { field: 'status', header: 'Estado', render: (row) => <Status status={row.status} /> },

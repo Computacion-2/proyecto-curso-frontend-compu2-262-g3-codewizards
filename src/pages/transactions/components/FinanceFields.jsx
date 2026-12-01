@@ -1,5 +1,10 @@
 import { MenuItem, Stack, TextField } from '@mui/material';
 
+const SLOT_PROPS_BY_TYPE = {
+  date: { inputLabel: { shrink: true } },
+  number: { htmlInput: { min: 0, step: '0.01' } },
+};
+
 // Responsable: Persona B.
 export default function FinanceFields({ fields, form, disabled }) {
   return (
@@ -17,7 +22,7 @@ export default function FinanceFields({ fields, form, disabled }) {
           error={Boolean(form.errors[name])}
           helperText={form.errors[name]}
           disabled={disabled}
-          slotProps={type === 'date' ? { inputLabel: { shrink: true } } : undefined}
+          slotProps={SLOT_PROPS_BY_TYPE[type]}
         >
           {options?.map(({ value, label: optionLabel }) => (
             <MenuItem key={value} value={value}>{optionLabel}</MenuItem>

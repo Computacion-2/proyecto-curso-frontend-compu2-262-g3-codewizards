@@ -28,6 +28,7 @@ export default function FinanceForm({ title, fields, initial, save, onSaved, onC
       form.setFieldErrors(getFieldErrors(failure));
       setError(message);
       if (status === 403) {
+        onClose();
         notify(message, 'warning');
       }
       if (status === 404) {

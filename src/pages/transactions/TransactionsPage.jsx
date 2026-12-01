@@ -29,7 +29,7 @@ function columnsFor(categories, edit, remove) {
     { field: 'categoryName', header: 'Categoría' },
     { field: 'description', header: 'Descripción', render: (row) => row.description || '—' },
     { field: 'amount', header: 'Monto', render: (row) => (
-      <MoneyText value={row.amount} type={categories.find((item) => item.id === row.categoryId)?.type} />
+      <MoneyText value={row.amount} type={row.categoryType ?? categories.find((item) => item.id === row.categoryId)?.type} />
     ) },
   ];
   if (edit) {

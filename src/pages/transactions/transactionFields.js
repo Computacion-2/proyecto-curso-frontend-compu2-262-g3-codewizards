@@ -36,7 +36,7 @@ export function transactionBody(values) {
     ...values,
     financialAccountId: Number(values.financialAccountId) || null,
     categoryId: Number(values.categoryId) || null,
-    amount: Number(values.amount) || null,
+    amount: values.amount === '' ? null : Number(values.amount),
     date: values.date || null,
     description: values.description.trim() || null,
     receiptImage: values.receiptImage.trim() || null,
