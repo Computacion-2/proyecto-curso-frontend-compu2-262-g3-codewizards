@@ -1,6 +1,6 @@
 # Movimientos y recurrentes
 
-Estado: Clarificada. Responsable: Persona B.
+Estado: Implementado. Responsable: Persona B.
 
 - HU-01. Con FINANCE_READ, consultar movimientos por cuenta, categoría, tipo y fechas, ordenar por fecha o monto y navegar entre páginas.
 - HU-02. Con FINANCE_WRITE, crear, editar y eliminar movimientos propios. Mostrar validaciones por campo y pedir confirmación antes de eliminar.

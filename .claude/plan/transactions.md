@@ -1,6 +1,6 @@
 # Plan de movimientos y recurrentes
 
-Estado: Aprobado. Responsable: Persona B. Base: feature/front-accounts-categories.
+Estado: Implementado. Responsable: Persona B. Base: feature/front-accounts-categories.
 
 1. Completar transactionService.js y recurringService.js sobre la instancia Axios existente. Usar GET/POST en /transactions y /recurring-transactions, GET/PUT/DELETE por ID y POST /recurring-transactions/{id}/confirm.
 2. En /transactions, consultar con accountId, categoryId, type (I/G), from, to, page, size y sort. Aplicar useDebounce al filtro de fechas, volver a la primera página al cambiar filtros y leer content y page.totalElements de la respuesta. Reusar DataTable, MoneyText y los catálogos de cuenta y categoría. Leer el tipo desde la categoría porque TransactionResponse no trae type.
