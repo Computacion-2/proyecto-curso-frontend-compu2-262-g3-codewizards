@@ -26,3 +26,12 @@ export async function getPublicAcademicPrograms() {
   const res = await api.get('/public/academic-programs');
   return res.data;
 }
+
+/**
+ * Tipos de cuenta financiera (lectura FINANCE_READ): `{ id, name }[]`.
+ * Agregado por Persona B para `accounts-categories` (C-05); conservar al implementar `admin-catalogs`.
+ */
+export async function getAccountTypes() {
+  const res = await api.get('/account-types');
+  return res.data;
+}
