@@ -81,7 +81,7 @@ function applyCategoryFilters(categories, scope, typeFilter) {
 }
 
 function renderCategoriesBody({
-  categories, loading, error, reload, scope, typeFilter, onScopeChange, onTypeChange, columns, createButton,
+  categories, loading, error, reload, scope, typeFilter, onScopeChange, onTypeChange, columns, createButton, globalOnly,
 }) {
   if (error) {
     return <ErrorAlert error={error} onRetry={reload} />;
@@ -96,6 +96,7 @@ function renderCategoriesBody({
         type={typeFilter}
         onScopeChange={onScopeChange}
         onTypeChange={onTypeChange}
+        globalOnly={globalOnly}
       />
       <DataTable
         columns={columns}
@@ -170,7 +171,9 @@ export default function CategoriesPage() {
         loading,
         error,
         reload,
-        scope,
+        // Un ADMIN sin FINANCE_WRITE no tiene categorías propias: solo se muestran las globales.
+        scope: globalOnly ? 'global' : scope,
+        globalOnly,
         typeFilter,
         onScopeChange: setScope,
         onTypeChange: setTypeFilter,
