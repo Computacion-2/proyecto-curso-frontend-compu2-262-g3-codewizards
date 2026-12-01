@@ -1,6 +1,6 @@
 import { MenuItem, TextField } from '@mui/material';
 
-import ErrorAlert from '../../../components/ErrorAlert';
+import ErrorAlert from './ErrorAlert';
 
 const LOADING_HINT = 'Cargando…';
 const NO_OPTIONS = 'No hay opciones disponibles';

@@ -1,7 +1,7 @@
 import { Stack, TextField } from '@mui/material';
 
-import CatalogSelect from './CatalogSelect';
-import PasswordField from './PasswordField';
+import CatalogSelect from '../../../components/CatalogSelect';
+import PasswordField from '../../../components/PasswordField';
 
 const toProgramOption = (program) => ({ value: String(program.id), label: program.name });
 const toCurrencyOption = (currency) => ({ value: currency.code, label: `${currency.name} (${currency.symbol})` });

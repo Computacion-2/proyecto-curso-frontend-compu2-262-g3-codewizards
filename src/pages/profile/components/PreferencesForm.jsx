@@ -8,7 +8,7 @@ import useNotification from '../../../hooks/useNotification';
 import * as catalogService from '../../../services/catalogService';
 import * as profileService from '../../../services/profileService';
 import { getErrorMessage, getFieldErrors } from '../../../utils/apiError';
-import CatalogSelect from '../../auth/components/CatalogSelect';
+import CatalogSelect from '../../../components/CatalogSelect';
 
 const toProgramOption = (program) => ({ value: String(program.id), label: program.name });
 const toCurrencyOption = (currency) => ({ value: currency.code, label: `${currency.name} (${currency.symbol})` });
