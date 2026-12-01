@@ -150,11 +150,44 @@ Cambios hechos tras confirmar con `curl` que el backend ya acepta `CATALOG_ADMIN
 - `pages/categories/CategoriesPage.jsx` y `CategoryFormDialog.jsx`: un ADMIN sin `FINANCE_WRITE` solo ve y crea categorías globales (sin casilla «global», porque toda categoría nueva lo es).
 - `memory/architecture.md`, `prd.md` y `conventions.md` actualizados.
 
-Verificación: lint 0/0 y build OK. **Sin recorrido en navegador**: la persona decidió omitir los recorridos por tiempo (2026-12-01).
+Después, un segundo ajuste (`248a9a0`): para un ADMIN sin `FINANCE_WRITE` la pantalla de Categorías no muestra las pestañas Todas / Propias / Globales (solo tiene globales). La persona lo comprobó en el navegador con `admin.sistema` (sin pestañas, sin casilla «global») y con `laura.perez` (pestañas visibles, no puede crear globales).
+
+Verificación: lint 0/0 y build OK; contrato con `curl`; el recorrido rápido del ADMIN y de Laura en Categorías, confirmado por la persona. El resto de los recorridos se omitió por tiempo (decisión de la persona, 2026-12-01).
 
 ## 6. Resultado
 
-Pendiente (se completa en T08).
+| Verificación | Resultado |
+|--------------|-----------|
+| `npm run lint` | 0 errores, 0 warnings (2026-12-01) |
+| `npm run build` | OK (solo el aviso de tamaño del bundle, anterior) |
+| Auditoría estática (CA-32) | 0 colores sueltos, 0 `style=`, 0 `console.log`, 0 `eslint-disable`, 0 imports de la ruta antigua |
+| Componentes compartidos en `components/` (CA-33) | OK (`CatalogSelect`, `PasswordField`) |
+| Nota de moneda en preferencias (T02) | OK, vista por la persona al recorrer el perfil |
+| Recorrido con `sin.permisos` (CA-16, CA-17) | OK, confirmado por la persona |
+| Recorrido con ADMIN (CA-19 a CA-22) | Parcial: hallazgo #1 corregido; menú, inicio, `/profile`, Categorías y 403 revisados en el recorrido rápido con la persona |
+| Recorrido de las pantallas de B y C (CA-28, CA-30) | **No hecho** (omitido por tiempo) |
+| Barrido a 375 y 1280 px (CA-12 a CA-15) | **No hecho** (omitido por tiempo) |
+| Sesión vencida, backend apagado y errores 400/403/404/409 en todos los módulos (CA-23 a CA-27) | **No hecho** (la sesión vencida y el backend apagado, ya probados en `auth` y `profile` en sus propios recorridos) |
+| Estados de `debts`, `savings-plans`, `dashboard-reports`, `data-display`, `profile` y `session-simplify` | Sin cambios: siguen sin pasar a `Implementado` porque su recorrido no se hizo (CA-30 no cumplido) |
+
+## 6.1 Trazabilidad final
+
+| HU | Estado |
+|----|--------|
+| HU-01 Coherencia visual | Revisión estática hecha; recorrido por pantalla no hecho |
+| HU-02 Elementos interactivos | Revisión estática hecha (59 botones con acción, todos los `IconButton` con `aria-label`); hover, foco y `loading` no recorridos |
+| HU-03 Celular y escritorio | No hecho |
+| HU-04 `sin.permisos` | Hecho |
+| HU-05 ADMIN | Hecho tras el hallazgo #1 (inicio, aviso, Categorías, 403) |
+| HU-06 Sesión y errores | No hecho en este feature |
+| HU-07 Recorrido y evidencia | Parcial: la tabla del informe está armada; solo los pasos 3.1, 3.2, 3.5 a 3.7 y el ADMIN se confirmaron |
+| HU-08 Limpieza y consistencia | Hecho (componentes movidos, auditoría estática, memoria al día) |
+
+## 6.2 Pendientes para la sustentación
+
+- Recorrido de las pantallas de B y C y barrido a 375 px (plan §12-B y §12-C); los pasos están en este informe y en los planes de cada feature.
+- Con ese recorrido hecho, pasar a `Implementado` los estados de `debts`, `savings-plans`, `dashboard-reports`, `data-display`, `profile` y `session-simplify`.
+- Reiniciar el backend antes de la sustentación (datos de prueba).
 
 ## 7. Cambios en la memoria
 

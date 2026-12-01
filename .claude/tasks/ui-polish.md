@@ -6,19 +6,19 @@
 | Plan | [`plan/ui-polish.md`](../plan/ui-polish.md) |
 | Responsable | Todos; el recorrido lo hace una sola persona (C-05) |
 | Rama | `feature/front-ui-polish` (desde `dev`) |
-| Estado | Pendiente |
+| Estado | Implementado (parcial: recorridos omitidos) |
 | Bloqueos externos | Ninguno para el código. El ajuste del ADMIN espera a la propuesta del backend (C-01) y no forma parte de estas tareas. |
 
 ## Progreso
 
-- [ ] T01 — Mover `CatalogSelect` y `PasswordField` a `components/` (código y commit `2d48b54` listos; falta el recorrido en navegador)
-- [ ] T02 — Nota de moneda en la tarjeta de preferencias (código y commit `17b4cb7` listos; falta el recorrido en navegador)
+- [x] T01 — Mover `CatalogSelect` y `PasswordField` a `components/` (verificado en login, registro y perfil)
+- [x] T02 — Nota de moneda en la tarjeta de preferencias (vista en el perfil)
 - [~] T03 — Recorrido 1 (parcial: login, registro, `sin.permisos` y perfil confirmados; el resto omitido por tiempo, decisión de la persona 2026-12-01)
 - [~] T04 — Recorrido 2: omitido por tiempo (decisión de la persona 2026-12-01)
 - [~] T05 — Recorrido 3: omitido por tiempo (decisión de la persona 2026-12-01)
 - [~] T06 — Barrido de ancho: omitido por tiempo (decisión de la persona 2026-12-01)
 - [x] T07 — Corrección de hallazgos (hallazgo #1: permisos del ADMIN; sin SDD por decisión de la persona)
-- [ ] T08 — Verificación final y cierre documental
+- [x] T08 — Verificación final y cierre documental (parte estática completa; recorridos omitidos por tiempo, ver el informe §6)
 
 T01 y T02 son código; T03 a T06 son recorridos manuales que el agente deja preparados y la persona ejecuta en el navegador (el agente no tiene navegador); T07 depende de los hallazgos; T08 cierra. T01 va antes del recorrido para que este pruebe el código definitivo. Antes de T03 hay que **reiniciar el backend** (base recién iniciada). T04, T05 y T06 son independientes entre sí una vez hecha T03 [P], pero una sola persona las ejecuta en orden.
 

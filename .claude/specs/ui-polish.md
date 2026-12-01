@@ -4,7 +4,7 @@
 |-------|-------|
 | Slug | `ui-polish` |
 | Responsable | Todos (A — Jhostin, B — Juan José, C) |
-| Estado | Clarificada |
+| Estado | Implementado (parcial: recorridos omitidos) |
 | Última actualización | 2026-12-01 |
 | Fuentes | `.claude/memory/prd.md` (rúbrica, requisito 8, backlog); `conventions.md` (§Diseño, §Errores, §Autorización en la UI, §Dinero); `architecture.md`; `AGENTS.md` (pendientes de cada feature); `.claude/proposals/backend-admin-permissions.md`. No consume endpoints nuevos. |
 

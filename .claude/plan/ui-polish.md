@@ -6,7 +6,7 @@
 | Spec | [`specs/ui-polish.md`](../specs/ui-polish.md) |
 | Responsable | Todos; el recorrido lo hace una sola persona (C-05) |
 | Rama | `feature/front-ui-polish` (desde `dev`) |
-| Estado | Aprobado |
+| Estado | Implementado (parcial: recorridos omitidos) |
 | Última actualización | 2026-12-01 |
 
 ## 1. Resumen y trazabilidad
