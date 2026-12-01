@@ -1,17 +1,47 @@
-// eslint-disable-next-line no-unused-vars -- se elimina al implementar el primer método
 import { api } from '../api/axiosClient';
 
-/**
- * Presupuestos
- * Responsable: Persona B
- *
- * Endpoints (base: VITE_API_URL = .../finanzas-personales/rest):
- *   GET|POST /budgets   (filtros: month, year)
- *   GET|PUT|DELETE /budgets/{id}
- *   GET /budgets/{id}/execution
- *   GET /budgets/execution
- *   GET /budgets/suggestions
- *   POST /budgets/suggestions/confirm
- *
- * TODO: una función async por endpoint que devuelva res.data.
- */
+// Responsable: Persona B.
+export async function getAll(params) {
+  const res = await api.get('/budgets', { params });
+  return res.data;
+}
+
+export async function getById(id) {
+  const res = await api.get(`/budgets/${id}`);
+  return res.data;
+}
+
+export async function create(body) {
+  const res = await api.post('/budgets', body);
+  return res.data;
+}
+
+export async function update(id, body) {
+  const res = await api.put(`/budgets/${id}`, body);
+  return res.data;
+}
+
+export async function remove(id) {
+  const res = await api.delete(`/budgets/${id}`);
+  return res.data;
+}
+
+export async function getExecution(id) {
+  const res = await api.get(`/budgets/${id}/execution`);
+  return res.data;
+}
+
+export async function getExecutions(params) {
+  const res = await api.get('/budgets/execution', { params });
+  return res.data;
+}
+
+export async function getSuggestions(params) {
+  const res = await api.get('/budgets/suggestions', { params });
+  return res.data;
+}
+
+export async function confirmSuggestions(body) {
+  const res = await api.post('/budgets/suggestions/confirm', body);
+  return res.data;
+}
