@@ -6,6 +6,7 @@ import ErrorAlert from '../../components/ErrorAlert';
 import PageHeader from '../../components/PageHeader';
 import * as profileService from '../../services/profileService';
 import { hasPermission, PERMISSIONS } from '../../utils/authorities';
+import ProfileDataForm from './components/ProfileDataForm';
 import ProfileSummary from './components/ProfileSummary';
 
 const CONTENT_SX = { maxWidth: 720 };
@@ -35,6 +36,7 @@ export default function ProfilePage() {
           <Box sx={LOADER_SX}><CircularProgress /></Box>
         ) : null}
         {profile ? <ProfileSummary profile={profile} /> : null}
+        {profile ? <ProfileDataForm profile={profile} onSaved={reload} /> : null}
       </Stack>
     </>
   );
