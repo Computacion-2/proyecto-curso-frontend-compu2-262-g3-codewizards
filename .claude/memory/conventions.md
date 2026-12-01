@@ -105,7 +105,8 @@ try {
 
 ## Dinero, fechas y códigos del dominio
 
-- Montos con `MoneyText` o `formatMoney(value, currency)` (`Intl.NumberFormat('es-CO')`, moneda de las preferencias del usuario, COP por defecto). Fechas con `formatDate` (`es-CO`, zona `America/Bogota`).
+- Montos con `MoneyText` o `formatMoney(value, currency)` (`Intl.NumberFormat('es-CO')`). La moneda la pasa la página (la de las preferencias del usuario cuando exista `profile`; `COP` por defecto). `COP` sin decimales («$ 1.234.568»); otras monedas con sus decimales («US$ 1.234,50»).
+- Fechas `yyyy-MM-dd` del backend con `formatDate` → «28 de nov de 2026» (formato medio de `es-CO`; el día no se corre por la zona horaria).
 - «Hoy» y el mes en curso con `todayInBogota()` / `currentMonthInBogota()` de `utils/format`; nunca `new Date().toISOString().slice(0, 10)`.
 - Los códigos que devuelve la API se traducen con `constants/domainCodes.js`; nunca se pintan crudos (`'G'`, `'accepted'`):
 
@@ -121,6 +122,9 @@ try {
 | `SavingsPlan.status` | `A` Activo · `C` Cerrado · `R` Archivado |
 | `PlanParticipant.status` | `invited` Invitado · `accepted` Aceptado · `rejected` Rechazado · `withdrawn` Retirado |
 | `PlanContribution.status` | `A` Activo · `R` Retirado |
+| `BudgetExecution.alertLevel` | `OK` En rango · `NEAR` Cerca del tope · `EXCEEDED` Excedido |
+
+En `domainCodes.js` cada tabla es `{ código: { label, color } }` y se lee con `getCodeInfo(TABLA, código)` (un código desconocido se muestra tal cual, en gris). Color del `Chip`: activo, aceptado, ingreso y «me deben» → `success`; gasto, «yo debo» y rechazado → `error`; pendiente, invitado y suspendido → `warning`; compartido → `primary`; cerrado, archivado, retirado, individual y las frecuencias → `default`. Niveles de presupuesto: en rango → `success`; cerca del tope → `warning`; excedido → `error`.
 
 Si el backend agrega un código, se actualiza esta tabla y `domainCodes.js` en el mismo commit.
 

@@ -17,6 +17,7 @@ Backend: repositorio hermano `../finanzas-personales` (API en `http://localhost:
 | [`.claude/specs/`](.claude/specs/) | Especificaciones de pantallas y flujos, escritas como historias de usuario. | Para saber *qué* se debe construir. |
 | [`.claude/plan/`](.claude/plan/) | Planes de implementación derivados de una spec. | Para saber *cómo* se construirá. |
 | [`.claude/tasks/`](.claude/tasks/) | Tareas concretas y ejecutables derivadas de un plan. | Para saber *qué hacer ahora*. |
+| [`.claude/explanations/`](.claude/explanations/) | Explicaciones de estudio por feature (`<feature>.md`): qué se hizo, cómo, por qué y qué hace el código, para la sustentación. Guía unificada de la Persona C (los cuatro features, mapa S14–S16, guion de demo, checklist y banco de preguntas): [`guia-sustentacion-persona-c.md`](.claude/explanations/guia-sustentacion-persona-c.md). | Al terminar trabajo en un feature, y para repasar. |
 
 ## Memory
 
@@ -25,6 +26,7 @@ Backend: repositorio hermano `../finanzas-personales` (API en `http://localhost:
 | [`memory/prd.md`](.claude/memory/prd.md) | Propósito, roles, usuarios semilla, rúbrica del taller, backlog de features y responsables. |
 | [`memory/architecture.md`](.claude/memory/architecture.md) | Capas y carpetas de `src/`, rutas y su protección, sesión y token JWT, estado global, manejo de errores de `ProblemDetail` y contrato con el backend. |
 | [`memory/conventions.md`](.claude/memory/conventions.md) | Nombres, componentes, hooks, servicios, formularios, errores, autorización en la UI, diseño, códigos del dominio, ESLint, verificación y git. |
+| [`memory/professor-s14-s16.md`](.claude/memory/professor-s14-s16.md) | Guía obligatoria del profesor (S14 React, S15 Hooks y Router, S16 Axios, guardas, Context y despliegue): patrones, prohibiciones y cómo citarlos al explicar el código. |
 
 Fuentes de verdad del dominio y del API (en el backend): `../finanzas-personales/docs/modelo_datos.md` (reglas `RFxx`), `../finanzas-personales/.claude/specs/` y `../finanzas-personales/.claude/plan/` (contrato de cada endpoint) y Swagger (`/finanzas-personales/swagger-ui.html`).
 
@@ -55,10 +57,12 @@ Cada documento lleva un estado en su encabezado (`Borrador` → `Clarificada` / 
 | `auth` | A — Jhostin | [Implementado](.claude/specs/auth.md) | [Implementado](.claude/plan/auth.md) | [Implementado](.claude/tasks/auth.md) | Login, registro, `AuthProvider`, `ProtectedRoute` e interceptor de 401 implementados y verificados contra el backend (informe: [`auth-report.md`](.claude/tasks/auth-report.md)). Incluyó `useFetch` (de `data-display`) y T11 a T14 de `front-foundation`. |
 | `session-simplify` | A — Jhostin | [auth §11](.claude/specs/auth.md) | — | — | Revisión 2026-11-27: sesión con el patrón de clase (sin `state.from`, `signedOut`, temporizador ni `setUnauthorizedHandler`; el 401 recarga en `/login?expired=1`). Pendiente: verificación manual en el navegador. |
 | `ui-kit` | B — Juan José | [Implementado](.claude/specs/ui-kit.md) | [Implementado](.claude/plan/ui-kit.md) | [Implementado](.claude/tasks/ui-kit.md) | `DataTable`, `FormDialog`, `ConfirmDialog`, `useForm` y `useDebounce` implementados y verificados en navegador (informe: [`ui-kit-report.md`](.claude/tasks/ui-kit-report.md)). |
-| `data-display` | C | — | — | — | Stubs. |
+| `data-display` | C | [Clarificada](.claude/specs/data-display.md) | [Aprobado](.claude/plan/data-display.md) | [Pendiente](.claude/tasks/data-display.md) | En implementación; página temporal `/data-display-demo` hasta T08. `useFetch` ya implementado en `auth` T08b. Rama `feature/front-data-display`. |
 | `profile`, `admin-catalogs` | A — Jhostin | — | — | — | Stubs. |
 | `accounts-categories`, `transactions`, `budgets` | B | — | — | — | Stubs. |
-| `debts`, `savings-plans`, `dashboard-reports` | C | — | — | — | Stubs. |
+| `debts` | C | [Clarificada](.claude/specs/debts.md) | [Aprobado](.claude/plan/debts.md) | [Pendiente](.claude/tasks/debts.md) | T00–T10 implementadas (lint + build; contrato probado con `curl`). Falta T11: recorrido en navegador. Explicación: [`debts.md`](.claude/explanations/debts.md). Rama `feature/front-debts`. |
+| `savings-plans` | C | [Clarificada](.claude/specs/savings-plans.md) | [Aprobado](.claude/plan/savings-plans.md) | [Pendiente](.claude/tasks/savings-plans.md) | T01–T15 implementadas y T16 verificada por código (2026-11-29): lint 0/0, build, contrato `GET` probado con `curl` (Laura, Mateo, ADMIN, `sin.permisos`; `?mine=true`; `GET /accounts` filtrado a `A`), bodies iguales a los DTO, plan 1 y cuentas semilla intactos (línea base idéntica); sin hallazgos bloqueantes ni importantes (informe: [`savings-plans-report.md`](.claude/tasks/savings-plans-report.md)). Falta: recorrido en navegador (plan §12, pasos 1–31), reiniciar el backend antes de la sustentación (los planes de prueba 3 y 4 quedaron archivados) y avisar a B que conserve `accountService.getAll()` (C-12). 18 decisiones del agente por revisar (C-01 a C-18). Explicación: [`savings-plans.md`](.claude/explanations/savings-plans.md). Rama `feature/front-savings-plans` (worktree `finanzas-front-savings`). |
+| `dashboard-reports` | C | [Clarificada](.claude/specs/dashboard-reports.md) | [Aprobado](.claude/plan/dashboard-reports.md) | [Pendiente](.claude/tasks/dashboard-reports.md) | T01–T09 implementadas y T10 verificada por código (2026-11-29): lint 0/0, build, contrato R1–R4 probado con `curl` (Laura, Mateo, ADMIN, `sin.permisos`, 400/401/403), props de MUI X Charts 9.18.1 contrastadas con sus tipos; sin hallazgos bloqueantes ni importantes (informe: [`dashboard-reports-report.md`](.claude/tasks/dashboard-reports-report.md)). Falta: recorrido en navegador (plan §12) y avisar a B que reutilice `BUDGET_ALERT_LEVELS`. 18 decisiones del agente por revisar (C-01 a C-18). Explicación: [`dashboard-reports.md`](.claude/explanations/dashboard-reports.md). Rama `feature/front-dashboard-reports`. |
 | `ui-polish` | Todos | — | — | — | Pendiente. |
 
 ## Reglas para agentes
