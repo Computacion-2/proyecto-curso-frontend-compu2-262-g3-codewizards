@@ -95,4 +95,7 @@ export const router = createBrowserRouter([
 
   { path: 'forbidden', Component: ForbiddenPage },
   { path: '*', Component: NotFoundPage },
-]);
+], {
+  // Toma el `base` de vite.config.js: las rutas funcionan igual en local y desplegadas en Tomcat.
+  basename: import.meta.env.BASE_URL,
+});
