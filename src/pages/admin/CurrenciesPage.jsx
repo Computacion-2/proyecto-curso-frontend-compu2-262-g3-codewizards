@@ -1,4 +1,4 @@
-import { createCurrency, getPublicCurrencies } from '../../services/catalogService';
+import { createCurrency, getPublicCurrencies, updateCurrency } from '../../services/catalogService';
 import CatalogManager from './components/CatalogManager';
 
 const CONFIG = {
@@ -8,7 +8,7 @@ const CONFIG = {
   nounLower: 'moneda',
   feminine: true,
   fields: [
-    { name: 'code', label: 'Código', maxLength: 3 },
+    { name: 'code', label: 'Código', maxLength: 3, readOnlyOnEdit: true },
     { name: 'name', label: 'Nombre', maxLength: 50 },
     { name: 'symbol', label: 'Símbolo', maxLength: 5 },
   ],
@@ -19,6 +19,7 @@ const CONFIG = {
   ],
   getAll: getPublicCurrencies,
   create: createCurrency,
+  update: updateCurrency,
   getKey: (row) => row.code,
 };
 

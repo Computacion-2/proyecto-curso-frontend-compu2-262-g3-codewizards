@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Button } from '@mui/material';
+import { Button, IconButton, Tooltip } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
 
 import useFetch from '../../../hooks/useFetch';
 import useNotification from '../../../hooks/useNotification';
@@ -15,28 +16,50 @@ function successMessage(config, stem) {
   return `${config.noun} ${stem}${config.feminine ? 'a' : 'o'}.`;
 }
 
+/** Columnas de la config más la columna «Acciones» (un botón por acción, con su `aria-label`). */
+function buildColumns(config, onEdit) {
+  const actions = {
+    field: 'actions',
+    header: 'Acciones',
+    render: (row) => (
+      <Tooltip title="Editar">
+        <IconButton aria-label={`Editar ${config.nounLower}`} onClick={() => onEdit(row)}>
+          <EditIcon />
+        </IconButton>
+      </Tooltip>
+    ),
+  };
+  return [...config.columns, actions];
+}
+
 /**
- * Pantalla de un catálogo (monedas, programas o tipos de cuenta): listado y creación.
+ * Pantalla de un catálogo (monedas, programas o tipos de cuenta): listado, creación y edición.
  * Las tres páginas de administración solo cambian la `config`, por eso la lógica vive aquí una sola vez.
  * Responsable: Jhostin (Persona A)
- * Props: config { title, subtitle, noun, nounLower, feminine, columns, fields, getAll, create, getKey }
+ * Props: config { title, subtitle, noun, nounLower, feminine, columns, fields, getAll, create, update, getKey }
  */
 export default function CatalogManager({ config }) {
   const { notify } = useNotification();
   const { data, loading, error, reload } = useFetch(() => config.getAll(), []);
-  const [formOpen, setFormOpen] = useState(false);
+  // null = diálogo cerrado; { editing: null } = crear; { editing: fila } = editar.
+  const [dialog, setDialog] = useState(null);
 
   const hasNoRows = !loading && !error && data?.length === 0;
   const showTable = !error && !hasNoRows;
 
+  const closeDialog = () => setDialog(null);
   const handleSaved = () => {
-    setFormOpen(false);
-    notify(successMessage(config, 'cread'), 'success');
+    notify(successMessage(config, dialog.editing ? 'actualizad' : 'cread'), 'success');
+    closeDialog();
+    reload();
+  };
+  const handleMissing = () => {
+    closeDialog();
     reload();
   };
 
   const newButton = (
-    <Button variant="contained" startIcon={<AddIcon />} onClick={() => setFormOpen(true)}>
+    <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialog({ editing: null })}>
       {`${config.feminine ? 'Nueva' : 'Nuevo'} ${config.nounLower}`}
     </Button>
   );
@@ -47,10 +70,21 @@ export default function CatalogManager({ config }) {
       {error ? <ErrorAlert error={error} onRetry={reload} /> : null}
       {hasNoRows ? <EmptyState message={`No hay ${config.nounLower}s registrados.`} action={newButton} /> : null}
       {showTable ? (
-        <DataTable columns={config.columns} rows={data} loading={loading} getRowId={config.getKey} />
+        <DataTable
+          columns={buildColumns(config, (row) => setDialog({ editing: row }))}
+          rows={data}
+          loading={loading}
+          getRowId={config.getKey}
+        />
       ) : null}
-      {formOpen ? (
-        <CatalogFormDialog config={config} onClose={() => setFormOpen(false)} onSaved={handleSaved} />
+      {dialog ? (
+        <CatalogFormDialog
+          config={config}
+          editing={dialog.editing}
+          onClose={closeDialog}
+          onSaved={handleSaved}
+          onMissing={handleMissing}
+        />
       ) : null}
     </>
   );

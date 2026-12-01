@@ -1,4 +1,8 @@
-import { createAcademicProgram, getPublicAcademicPrograms } from '../../services/catalogService';
+import {
+  createAcademicProgram,
+  getPublicAcademicPrograms,
+  updateAcademicProgram,
+} from '../../services/catalogService';
 import CatalogManager from './components/CatalogManager';
 
 const CONFIG = {
@@ -11,6 +15,7 @@ const CONFIG = {
   columns: [{ field: 'name', header: 'Nombre' }],
   getAll: getPublicAcademicPrograms,
   create: createAcademicProgram,
+  update: updateAcademicProgram,
   getKey: (row) => row.id,
 };
 
