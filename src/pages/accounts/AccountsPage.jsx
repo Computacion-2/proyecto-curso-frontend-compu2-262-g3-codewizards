@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Box, Chip, MenuItem, TextField } from '@mui/material';
+import { Box, Chip, IconButton, MenuItem, TextField, Tooltip } from '@mui/material';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
+import VisibilityIcon from '@mui/icons-material/Visibility';
 
 import * as accountService from '../../services/accountService';
 import useFetch from '../../hooks/useFetch';
@@ -11,6 +12,7 @@ import MoneyText from '../../components/MoneyText';
 import PageHeader from '../../components/PageHeader';
 import StatCard from '../../components/StatCard';
 import { ACCOUNT_STATUSES, getCodeInfo } from '../../constants/domainCodes';
+import AccountBalanceDialog from './components/AccountBalanceDialog';
 
 const STATUS_OPTIONS = Object.entries(ACCOUNT_STATUSES);
 const SUMMARY_SX = { mb: 3, maxWidth: { xs: '100%', sm: 360 } };
@@ -44,50 +46,77 @@ function applyStatusFilter(accounts, statusFilter) {
   return (accounts ?? []).filter((account) => account.status === statusFilter);
 }
 
-/**
- * Cuentas financieras: saldo consolidado de activas y listado filtrable por estado.
- * Responsable: Juan José (Persona B)
- */
-export default function AccountsPage() {
-  const [statusFilter, setStatusFilter] = useState('');
-  const consolidated = useFetch(() => accountService.getConsolidatedBalance(), []);
-  const { data: accounts, loading, error, reload } = useFetch(() => accountService.getAll(), []);
-
-  const balancesById = buildBalancesById(consolidated.data);
-  const columns = [
+function buildColumns(balancesById, onViewBalance) {
+  return [
     { field: 'name', header: 'Nombre' },
     { field: 'accountTypeName', header: 'Tipo' },
     { field: 'status', header: 'Estado', render: (row) => renderStatusChip(row.status) },
     { field: 'currentBalance', header: 'Saldo actual', render: (row) => renderCurrentBalance(row, balancesById) },
+    {
+      field: 'actions',
+      header: 'Acciones',
+      render: (row) => (
+        <Tooltip title="Ver saldo">
+          <IconButton
+            size="small"
+            aria-label={`Ver saldo de ${row.name}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onViewBalance(row);
+            }}
+          >
+            <VisibilityIcon fontSize="small" />
+          </IconButton>
+        </Tooltip>
+      ),
+    },
   ];
+}
 
+function renderConsolidatedSection(consolidated) {
+  if (consolidated.error) {
+    return (
+      <Box sx={{ mb: 3 }}>
+        <ErrorAlert error={consolidated.error} onRetry={consolidated.reload} />
+      </Box>
+    );
+  }
+  return (
+    <Box sx={SUMMARY_SX}>
+      <StatCard
+        label="Saldo consolidado (activas)"
+        value={<MoneyText value={consolidated.data?.totalBalance} />}
+        icon={AccountBalanceWalletIcon}
+        color="primary"
+        loading={consolidated.loading}
+      />
+    </Box>
+  );
+}
+
+/**
+ * Cuentas financieras: saldo consolidado de activas, listado filtrable y detalle de saldo.
+ * Responsable: Juan José (Persona B)
+ */
+export default function AccountsPage() {
+  const [statusFilter, setStatusFilter] = useState('');
+  const [balanceAccount, setBalanceAccount] = useState(null);
+  const consolidated = useFetch(() => accountService.getConsolidatedBalance(), []);
+  const { data: accounts, loading, error, reload } = useFetch(() => accountService.getAll(), []);
+
+  const balancesById = buildBalancesById(consolidated.data);
+  const columns = buildColumns(balancesById, setBalanceAccount);
   const hasNoAccounts = !loading && !error && accounts?.length === 0;
-  const showTable = !error && !hasNoAccounts;
 
   return (
     <>
       <PageHeader title="Cuentas" subtitle="Tus cuentas financieras y su saldo consolidado" />
-
-      {consolidated.error ? (
-        <Box sx={{ mb: 3 }}>
-          <ErrorAlert error={consolidated.error} onRetry={consolidated.reload} />
-        </Box>
-      ) : (
-        <Box sx={SUMMARY_SX}>
-          <StatCard
-            label="Saldo consolidado (activas)"
-            value={<MoneyText value={consolidated.data?.totalBalance} />}
-            icon={AccountBalanceWalletIcon}
-            color="primary"
-            loading={consolidated.loading}
-          />
-        </Box>
-      )}
+      {renderConsolidatedSection(consolidated)}
 
       {error ? <ErrorAlert error={error} onRetry={reload} /> : null}
       {hasNoAccounts ? <EmptyState message="Aún no tienes cuentas registradas." /> : null}
 
-      {showTable ? (
+      {!error && !hasNoAccounts ? (
         <>
           <TextField
             select
@@ -107,8 +136,13 @@ export default function AccountsPage() {
             rows={applyStatusFilter(accounts, statusFilter)}
             loading={loading}
             emptyMessage="No hay cuentas con este estado."
+            onRowClick={setBalanceAccount}
           />
         </>
+      ) : null}
+
+      {balanceAccount ? (
+        <AccountBalanceDialog account={balanceAccount} onClose={() => setBalanceAccount(null)} />
       ) : null}
     </>
   );
