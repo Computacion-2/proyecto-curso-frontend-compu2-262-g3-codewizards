@@ -1,6 +1,6 @@
 # Plan de presupuestos
 
-Estado: Aprobado. Responsable: Persona B. Base: feature/front-accounts-categories.
+Estado: Implementado. Responsable: Persona B. Base: feature/front-accounts-categories.
 
 1. Completar budgetService.js. Implementar GET/POST /budgets, GET/PUT/DELETE por ID, GET /budgets/{id}/execution, GET /budgets/execution, GET /budgets/suggestions y POST /budgets/suggestions/confirm sobre la instancia Axios existente.
 2. En /budgets, cargar ejecución por month y year con useFetch y los valores iniciales de currentMonthInBogota. Identificar filas por budgetId. Mostrar capAmount, consumedAmount, availableAmount, percentage y exceededAmount cuando corresponda con MoneyText. Usar BUDGET_ALERT_LEVELS y LinearProgress acotado entre 0 y 100, manteniendo visible el porcentaje real.

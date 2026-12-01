@@ -1,6 +1,6 @@
 # Presupuestos
 
-Estado: Clarificada. Responsable: Persona B.
+Estado: Implementado. Responsable: Persona B.
 
 - HU-01. Con FINANCE_READ, elegir mes/año y consultar tope, consumo, saldo, porcentaje y nivel de alerta por presupuesto.
 - HU-02. Con FINANCE_WRITE, crear un presupuesto de categoría de gasto, editar su tope y eliminarlo con confirmación. Mostrar el motivo si ya existe para categoría y periodo.
