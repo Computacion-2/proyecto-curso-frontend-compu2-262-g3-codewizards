@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Box, Chip, IconButton, MenuItem, TextField, Tooltip } from '@mui/material';
+import { Box, Button, Chip, IconButton, MenuItem, Stack, TextField, Tooltip } from '@mui/material';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
+import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 
 import * as accountService from '../../services/accountService';
+import useAuth from '../../hooks/useAuth';
 import useFetch from '../../hooks/useFetch';
 import DataTable from '../../components/DataTable';
 import EmptyState from '../../components/EmptyState';
@@ -12,7 +15,9 @@ import MoneyText from '../../components/MoneyText';
 import PageHeader from '../../components/PageHeader';
 import StatCard from '../../components/StatCard';
 import { ACCOUNT_STATUSES, getCodeInfo } from '../../constants/domainCodes';
+import { hasPermission, PERMISSIONS } from '../../utils/authorities';
 import AccountBalanceDialog from './components/AccountBalanceDialog';
+import AccountFormDialog from './components/AccountFormDialog';
 
 const STATUS_OPTIONS = Object.entries(ACCOUNT_STATUSES);
 const SUMMARY_SX = { mb: 3, maxWidth: { xs: '100%', sm: 360 } };
@@ -46,7 +51,7 @@ function applyStatusFilter(accounts, statusFilter) {
   return (accounts ?? []).filter((account) => account.status === statusFilter);
 }
 
-function buildColumns(balancesById, onViewBalance) {
+function buildColumns({ balancesById, canWrite, onViewBalance, onEdit }) {
   return [
     { field: 'name', header: 'Nombre' },
     { field: 'accountTypeName', header: 'Tipo' },
@@ -56,18 +61,34 @@ function buildColumns(balancesById, onViewBalance) {
       field: 'actions',
       header: 'Acciones',
       render: (row) => (
-        <Tooltip title="Ver saldo">
-          <IconButton
-            size="small"
-            aria-label={`Ver saldo de ${row.name}`}
-            onClick={(event) => {
-              event.stopPropagation();
-              onViewBalance(row);
-            }}
-          >
-            <VisibilityIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
+        <Stack direction="row" spacing={0.5}>
+          <Tooltip title="Ver saldo">
+            <IconButton
+              size="small"
+              aria-label={`Ver saldo de ${row.name}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onViewBalance(row);
+              }}
+            >
+              <VisibilityIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+          {canWrite ? (
+            <Tooltip title="Editar">
+              <IconButton
+                size="small"
+                aria-label={`Editar ${row.name}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onEdit(row);
+                }}
+              >
+                <EditIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          ) : null}
+        </Stack>
       ),
     },
   ];
@@ -94,55 +115,101 @@ function renderConsolidatedSection(consolidated) {
   );
 }
 
+function renderAccountsSection({
+  accounts, loading, error, reload, statusFilter, onFilterChange, columns, createButton, onRowClick,
+}) {
+  if (error) {
+    return <ErrorAlert error={error} onRetry={reload} />;
+  }
+  if (!loading && accounts?.length === 0) {
+    return <EmptyState message="Aún no tienes cuentas registradas." action={createButton} />;
+  }
+  return (
+    <>
+      <TextField
+        select
+        size="small"
+        label="Estado"
+        value={statusFilter}
+        onChange={(event) => onFilterChange(event.target.value)}
+        sx={FILTER_SX}
+      >
+        <MenuItem value="">Todas</MenuItem>
+        {STATUS_OPTIONS.map(([code, info]) => (
+          <MenuItem key={code} value={code}>{info.label}</MenuItem>
+        ))}
+      </TextField>
+      <DataTable
+        columns={columns}
+        rows={applyStatusFilter(accounts, statusFilter)}
+        loading={loading}
+        emptyMessage="No hay cuentas con este estado."
+        onRowClick={onRowClick}
+      />
+    </>
+  );
+}
+
 /**
- * Cuentas financieras: saldo consolidado de activas, listado filtrable y detalle de saldo.
+ * Cuentas financieras: saldo consolidado de activas, listado filtrable, detalle de saldo y CRUD.
  * Responsable: Juan José (Persona B)
  */
 export default function AccountsPage() {
+  const { user } = useAuth();
+  const canWrite = hasPermission(user, PERMISSIONS.FINANCE_WRITE);
   const [statusFilter, setStatusFilter] = useState('');
   const [balanceAccount, setBalanceAccount] = useState(null);
+  const [formAccount, setFormAccount] = useState(undefined);
+
   const consolidated = useFetch(() => accountService.getConsolidatedBalance(), []);
   const { data: accounts, loading, error, reload } = useFetch(() => accountService.getAll(), []);
 
   const balancesById = buildBalancesById(consolidated.data);
-  const columns = buildColumns(balancesById, setBalanceAccount);
-  const hasNoAccounts = !loading && !error && accounts?.length === 0;
+  const columns = buildColumns({
+    balancesById,
+    canWrite,
+    onViewBalance: setBalanceAccount,
+    onEdit: setFormAccount,
+  });
+
+  const handleSaved = () => {
+    setFormAccount(undefined);
+    reload();
+    consolidated.reload();
+  };
+
+  const createButton = canWrite ? (
+    <Button variant="contained" startIcon={<AddIcon />} onClick={() => setFormAccount(null)}>
+      Nueva cuenta
+    </Button>
+  ) : null;
 
   return (
     <>
-      <PageHeader title="Cuentas" subtitle="Tus cuentas financieras y su saldo consolidado" />
+      <PageHeader title="Cuentas" subtitle="Tus cuentas financieras y su saldo consolidado" actions={createButton} />
       {renderConsolidatedSection(consolidated)}
-
-      {error ? <ErrorAlert error={error} onRetry={reload} /> : null}
-      {hasNoAccounts ? <EmptyState message="Aún no tienes cuentas registradas." /> : null}
-
-      {!error && !hasNoAccounts ? (
-        <>
-          <TextField
-            select
-            size="small"
-            label="Estado"
-            value={statusFilter}
-            onChange={(event) => setStatusFilter(event.target.value)}
-            sx={FILTER_SX}
-          >
-            <MenuItem value="">Todas</MenuItem>
-            {STATUS_OPTIONS.map(([code, info]) => (
-              <MenuItem key={code} value={code}>{info.label}</MenuItem>
-            ))}
-          </TextField>
-          <DataTable
-            columns={columns}
-            rows={applyStatusFilter(accounts, statusFilter)}
-            loading={loading}
-            emptyMessage="No hay cuentas con este estado."
-            onRowClick={setBalanceAccount}
-          />
-        </>
-      ) : null}
+      {renderAccountsSection({
+        accounts,
+        loading,
+        error,
+        reload,
+        statusFilter,
+        onFilterChange: setStatusFilter,
+        columns,
+        createButton,
+        onRowClick: setBalanceAccount,
+      })}
 
       {balanceAccount ? (
         <AccountBalanceDialog account={balanceAccount} onClose={() => setBalanceAccount(null)} />
+      ) : null}
+
+      {formAccount !== undefined ? (
+        <AccountFormDialog
+          account={formAccount}
+          onClose={() => setFormAccount(undefined)}
+          onSaved={handleSaved}
+        />
       ) : null}
     </>
   );
