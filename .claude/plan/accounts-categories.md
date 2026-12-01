@@ -6,8 +6,8 @@
 | Spec | [`specs/accounts-categories.md`](../specs/accounts-categories.md) |
 | Responsable | B — Juan José |
 | Rama | `feature/front-accounts-categories` |
-| Estado | Aprobado |
-| Última actualización | 2026-11-30 |
+| Estado | Implementado |
+| Última actualización | 2026-12-01 |
 
 ## 1. Resumen y trazabilidad
 

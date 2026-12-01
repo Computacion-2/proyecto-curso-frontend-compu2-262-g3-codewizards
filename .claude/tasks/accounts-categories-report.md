@@ -58,7 +58,7 @@
 | T05 | `571f1c2` | `src/pages/accounts/AccountsPage.jsx` (1) | `npm run lint` (0/0) + `npm run build` OK. Recorrido en navegador ⏳ (§12-4, §12-5). | Ninguna. |
 | T06 | `649aa3c` | `src/pages/categories/CategoriesPage.jsx`, `src/pages/categories/components/CategoryFilters.jsx` (2) | `npm run lint` (0/0) + `npm run build` OK. Recorrido en navegador ⏳ (§12-6). | Ninguna. |
 | T07 | `f4ec4e2` | `src/pages/categories/CategoriesPage.jsx`, `src/pages/categories/components/CategoryFormDialog.jsx` (2) | `npm run lint` (0/0) + `npm run build` OK. Recorrido en navegador ⏳ (§12-7, §12-8). | Ninguna. |
-| T08 | Ver `git log` | `.claude/tasks/accounts-categories.md`, `.claude/tasks/accounts-categories-report.md`, `AGENTS.md` (3) | Comprobación estática (`Select-String` sin patrones prohibidos), `npm run lint` (0/0) + `npm run build` OK. Recorrido E2E en navegador ⏳ (§12-1 a §12-10). | Reporte y cierre documental parcial mientras se habilita un backend con `CorsConfig` para ejecutar §12 en vivo. |
+| T08 | `d7a497c` + cierre | `.claude/specs/accounts-categories.md`, `.claude/plan/accounts-categories.md`, `.claude/tasks/accounts-categories.md`, `.claude/tasks/accounts-categories-report.md`, `AGENTS.md` | Estática + `npm run lint` (0/0) + `npm run build` OK + recorrido E2E completo en navegador (`http://127.0.0.1:15173` → backend real en `127.0.0.1:18080`, pasos §12-1 a §12-10, 2026-12-01). | Primer cierre documental en `d7a497c` y cierre final con el E2E ejecutado en navegador. |
 
 ## 3. Resultado
 
@@ -68,7 +68,10 @@
 | `npm run build` | OK — `vite build` sin errores (aviso estándar de chunk > 500 kB, igual que en otras ramas). |
 | Revisión estática de patrones prohibidos | OK — `Select-String` sobre los 9 archivos del feature: 0 coincidencias de colores hex (`#...`), `rgb()`, `style=`, `eslint-disable`, `new Set`, `new Map`, `.flatMap()`, `Array.from()` ni `localeCompare`. |
 | Conteo de líneas de archivos | `accountService.js` (48), `categoryService.js` (36), `catalogService.js` (37), `AccountsPage.jsx` (264 totales; pasa ESLint `max-lines`), `AccountBalanceDialog.jsx` (78), `AccountFormDialog.jsx` (208), `CategoriesPage.jsx` (198), `CategoryFilters.jsx` (40), `CategoryFormDialog.jsx` (150). |
-| Recorrido con `laura.perez`, `admin.sistema` y `sin.permisos` (plan §12, pasos 1–10) | ⏳ Pendiente en navegador contra el backend real con `CorsConfig` (en este entorno `origin/develop` local `1cbf2be` aún no incluye `CorsConfig` y el repositorio remoto no es accesible con `JuanJoe-21`). |
+| Recorrido con `laura.perez` (`/accounts` y `/categories`, §12-1 a §12-7) | OK — En `/accounts`: consolidado `$ 214.047`, filtro `Archivada`, `AccountBalanceDialog` (`Cuenta Archivada`: inicial `$ 50.000`, neto `-$ 10.000`, aportes `$ 0`, actual `$ 40.000`), validación en vacío por campo, crear (`$ 264.047`), editar/archivar sin `initialBalance`, eliminar `204` y `409` al eliminar `Bolsillo Efectivo`. En `/categories`: filtro combinado pestañas × tipo, sin acciones en globales ni datos de Mateo, `409` duplicado (`Alimentación`), `409` RF13 en uso (`Gimnasio y Deporte`) y CRUD propio completo (`Mascota E2E`). |
+| Recorrido con `admin.sistema` (§12-8) | OK — Casilla «Categoría global» visible al crear, alta global `Global E2E`, edición y borrado `204`. |
+| Recorrido con `sin.permisos` (§12-9) | OK — Redirige a `/profile` y al abrir `/accounts` o `/categories` redirige a `/forbidden`. |
+| Vista móvil `375x812` y consola (§12-10) | OK — `scrollWidth <= clientWidth` en ambas vistas, sin errores no controlados de consola. |
 
 ## 4. Trazabilidad final
 
@@ -85,7 +88,7 @@
 
 ## 5. Hallazgos y pendientes
 
-- ⏳ **Recorrido E2E en navegador (plan §12, pasos 1–10)**: ejecutar una vez el backend esté corriendo en `dev` con `CorsConfig` para validar en vivo flujos con `laura.perez`, `admin.sistema`, `sin.permisos`, respuestas 400/403/404/409 y vista móvil (~420 px). Hasta completarlo se mantienen los estados `Clarificada` / `Aprobado` / `En verificación`.
+- **Recorrido E2E completado (2026-12-01):** validados en navegador los pasos 1–10 de §12 contra la copia aislada del backend en `127.0.0.1:18080` vía proxy `http://127.0.0.1:15173` (`laura.perez`, `admin.sistema`, `sin.permisos`, `400`, `409` y `375x812`). Documentos cerrados en `Implementado`.
 - **Aviso a Persona A (Jhostin)**: `src/services/catalogService.js` incluye `getAccountTypes()` (`GET /account-types`, decisión C-05); debe conservarse al implementar `admin-catalogs`.
 - **Coordinación con Persona C**: `src/services/accountService.js` conserva `getAll(params)` compatible con las llamadas sin argumentos `accountService.getAll()` de `savings-plans` (`C-12`).
 

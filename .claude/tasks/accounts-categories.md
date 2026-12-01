@@ -6,8 +6,8 @@
 | Plan | [`plan/accounts-categories.md`](../plan/accounts-categories.md) |
 | Responsable | B — Juan José |
 | Rama | `feature/front-accounts-categories` |
-| Estado | En verificación (T01–T07 implementadas; falta recorrido E2E contra backend) |
-| Bloqueos externos | Ninguno para el código (`ui-kit` y `data-display` integrados en `dev`); el recorrido E2E requiere backend local en `dev` con `CorsConfig`. |
+| Estado | Implementado |
+| Bloqueos externos | Ninguno (`ui-kit` y `data-display` integrados en `dev`; verificado E2E en navegador contra backend en ejecución vía proxy de dev en `127.0.0.1:15173` → `127.0.0.1:18080`). |
 
 ## Progreso
 
@@ -18,7 +18,7 @@
 - [x] T05 — Eliminar cuenta con confirmación y manejo de `409`
 - [x] T06 — Listado y filtros de categorías (`CategoryFilters` y `CategoriesPage`)
 - [x] T07 — Crear, editar y eliminar categorías (`CategoryFormDialog`)
-- [ ] T08 — Verificación final (parcial: estática, lint, build e informe listos; recorrido E2E en navegador ⏳ pendiente de backend con CORS)
+- [x] T08 — Verificación final
 
 ---
 
@@ -204,8 +204,8 @@
 **Validación**
 
 - [x] `npm run lint` (0 errores, 0 warnings) y `npm run build` en verde.
-- [ ] Recorrido de escritorio y móvil en navegador: comprobación estática sin hex/`rgb()`/`style=`, `eslint-disable` ni APIs fuera de `professor-s14-s16.md` OK; verificación visual en navegador con datos reales ⏳ pendiente junto al E2E.
-- [ ] Recorrido E2E contra el backend real (plan §12 pasos 1–10 con `laura.perez`, `admin.sistema`, `sin.permisos` y errores 400/403/404/409): ⏳ pendiente por disponibilidad de backend con `CorsConfig` en este entorno (`origin/develop` local `1cbf2be` sin `CorsConfig` y remoto no accesible con `JuanJoe-21`).
-- [x] Trazabilidad completa y reporte en `.claude/tasks/accounts-categories-report.md`; `AGENTS.md` actualizado conservando estados `Clarificada` / `Aprobado` / `En verificación` hasta completar el E2E en navegador.
+- [x] Recorrido de escritorio y móvil en navegador: comprobación estática sin hex/`rgb()`/`style=`, `eslint-disable` ni APIs fuera de `professor-s14-s16.md`; verificación visual en `1280x800` y `375x812` sin overflow horizontal ni errores de consola.
+- [x] Recorrido E2E contra el backend real (plan §12 pasos 1–10 con `laura.perez`, `admin.sistema`, `sin.permisos` y errores 400/403/404/409) vía proxy `127.0.0.1:15173` → `127.0.0.1:18080`.
+- [x] Trazabilidad completa y reporte en `.claude/tasks/accounts-categories-report.md`; estados de spec, plan, tasks y `AGENTS.md` actualizados a `Implementado`.
 
-**Commit:** `docs(accounts-categories): record implementation report and pending E2E verification (accounts-categories T08)`
+**Commit:** `docs(accounts-categories): close accounts-categories implementation report (accounts-categories T08)`

@@ -4,8 +4,8 @@
 |-------|-------|
 | Slug | `accounts-categories` |
 | Responsable | B — Juan José |
-| Estado | Clarificada |
-| Última actualización | 2026-11-30 |
+| Estado | Implementado |
+| Última actualización | 2026-12-01 |
 | Fuentes | `.claude/memory/prd.md`, `.claude/memory/architecture.md`, `.claude/memory/conventions.md`, stubs en `src/pages/accounts/`, `src/pages/categories/`, `src/services/`; backend: `specs/accounts-categories.md`, `plan/accounts-categories.md`, `specs/review-accounts.md`, `plan/review-accounts.md` |
 
 ## 1. Contexto y objetivo
