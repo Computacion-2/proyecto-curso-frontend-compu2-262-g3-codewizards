@@ -11,8 +11,8 @@
 
 ## Progreso
 
-- [ ] T01 — Mover `CatalogSelect` y `PasswordField` a `components/`
-- [ ] T02 — Nota de moneda en la tarjeta de preferencias
+- [ ] T01 — Mover `CatalogSelect` y `PasswordField` a `components/` (código y commit `2d48b54` listos; falta el recorrido en navegador)
+- [ ] T02 — Nota de moneda en la tarjeta de preferencias (código y commit `17b4cb7` listos; falta el recorrido en navegador)
 - [ ] T03 — Recorrido 1: visitante, `sin.permisos`, perfil, administración y sesión (áreas de A)
 - [ ] T04 — Recorrido 2: cuentas, categorías, movimientos y presupuestos (áreas de B)
 - [ ] T05 — Recorrido 3: deudas, ahorro, inicio y reportes (áreas de C)
