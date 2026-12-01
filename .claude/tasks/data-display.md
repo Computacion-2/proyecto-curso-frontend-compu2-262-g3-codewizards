@@ -6,10 +6,10 @@
 | Plan | [`plan/data-display.md`](../plan/data-display.md) |
 | Responsable | C |
 | Rama | `feature/front-data-display` |
-| Estado | Pendiente |
+| Estado | Pendiente — código implementado y demo borrada; falta el recorrido manual |
 | Bloqueos externos | Ninguno para el código. Los recorridos necesitan el backend en `dev` solo para iniciar sesión. |
 
-**Nota de verificación:** todos los recorridos se hacen en `/data-display-demo` (plan §2, C-07) con `laura.perez@icesi.edu.co` / `password123`. La página se crea en T01 y se borra en T08. No hay PR antes de T08.
+**Nota de verificación:** todos los recorridos se hacen en `/data-display-demo` (plan §2, C-07) con `laura.perez@icesi.edu.co` / `password123`. La página se creó en T01 y se borró en T08 (`feature/front-persona-c`, PR #3): hoy no existe, así que el recorrido manual de las piezas se hace en las pantallas que las usan (`/debts`, `/savings-plans`, `/`, `/reports`, `/accounts`, …).
 
 ## Progreso
 
