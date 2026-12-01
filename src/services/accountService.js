@@ -2,20 +2,47 @@ import { api } from '../api/axiosClient';
 
 /**
  * Cuentas financieras
- * Responsable: Persona B. `getAll()` lo agregó C para el selector de aportes de `savings-plans` (C-12);
- * consérvalo al implementar el resto.
- *
- * Endpoints (base: VITE_API_URL = .../finanzas-personales/rest):
- *   GET|POST /accounts
- *   GET|PUT|DELETE /accounts/{id}
- *   GET /accounts/{id}/balance
- *   GET /accounts/balance   (saldo consolidado)
- *
- * TODO (Persona B): el resto de funciones, una async por endpoint que devuelva res.data.
+ * Responsable: Juan José (Persona B). `getAll` mantiene compatibilidad sin argumentos para `savings-plans` (C-12).
  */
 
-/** Cuentas del usuario: [{ id, name, initialBalance, status ('A' | 'R'), accountTypeId, accountTypeName }]. */
-export async function getAll() {
-  const res = await api.get('/accounts');
+/** Cuentas del usuario (filtro opcional `{ status: 'A' | 'R' }`): `FinancialAccountResponse[]`. */
+export async function getAll(params) {
+  const res = await api.get('/accounts', { params });
+  return res.data;
+}
+
+/** Cuenta por id: `FinancialAccountResponse`. */
+export async function getById(id) {
+  const res = await api.get(`/accounts/${id}`);
+  return res.data;
+}
+
+/** Crea una cuenta: `{ accountTypeId, name, initialBalance }`. */
+export async function create(body) {
+  const res = await api.post('/accounts', body);
+  return res.data;
+}
+
+/** Actualiza una cuenta: `{ accountTypeId, name, status }`. */
+export async function update(id, body) {
+  const res = await api.put(`/accounts/${id}`, body);
+  return res.data;
+}
+
+/** Elimina una cuenta sin historial. */
+export async function remove(id) {
+  const res = await api.delete(`/accounts/${id}`);
+  return res.data;
+}
+
+/** Saldo de una cuenta: `{ accountId, initialBalance, transactionsNet, activeContributions, currentBalance }`. */
+export async function getBalance(id) {
+  const res = await api.get(`/accounts/${id}/balance`);
+  return res.data;
+}
+
+/** Saldo consolidado de cuentas activas: `{ totalBalance, accounts }`. */
+export async function getConsolidatedBalance() {
+  const res = await api.get('/accounts/balance');
   return res.data;
 }
