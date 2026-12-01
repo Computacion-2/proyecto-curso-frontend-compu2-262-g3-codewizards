@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { Box, Button, Chip, IconButton, MenuItem, Stack, TextField, Tooltip } from '@mui/material';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 
 import * as accountService from '../../services/accountService';
 import useAuth from '../../hooks/useAuth';
 import useFetch from '../../hooks/useFetch';
+import useNotification from '../../hooks/useNotification';
+import ConfirmDialog from '../../components/ConfirmDialog';
 import DataTable from '../../components/DataTable';
 import EmptyState from '../../components/EmptyState';
 import ErrorAlert from '../../components/ErrorAlert';
@@ -15,6 +18,7 @@ import MoneyText from '../../components/MoneyText';
 import PageHeader from '../../components/PageHeader';
 import StatCard from '../../components/StatCard';
 import { ACCOUNT_STATUSES, getCodeInfo } from '../../constants/domainCodes';
+import { getErrorMessage } from '../../utils/apiError';
 import { hasPermission, PERMISSIONS } from '../../utils/authorities';
 import AccountBalanceDialog from './components/AccountBalanceDialog';
 import AccountFormDialog from './components/AccountFormDialog';
@@ -51,7 +55,14 @@ function applyStatusFilter(accounts, statusFilter) {
   return (accounts ?? []).filter((account) => account.status === statusFilter);
 }
 
-function buildColumns({ balancesById, canWrite, onViewBalance, onEdit }) {
+function stopAndCall(handler, row) {
+  return (event) => {
+    event.stopPropagation();
+    handler(row);
+  };
+}
+
+function buildColumns({ balancesById, canWrite, onViewBalance, onEdit, onDelete }) {
   return [
     { field: 'name', header: 'Nombre' },
     { field: 'accountTypeName', header: 'Tipo' },
@@ -66,27 +77,29 @@ function buildColumns({ balancesById, canWrite, onViewBalance, onEdit }) {
             <IconButton
               size="small"
               aria-label={`Ver saldo de ${row.name}`}
-              onClick={(event) => {
-                event.stopPropagation();
-                onViewBalance(row);
-              }}
+              onClick={stopAndCall(onViewBalance, row)}
             >
               <VisibilityIcon fontSize="small" />
             </IconButton>
           </Tooltip>
           {canWrite ? (
-            <Tooltip title="Editar">
-              <IconButton
-                size="small"
-                aria-label={`Editar ${row.name}`}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onEdit(row);
-                }}
-              >
-                <EditIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
+            <>
+              <Tooltip title="Editar">
+                <IconButton size="small" aria-label={`Editar ${row.name}`} onClick={stopAndCall(onEdit, row)}>
+                  <EditIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Eliminar">
+                <IconButton
+                  size="small"
+                  color="error"
+                  aria-label={`Eliminar ${row.name}`}
+                  onClick={stopAndCall(onDelete, row)}
+                >
+                  <DeleteIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </>
           ) : null}
         </Stack>
       ),
@@ -156,27 +169,52 @@ function renderAccountsSection({
  */
 export default function AccountsPage() {
   const { user } = useAuth();
+  const { notify } = useNotification();
   const canWrite = hasPermission(user, PERMISSIONS.FINANCE_WRITE);
   const [statusFilter, setStatusFilter] = useState('');
   const [balanceAccount, setBalanceAccount] = useState(null);
   const [formAccount, setFormAccount] = useState(undefined);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const consolidated = useFetch(() => accountService.getConsolidatedBalance(), []);
   const { data: accounts, loading, error, reload } = useFetch(() => accountService.getAll(), []);
 
-  const balancesById = buildBalancesById(consolidated.data);
-  const columns = buildColumns({
-    balancesById,
-    canWrite,
-    onViewBalance: setBalanceAccount,
-    onEdit: setFormAccount,
-  });
-
-  const handleSaved = () => {
-    setFormAccount(undefined);
+  const reloadAll = () => {
     reload();
     consolidated.reload();
   };
+
+  const handleSaved = () => {
+    setFormAccount(undefined);
+    reloadAll();
+  };
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await accountService.remove(deleteTarget.id);
+      notify('Cuenta eliminada.', 'success');
+      reloadAll();
+    } catch (deleteError) {
+      const status = deleteError.response?.status;
+      notify(getErrorMessage(deleteError), status === 403 ? 'warning' : 'error');
+      if (status === 404) {
+        reloadAll();
+      }
+    } finally {
+      setDeleting(false);
+      setDeleteTarget(null);
+    }
+  };
+
+  const columns = buildColumns({
+    balancesById: buildBalancesById(consolidated.data),
+    canWrite,
+    onViewBalance: setBalanceAccount,
+    onEdit: setFormAccount,
+    onDelete: setDeleteTarget,
+  });
 
   const createButton = canWrite ? (
     <Button variant="contained" startIcon={<AddIcon />} onClick={() => setFormAccount(null)}>
@@ -211,6 +249,16 @@ export default function AccountsPage() {
           onSaved={handleSaved}
         />
       ) : null}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Eliminar cuenta"
+        message={deleteTarget ? `¿Eliminar la cuenta «${deleteTarget.name}»? Esta acción no se puede deshacer.` : ''}
+        confirmLabel="Eliminar"
+        loading={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </>
   );
 }
